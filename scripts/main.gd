@@ -126,7 +126,7 @@ func _draw_enemy(enemy: Battle.Enemy) -> void:
 	draw_rect(body, fill)
 	if enemy.mark_time > 0.0 and enemy.mark >= 0:
 		draw_rect(body.grow(4), Rules.COLORS[enemy.mark], false, 3.0)
-	var width: float = 28.0 * clampf(enemy.health / Battle.ENEMY_HEALTH, 0.0, 1.0)
+	var width: float = 28.0 * clampf(enemy.health / enemy.max_health, 0.0, 1.0)
 	draw_rect(Rect2(body.position - Vector2(0, 12), Vector2(width, 4)), Color(0.9, 0.3, 0.3))
 
 
@@ -135,6 +135,10 @@ func _draw_hud() -> void:
 		var box: Rect2 = Rect2(20 + i * 160, 14, 150, 46)
 		var affinity: int = battle.team[i]
 		draw_rect(box, Color(Rules.COLORS[affinity], 0.3 if i == battle.active else 0.1))
+		if i != battle.active and battle.health[i] > 0.0:
+			# This bar fills up until you can swap again.
+			var ready: float = 1.0 - battle.swap_wait / Battle.SWAP_COOLDOWN
+			draw_rect(Rect2(box.position + Vector2(0, 43), Vector2(150.0 * ready, 3)), Color(1, 1, 1, 0.5))
 		if i == battle.active:
 			draw_rect(box, Rules.COLORS[affinity], false, 2.0)
 		_text(box.position + Vector2(8, 20), "%d  %s" % [i + 1, Rules.NAMES[affinity]])

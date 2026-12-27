@@ -13,8 +13,12 @@ const ATTACK_RANGE: float = 90.0
 const ATTACK_DAMAGE: float = 12.0
 const ATTACK_COOLDOWN: float = 0.3
 const SWAP_ATTACK_DELAY: float = 0.1
+const SWAP_COOLDOWN: float = 0.8
+## A swap pressed this close to the end of the cooldown still happens.
+const SWAP_BUFFER: float = 0.3
 const ENEMY_SPEED: float = 90.0
 const ENEMY_HEALTH: float = 60.0
+const ENEMY_HEALTH_PER_ROOM: float = 6.0
 const ENEMY_DAMAGE: float = 8.0
 const ENEMY_ATTACK_COOLDOWN: float = 1.2
 const ENEMY_REACH: float = 36.0
@@ -38,11 +42,14 @@ const POPUP_TIME: float = 0.6
 const INTRO_TOUGH_HEALTH: float = 120.0
 const INTRO_STAGGER: float = 0.9
 const AREA_RADIUS: float = 140.0
+const FIRESTORM_DAMAGE: float = 20.0
+const SPRING_RAIN_HEAL: float = 5.0
 
 
 class Enemy:
 	var position: Vector2 = Vector2.ZERO
 	var health: float = 0.0
+	var max_health: float = ENEMY_HEALTH
 	var mark: int = -1
 	var mark_time: float = 0.0
 	var burn_time: float = 0.0
@@ -76,6 +83,8 @@ var cleared: bool = false
 var lesson: Lesson = Lesson.NONE
 var windups_started: int = 0
 var attack_wait: float = 0.0
+var swap_wait: float = 0.0
+var queued_swap: int = -1
 var veil_time: float = 0.0
 var facing: Vector2 = Vector2.RIGHT
 var dodge_time: float = 0.0
@@ -109,7 +118,8 @@ func spawn_room() -> void:
 	enemies.clear()
 	for i: int in mini(2 + room, 8):
 		var enemy: Enemy = Enemy.new()
-		enemy.health = ENEMY_HEALTH
+		enemy.max_health = ENEMY_HEALTH + ENEMY_HEALTH_PER_ROOM * (room - 1)
+		enemy.health = enemy.max_health
 		enemy.position = Vector2(rng.randf_range(560, 880), rng.randf_range(130, 460))
 		enemies.append(enemy)
 
@@ -122,7 +132,8 @@ func _spawn_intro() -> void:
 		var enemy: Enemy = Enemy.new()
 		enemy.position = at
 		enemy.waiting = not enemies.is_empty()
-		enemy.health = INTRO_TOUGH_HEALTH if enemy.waiting else ENEMY_HEALTH
+		enemy.max_health = INTRO_TOUGH_HEALTH if enemy.waiting else ENEMY_HEALTH
+		enemy.health = enemy.max_health
 		enemies.append(enemy)
 
 
@@ -158,6 +169,9 @@ func update(delta: float, move: Vector2) -> void:
 	hurt_time = maxf(0.0, hurt_time - delta)
 	_update_popups(delta)
 	attack_wait = maxf(0.0, attack_wait - delta)
+	swap_wait = maxf(0.0, swap_wait - delta)
+	if swap_wait <= 0.0 and queued_swap >= 0:
+		swap(queued_swap)
 	veil_time = maxf(0.0, veil_time - delta)
 	combo_message_time = maxf(0.0, combo_message_time - delta)
 	for combo: String in combo_cooldowns:
@@ -205,7 +219,13 @@ func attack() -> int:
 func swap(index: int) -> bool:
 	if index < 0 or index >= team.size() or index == active or health[index] <= 0.0:
 		return false
+	if swap_wait > 0.0:
+		if swap_wait <= SWAP_BUFFER:
+			queued_swap = index
+		return false
+	queued_swap = -1
 	active = index
+	swap_wait = SWAP_COOLDOWN
 	attack_wait = minf(attack_wait, SWAP_ATTACK_DELAY)
 	return true
 
@@ -253,7 +273,7 @@ func _apply_combo(combo: String, target: Enemy) -> void:
 	match combo:
 		"Firestorm":
 			for enemy: Enemy in _near(target.position):
-				_damage_enemy(enemy, 30.0 * power, Rules.Affinity.EMBER)
+				_damage_enemy(enemy, FIRESTORM_DAMAGE * power, Rules.Affinity.EMBER)
 				_stagger(enemy)
 		"Steam Veil":
 			veil_time = 4.0 * power
@@ -264,7 +284,7 @@ func _apply_combo(combo: String, target: Enemy) -> void:
 		"Spring Rain":
 			for i: int in team.size():
 				if health[i] > 0.0:
-					health[i] = minf(MAX_HEALTH, health[i] + 15.0 * power)
+					health[i] = minf(MAX_HEALTH, health[i] + SPRING_RAIN_HEAL * power)
 		"Pollen Burst":
 			for enemy: Enemy in _near(target.position):
 				enemy.frozen_time = maxf(enemy.frozen_time, 1.5 * power)

@@ -22,6 +22,8 @@ The game opens on a short intro fight: one fighter, three enemies, and hints for
 
 - Dodging makes you untouchable for a moment. You can't attack until the dash ends.
 - Enemies wind up (yellow closing circle), then lunge in a straight line. Move or dodge aside.
+- After a swap, you wait 0.8 seconds before the next one. Each combo recharges in 6 seconds.
+- Enemies get tougher with every room.
 - Plain hits don't stop an attack once it has started. Combos do, and they knock enemies back.
 
 ## Combos

@@ -24,6 +24,9 @@ func _initialize() -> void:
 	_test_intro_attack_lesson()
 	_test_intro_dodge_lesson()
 	_test_intro_clears()
+	_test_swap_cooldown()
+	_test_combo_cooldown()
+	_test_rooms_get_tougher()
 	if failures == 0:
 		print("ALL TESTS PASSED")
 	quit(mini(failures, 1))
@@ -246,3 +249,36 @@ func _test_intro_clears() -> void:
 		enemy.health = 0.0
 	_run(battle, 0.2)
 	_check(battle.cleared and battle.enemies.is_empty(), "the intro ends instead of starting a new room")
+
+
+func _test_swap_cooldown() -> void:
+	var battle: Battle = _battle_with_one_enemy()
+	battle.enemies[0].position = Battle.ARENA.end
+	battle.swap(1)
+	_check(not battle.swap(2), "swapping has a cooldown")
+	_run(battle, Battle.SWAP_COOLDOWN + 0.1)
+	_check(battle.active == 1, "a swap pressed far too early is ignored")
+	battle.swap(2)
+	_run(battle, Battle.SWAP_COOLDOWN - Battle.SWAP_BUFFER + 0.1)
+	battle.swap(3)
+	_check(battle.active == 2, "a slightly early swap waits")
+	_run(battle, Battle.SWAP_BUFFER)
+	_check(battle.active == 3, "a slightly early swap then happens")
+
+
+func _test_combo_cooldown() -> void:
+	var battle: Battle = _battle_with_one_enemy()
+	for fighter: int in [0, 1, 0, 1]:
+		battle.last_combo = ""
+		battle.swap_wait = 0.0
+		battle.swap(fighter)
+		battle.attack_wait = 0.0
+		battle.attack()
+	_check(battle.last_combo == "", "the same combo cannot repeat until it recharges")
+
+
+func _test_rooms_get_tougher() -> void:
+	var battle: Battle = Battle.new()
+	var first: float = battle.enemies[0].health
+	battle.spawn_room()
+	_check(battle.enemies[0].health > first, "enemies get tougher every room")
