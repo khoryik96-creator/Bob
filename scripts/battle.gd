@@ -15,6 +15,23 @@ const ENEMY_HEALTH: float = 60.0
 const ENEMY_DAMAGE: float = 8.0
 const ENEMY_ATTACK_COOLDOWN: float = 1.2
 const ENEMY_REACH: float = 36.0
+const ENEMY_LUNGE_RANGE: float = 80.0
+const ENEMY_WINDUP: float = 0.45
+const ENEMY_LUNGE_TIME: float = 0.2
+const ENEMY_LUNGE_SPEED: float = 620.0
+const ENEMY_SPAWN_WAIT: float = 0.8
+const ENEMY_STAGGER_WAIT: float = 0.5
+const DODGE_TIME: float = 0.18
+const DODGE_SPEED: float = 780.0
+const DODGE_INVULNERABLE: float = 0.25
+const DODGE_COOLDOWN: float = 0.7
+const HIT_KNOCKBACK: float = 120.0
+const COMBO_KNOCKBACK: float = 320.0
+const KNOCKBACK_FRICTION: float = 1200.0
+const HIT_FREEZE: float = 0.03
+const COMBO_FREEZE: float = 0.08
+const FLASH_TIME: float = 0.1
+const POPUP_TIME: float = 0.6
 const AREA_RADIUS: float = 140.0
 
 
@@ -25,7 +42,20 @@ class Enemy:
 	var mark_time: float = 0.0
 	var burn_time: float = 0.0
 	var frozen_time: float = 0.0
-	var attack_wait: float = 0.0
+	var attack_wait: float = ENEMY_SPAWN_WAIT
+	var windup_time: float = 0.0
+	var lunge_time: float = 0.0
+	var lunge_direction: Vector2 = Vector2.ZERO
+	var knockback: Vector2 = Vector2.ZERO
+	var flash_time: float = 0.0
+
+
+## A short floating text, such as a damage number.
+class FloatingText:
+	var position: Vector2 = Vector2.ZERO
+	var text: String = ""
+	var affinity: int = -1
+	var time: float = POPUP_TIME
 
 
 var team: Array[int] = []
@@ -36,6 +66,14 @@ var position: Vector2 = Vector2(160, 295)
 var room: int = 0
 var attack_wait: float = 0.0
 var veil_time: float = 0.0
+var facing: Vector2 = Vector2.RIGHT
+var dodge_time: float = 0.0
+var dodge_wait: float = 0.0
+var invulnerable_time: float = 0.0
+var freeze_time: float = 0.0
+var swing_time: float = 0.0
+var hurt_time: float = 0.0
+var popups: Array[FloatingText] = []
 var last_combo: String = ""
 var combo_message_time: float = 0.0
 var combo_cooldowns: Dictionary = {}
@@ -68,7 +106,22 @@ func is_over() -> bool:
 func update(delta: float, move: Vector2) -> void:
 	if is_over():
 		return
-	position = (position + move.limit_length(1.0) * MOVE_SPEED * delta).clamp(ARENA.position, ARENA.end)
+	# A landed hit stops the whole fight for a moment.
+	if freeze_time > 0.0:
+		freeze_time -= delta
+		return
+	if dodge_time > 0.0:
+		_move_player(facing * DODGE_SPEED * minf(delta, dodge_time))
+	else:
+		if move != Vector2.ZERO:
+			facing = move.normalized()
+		_move_player(move.limit_length(1.0) * MOVE_SPEED * delta)
+	dodge_time = maxf(0.0, dodge_time - delta)
+	dodge_wait = maxf(0.0, dodge_wait - delta)
+	invulnerable_time = maxf(0.0, invulnerable_time - delta)
+	swing_time = maxf(0.0, swing_time - delta)
+	hurt_time = maxf(0.0, hurt_time - delta)
+	_update_popups(delta)
 	attack_wait = maxf(0.0, attack_wait - delta)
 	veil_time = maxf(0.0, veil_time - delta)
 	combo_message_time = maxf(0.0, combo_message_time - delta)
@@ -79,10 +132,23 @@ func update(delta: float, move: Vector2) -> void:
 	_clear_defeated()
 
 
+## Dash in the held direction, or the last one moved in. Nothing hits you during it.
+func dodge(move: Vector2 = Vector2.ZERO) -> bool:
+	if is_over() or dodge_wait > 0.0:
+		return false
+	if move != Vector2.ZERO:
+		facing = move.normalized()
+	dodge_time = DODGE_TIME
+	dodge_wait = DODGE_COOLDOWN
+	invulnerable_time = DODGE_INVULNERABLE
+	return true
+
+
 func attack() -> int:
-	if is_over() or attack_wait > 0.0:
+	if is_over() or attack_wait > 0.0 or dodge_time > 0.0:
 		return 0
 	attack_wait = ATTACK_COOLDOWN
+	swing_time = FLASH_TIME
 	var affinity: int = team[active]
 	var attack_power: Array = bonus["attack_power"]
 	var damage: float = ATTACK_DAMAGE * float(attack_power[affinity])
@@ -105,6 +171,7 @@ func swap(index: int) -> bool:
 
 func damage_active(amount: float) -> void:
 	health[active] = maxf(0.0, health[active] - amount)
+	hurt_time = FLASH_TIME
 	if health[active] > 0.0:
 		return
 	for i: int in team.size():
@@ -115,7 +182,11 @@ func damage_active(amount: float) -> void:
 
 ## A hit marks the enemy. Hitting it again with another affinity sets off the combo.
 func _hit(enemy: Enemy, affinity: int, damage: float) -> void:
-	enemy.health -= damage
+	_damage_enemy(enemy, damage, affinity)
+	freeze_time = maxf(freeze_time, HIT_FREEZE)
+	# An enemy that has started its attack shrugs off plain hits. Only combos stop it.
+	if enemy.windup_time <= 0.0 and enemy.lunge_time <= 0.0:
+		_knock_back(enemy, HIT_KNOCKBACK)
 	var combo: String = ""
 	if enemy.mark_time > 0.0:
 		combo = Rules.combo_for(enemy.mark, affinity)
@@ -136,10 +207,13 @@ func _apply_combo(combo: String, target: Enemy) -> void:
 	var power: float = float(bonus["combo_power"])
 	last_combo = combo
 	combo_message_time = 1.2
+	freeze_time = maxf(freeze_time, COMBO_FREEZE)
+	_stagger(target)
 	match combo:
 		"Firestorm":
 			for enemy: Enemy in _near(target.position):
-				enemy.health -= 30.0 * power
+				_damage_enemy(enemy, 30.0 * power, Rules.Affinity.EMBER)
+				_stagger(enemy)
 		"Steam Veil":
 			veil_time = 4.0 * power
 		"Wildfire":
@@ -153,6 +227,49 @@ func _apply_combo(combo: String, target: Enemy) -> void:
 		"Pollen Burst":
 			for enemy: Enemy in _near(target.position):
 				enemy.frozen_time = maxf(enemy.frozen_time, 1.5 * power)
+				_stagger(enemy)
+
+
+func _damage_enemy(enemy: Enemy, amount: float, affinity: int) -> void:
+	enemy.health -= amount
+	enemy.flash_time = FLASH_TIME
+	_add_popup(enemy.position, str(roundi(amount)), affinity)
+
+
+## Combos knock an enemy away and cancel the attack it was making.
+func _stagger(enemy: Enemy) -> void:
+	enemy.windup_time = 0.0
+	enemy.lunge_time = 0.0
+	enemy.attack_wait = maxf(enemy.attack_wait, ENEMY_STAGGER_WAIT)
+	_knock_back(enemy, COMBO_KNOCKBACK)
+
+
+func _knock_back(enemy: Enemy, speed: float) -> void:
+	var direction: Vector2 = position.direction_to(enemy.position)
+	enemy.knockback = (facing if direction == Vector2.ZERO else direction) * speed
+
+
+func _add_popup(at: Vector2, text: String, affinity: int = -1) -> void:
+	var popup: FloatingText = FloatingText.new()
+	# Stack numbers that would cover each other.
+	for other: FloatingText in popups:
+		if absf(other.position.x - at.x) < 30.0 and absf(other.position.y - at.y) < 18.0:
+			at.y = other.position.y - 18.0
+	popup.position = at
+	popup.text = text
+	popup.affinity = affinity
+	popups.append(popup)
+
+
+func _update_popups(delta: float) -> void:
+	for i: int in range(popups.size() - 1, -1, -1):
+		popups[i].time -= delta
+		if popups[i].time <= 0.0:
+			popups.remove_at(i)
+
+
+func _move_player(offset: Vector2) -> void:
+	position = (position + offset).clamp(ARENA.position, ARENA.end)
 
 
 func _near(center: Vector2) -> Array[Enemy]:
@@ -165,20 +282,47 @@ func _near(center: Vector2) -> Array[Enemy]:
 
 func _update_enemy(enemy: Enemy, delta: float) -> void:
 	enemy.mark_time = maxf(0.0, enemy.mark_time - delta)
+	enemy.flash_time = maxf(0.0, enemy.flash_time - delta)
 	if enemy.burn_time > 0.0:
 		enemy.burn_time -= delta
 		enemy.health -= 6.0 * delta
+	var knocked: bool = enemy.knockback != Vector2.ZERO
+	if knocked:
+		enemy.position = (enemy.position + enemy.knockback * delta).clamp(ARENA.position, ARENA.end)
+		enemy.knockback = enemy.knockback.move_toward(Vector2.ZERO, KNOCKBACK_FRICTION * delta)
 	if enemy.frozen_time > 0.0:
 		enemy.frozen_time -= delta
 		return
 	enemy.attack_wait = maxf(0.0, enemy.attack_wait - delta)
-	if enemy.position.distance_to(position) > ENEMY_REACH:
+	if knocked:
+		return
+	if enemy.lunge_time > 0.0:
+		_update_lunge(enemy, delta)
+	elif enemy.windup_time > 0.0:
+		enemy.windup_time -= delta
+		if enemy.windup_time <= 0.0:
+			enemy.lunge_time = ENEMY_LUNGE_TIME
+			enemy.lunge_direction = enemy.position.direction_to(position)
+	elif enemy.attack_wait <= 0.0 and enemy.position.distance_to(position) <= ENEMY_LUNGE_RANGE:
+		enemy.windup_time = ENEMY_WINDUP
+	elif enemy.position.distance_to(position) > ENEMY_REACH:
 		enemy.position = enemy.position.move_toward(position, ENEMY_SPEED * delta)
-	elif enemy.attack_wait <= 0.0:
-		enemy.attack_wait = ENEMY_ATTACK_COOLDOWN
+
+
+## The lunge keeps the direction it started with, so stepping or dodging aside beats it.
+func _update_lunge(enemy: Enemy, delta: float) -> void:
+	var step: Vector2 = enemy.lunge_direction * ENEMY_LUNGE_SPEED * minf(delta, enemy.lunge_time)
+	enemy.position = (enemy.position + step).clamp(ARENA.position, ARENA.end)
+	enemy.lunge_time -= delta
+	if invulnerable_time <= 0.0 and enemy.position.distance_to(position) <= ENEMY_REACH:
+		enemy.lunge_time = 0.0
 		# Steam Veil makes half of the attacks miss.
 		if veil_time <= 0.0 or rng.randf() >= 0.5:
 			damage_active(ENEMY_DAMAGE)
+		else:
+			_add_popup(position, "Miss")
+	if enemy.lunge_time <= 0.0:
+		enemy.attack_wait = ENEMY_ATTACK_COOLDOWN
 
 
 func _clear_defeated() -> void:

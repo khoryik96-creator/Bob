@@ -11,8 +11,15 @@ A fast 2D action prototype in Godot 4.8 (GDScript). Characters are coloured squa
 | --- | --- |
 | Move | WASD or arrows |
 | Attack (hold) | J or Space |
+| Dodge | K or Shift |
 | Swap fighter | 1 to 4 |
 | Restart | R |
+
+## Fighting
+
+- Dodging makes you untouchable for a moment. You can't attack until the dash ends.
+- Enemies wind up (yellow closing circle), then lunge in a straight line. Move or dodge aside.
+- Plain hits don't stop an attack once it has started. Combos do, and they knock enemies back.
 
 ## Combos
 

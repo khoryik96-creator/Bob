@@ -13,6 +13,14 @@ func _initialize() -> void:
 	_test_swap_combo()
 	_test_same_fighter_no_combo()
 	_test_defeat_and_next_room()
+	_test_dodge()
+	_test_enemy_warns_before_hitting()
+	_test_dodge_beats_lunge()
+	_test_sidestep_beats_lunge()
+	_test_only_combos_interrupt()
+	_test_knockback()
+	_test_hit_freeze()
+	_test_popups()
 	if failures == 0:
 		print("ALL TESTS PASSED")
 	quit(mini(failures, 1))
@@ -79,3 +87,115 @@ func _test_defeat_and_next_room() -> void:
 	battle.enemies[0].health = 1.0
 	battle.attack()
 	_check(battle.room == 2 and not battle.enemies.is_empty(), "clearing a room starts the next")
+
+
+## One enemy beside the player, ready to attack.
+func _battle_with_attacker() -> Battle:
+	var battle: Battle = _battle_with_one_enemy()
+	battle.enemies[0].position = battle.position + Vector2(60, 0)
+	battle.enemies[0].attack_wait = 0.0
+	return battle
+
+
+func _run(battle: Battle, seconds: float, move: Vector2 = Vector2.ZERO) -> void:
+	for i: int in roundi(seconds * 60.0):
+		battle.update(1.0 / 60.0, move)
+
+
+func _run_until_lunge(battle: Battle) -> void:
+	for i: int in 60:
+		if battle.enemies[0].lunge_time > 0.0:
+			return
+		battle.update(1.0 / 60.0, Vector2.ZERO)
+	_check(false, "a nearby enemy lunges within a second")
+
+
+func _test_dodge() -> void:
+	var battle: Battle = _battle_with_one_enemy()
+	battle.enemies[0].position = Battle.ARENA.end
+	var start: Vector2 = battle.position
+	_check(battle.dodge(Vector2.DOWN), "dodge starts")
+	_check(not battle.dodge(), "dodge has a cooldown")
+	_check(battle.attack() == 0 and battle.attack_wait == 0.0, "no attack during the dash")
+	_run(battle, 0.3)
+	var expected: float = Battle.DODGE_SPEED * Battle.DODGE_TIME
+	_check(absf(battle.position.y - start.y - expected) < 1.0, "dodge covers its full distance")
+	_check(battle.invulnerable_time == 0.0, "invulnerability ends")
+	_run(battle, Battle.DODGE_COOLDOWN)
+	_check(battle.dodge(), "dodge comes back")
+
+
+func _test_enemy_warns_before_hitting() -> void:
+	var battle: Battle = _battle_with_attacker()
+	_run(battle, Battle.ENEMY_WINDUP - 0.1)
+	_check(battle.enemies[0].windup_time > 0.0, "enemy winds up first")
+	_check(battle.health[0] == Battle.MAX_HEALTH, "no damage during the wind-up")
+	_run(battle, 0.4)
+	_check(battle.health[0] == Battle.MAX_HEALTH - Battle.ENEMY_DAMAGE, "standing still gets hit once")
+
+
+func _test_dodge_beats_lunge() -> void:
+	var battle: Battle = _battle_with_attacker()
+	_run_until_lunge(battle)
+	# Straight through the enemy, so only invulnerability can save the player.
+	battle.dodge(Vector2.RIGHT)
+	_run(battle, 0.4)
+	_check(battle.health[0] == Battle.MAX_HEALTH, "a timed dodge avoids the lunge")
+
+
+func _test_sidestep_beats_lunge() -> void:
+	var battle: Battle = _battle_with_attacker()
+	_run_until_lunge(battle)
+	battle.position += Vector2(0, 60)
+	_run(battle, 0.3)
+	_check(battle.health[0] == Battle.MAX_HEALTH, "the lunge does not follow the player")
+
+
+func _test_only_combos_interrupt() -> void:
+	var battle: Battle = _battle_with_attacker()
+	_run(battle, 0.1)
+	battle.attack()
+	_check(battle.enemies[0].windup_time > 0.0, "a plain hit does not stop a wind-up")
+	battle.swap(1)
+	battle.attack_wait = 0.0
+	battle.attack()
+	_check(battle.enemies[0].windup_time == 0.0, "a combo stops a wind-up")
+	_run(battle, 0.4)
+	_check(battle.health[1] == Battle.MAX_HEALTH, "the stopped attack never lands")
+
+
+func _test_knockback() -> void:
+	var battle: Battle = _battle_with_attacker()
+	battle.enemies[0].attack_wait = 5.0
+	var start: float = battle.enemies[0].position.x
+	battle.attack()
+	_run(battle, 0.12)
+	var plain: float = battle.enemies[0].position.x - start
+	_check(plain > 0.0, "a hit pushes the enemy away")
+	start = battle.enemies[0].position.x
+	battle.swap(1)
+	battle.attack_wait = 0.0
+	battle.attack()
+	_run(battle, 0.3)
+	_check(battle.enemies[0].position.x - start > plain * 3.0, "a combo pushes much further")
+
+
+func _test_hit_freeze() -> void:
+	var battle: Battle = _battle_with_one_enemy()
+	battle.attack()
+	var start: Vector2 = battle.position
+	battle.update(1.0 / 60.0, Vector2.RIGHT)
+	_check(battle.position == start, "a landed hit freezes the fight")
+	_run(battle, 0.1, Vector2.RIGHT)
+	_check(battle.position.x > start.x, "the freeze ends")
+
+
+func _test_popups() -> void:
+	var battle: Battle = _battle_with_one_enemy()
+	battle.attack()
+	_check(battle.popups.size() == 1 and battle.popups[0].text == "12", "a hit shows its damage")
+	battle.attack_wait = 0.0
+	battle.attack()
+	_check(absf(battle.popups[1].position.y - battle.popups[0].position.y) >= 18.0, "numbers do not overlap")
+	_run(battle, Battle.POPUP_TIME + 0.1)
+	_check(battle.popups.is_empty(), "damage numbers disappear")
