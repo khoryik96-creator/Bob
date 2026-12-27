@@ -3,6 +3,9 @@ extends RefCounted
 
 const Rules = preload("res://scripts/combat_rules.gd")
 
+## What the intro fight is teaching right now.
+enum Lesson { NONE, ATTACK, DODGE }
+
 const ARENA: Rect2 = Rect2(40, 100, 880, 390)
 const MAX_HEALTH: float = 100.0
 const MOVE_SPEED: float = 260.0
@@ -32,6 +35,8 @@ const HIT_FREEZE: float = 0.03
 const COMBO_FREEZE: float = 0.08
 const FLASH_TIME: float = 0.1
 const POPUP_TIME: float = 0.6
+const INTRO_TOUGH_HEALTH: float = 120.0
+const INTRO_STAGGER: float = 0.9
 const AREA_RADIUS: float = 140.0
 
 
@@ -48,6 +53,8 @@ class Enemy:
 	var lunge_direction: Vector2 = Vector2.ZERO
 	var knockback: Vector2 = Vector2.ZERO
 	var flash_time: float = 0.0
+	## Still rising from the ground: it cannot act or be hit.
+	var waiting: bool = false
 
 
 ## A short floating text, such as a damage number.
@@ -64,6 +71,10 @@ var enemies: Array[Enemy] = []
 var active: int = 0
 var position: Vector2 = Vector2(160, 295)
 var room: int = 0
+var intro: bool = false
+var cleared: bool = false
+var lesson: Lesson = Lesson.NONE
+var windups_started: int = 0
 var attack_wait: float = 0.0
 var veil_time: float = 0.0
 var facing: Vector2 = Vector2.RIGHT
@@ -81,12 +92,16 @@ var bonus: Dictionary = {}
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
-func _init(new_team: Array = [0, 1, 2, 3]) -> void:
+func _init(new_team: Array = [0, 1, 2, 3], is_intro: bool = false) -> void:
 	team.assign(new_team)
 	for i: int in team.size():
 		health.append(MAX_HEALTH)
 	bonus = Rules.team_bonus(team)
-	spawn_room()
+	intro = is_intro
+	if intro:
+		_spawn_intro()
+	else:
+		spawn_room()
 
 
 func spawn_room() -> void:
@@ -97,6 +112,26 @@ func spawn_room() -> void:
 		enemy.health = ENEMY_HEALTH
 		enemy.position = Vector2(rng.randf_range(560, 880), rng.randf_range(130, 460))
 		enemies.append(enemy)
+
+
+## One harmless enemy to practise attacking on, then two tougher ones that lunge.
+func _spawn_intro() -> void:
+	room = 1
+	lesson = Lesson.ATTACK
+	for at: Vector2 in [Vector2(420, 295), Vector2(620, 220), Vector2(620, 370)]:
+		var enemy: Enemy = Enemy.new()
+		enemy.position = at
+		enemy.waiting = not enemies.is_empty()
+		enemy.health = INTRO_TOUGH_HEALTH if enemy.waiting else ENEMY_HEALTH
+		enemies.append(enemy)
+
+
+func _wake_waiting() -> void:
+	lesson = Lesson.DODGE
+	for i: int in enemies.size():
+		enemies[i].waiting = false
+		# Take turns, so one dodge never has to beat two lunges.
+		enemies[i].attack_wait = ENEMY_SPAWN_WAIT + INTRO_STAGGER * i
 
 
 func is_over() -> bool:
@@ -141,7 +176,13 @@ func dodge(move: Vector2 = Vector2.ZERO) -> bool:
 	dodge_time = DODGE_TIME
 	dodge_wait = DODGE_COOLDOWN
 	invulnerable_time = DODGE_INVULNERABLE
+	if lesson == Lesson.DODGE and enemies.any(_is_attacking):
+		lesson = Lesson.NONE
 	return true
+
+
+func _is_attacking(enemy: Enemy) -> bool:
+	return enemy.windup_time > 0.0 or enemy.lunge_time > 0.0
 
 
 func attack() -> int:
@@ -154,7 +195,7 @@ func attack() -> int:
 	var damage: float = ATTACK_DAMAGE * float(attack_power[affinity])
 	var hits: int = 0
 	for enemy: Enemy in enemies:
-		if enemy.position.distance_to(position) <= ATTACK_RANGE:
+		if not enemy.waiting and enemy.position.distance_to(position) <= ATTACK_RANGE:
 			_hit(enemy, affinity, damage)
 			hits += 1
 	_clear_defeated()
@@ -185,7 +226,7 @@ func _hit(enemy: Enemy, affinity: int, damage: float) -> void:
 	_damage_enemy(enemy, damage, affinity)
 	freeze_time = maxf(freeze_time, HIT_FREEZE)
 	# An enemy that has started its attack shrugs off plain hits. Only combos stop it.
-	if enemy.windup_time <= 0.0 and enemy.lunge_time <= 0.0:
+	if not _is_attacking(enemy):
 		_knock_back(enemy, HIT_KNOCKBACK)
 	var combo: String = ""
 	if enemy.mark_time > 0.0:
@@ -275,12 +316,14 @@ func _move_player(offset: Vector2) -> void:
 func _near(center: Vector2) -> Array[Enemy]:
 	var found: Array[Enemy] = []
 	for enemy: Enemy in enemies:
-		if enemy.position.distance_to(center) <= AREA_RADIUS:
+		if not enemy.waiting and enemy.position.distance_to(center) <= AREA_RADIUS:
 			found.append(enemy)
 	return found
 
 
 func _update_enemy(enemy: Enemy, delta: float) -> void:
+	if enemy.waiting:
+		return
 	enemy.mark_time = maxf(0.0, enemy.mark_time - delta)
 	enemy.flash_time = maxf(0.0, enemy.flash_time - delta)
 	if enemy.burn_time > 0.0:
@@ -303,8 +346,9 @@ func _update_enemy(enemy: Enemy, delta: float) -> void:
 		if enemy.windup_time <= 0.0:
 			enemy.lunge_time = ENEMY_LUNGE_TIME
 			enemy.lunge_direction = enemy.position.direction_to(position)
-	elif enemy.attack_wait <= 0.0 and enemy.position.distance_to(position) <= ENEMY_LUNGE_RANGE:
+	elif lesson != Lesson.ATTACK and enemy.attack_wait <= 0.0 and enemy.position.distance_to(position) <= ENEMY_LUNGE_RANGE:
 		enemy.windup_time = ENEMY_WINDUP
+		windups_started += 1
 	elif enemy.position.distance_to(position) > ENEMY_REACH:
 		enemy.position = enemy.position.move_toward(position, ENEMY_SPEED * delta)
 
@@ -329,5 +373,11 @@ func _clear_defeated() -> void:
 	for i: int in range(enemies.size() - 1, -1, -1):
 		if enemies[i].health <= 0.0:
 			enemies.remove_at(i)
-	if enemies.is_empty() and not is_over():
-		spawn_room()
+	if enemies.is_empty():
+		if intro:
+			cleared = true
+			lesson = Lesson.NONE
+		elif not is_over():
+			spawn_room()
+	elif enemies.all(func(enemy: Enemy) -> bool: return enemy.waiting):
+		_wake_waiting()

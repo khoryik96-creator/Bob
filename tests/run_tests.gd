@@ -21,6 +21,9 @@ func _initialize() -> void:
 	_test_knockback()
 	_test_hit_freeze()
 	_test_popups()
+	_test_intro_attack_lesson()
+	_test_intro_dodge_lesson()
+	_test_intro_clears()
 	if failures == 0:
 		print("ALL TESTS PASSED")
 	quit(mini(failures, 1))
@@ -199,3 +202,47 @@ func _test_popups() -> void:
 	_check(absf(battle.popups[1].position.y - battle.popups[0].position.y) >= 18.0, "numbers do not overlap")
 	_run(battle, Battle.POPUP_TIME + 0.1)
 	_check(battle.popups.is_empty(), "damage numbers disappear")
+
+
+func _intro() -> Battle:
+	return Battle.new([Rules.Affinity.EMBER], true)
+
+
+## Defeats the first intro enemy, which wakes the other two.
+func _intro_second_wave() -> Battle:
+	var battle: Battle = _intro()
+	battle.enemies[0].health = 1.0
+	battle.position = battle.enemies[0].position
+	battle.attack()
+	return battle
+
+
+func _test_intro_attack_lesson() -> void:
+	var battle: Battle = _intro()
+	_check(battle.team.size() == 1 and battle.enemies.size() == 3, "intro is one fighter against three enemies")
+	_check(battle.lesson == Battle.Lesson.ATTACK, "attacking is taught first")
+	battle.position = battle.enemies[1].position
+	_check(battle.attack() == 0, "an enemy still rising cannot be hit")
+	battle.position = battle.enemies[0].position + Vector2(50, 0)
+	_run(battle, 4.0)
+	_check(battle.health[0] == Battle.MAX_HEALTH, "nothing attacks during the first lesson")
+
+
+func _test_intro_dodge_lesson() -> void:
+	var battle: Battle = _intro_second_wave()
+	_check(battle.enemies.size() == 2 and not battle.enemies[0].waiting, "the other two wake up")
+	_check(battle.lesson == Battle.Lesson.DODGE, "dodging is taught second")
+	battle.dodge()
+	_check(battle.lesson == Battle.Lesson.DODGE, "a dodge with nothing to avoid does not count")
+	battle.dodge_wait = 0.0
+	battle.enemies[0].windup_time = 0.1
+	battle.dodge()
+	_check(battle.lesson == Battle.Lesson.NONE, "dodging an attack finishes the lesson")
+
+
+func _test_intro_clears() -> void:
+	var battle: Battle = _intro_second_wave()
+	for enemy: Battle.Enemy in battle.enemies:
+		enemy.health = 0.0
+	_run(battle, 0.2)
+	_check(battle.cleared and battle.enemies.is_empty(), "the intro ends instead of starting a new room")

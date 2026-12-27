@@ -4,13 +4,30 @@ extends Node2D
 const Battle = preload("res://scripts/battle.gd")
 const Rules = preload("res://scripts/combat_rules.gd")
 
-var battle: Battle = Battle.new()
+var battle: Battle = _new_battle(true)
+var warning: AudioStreamPlayer = AudioStreamPlayer.new()
+var warnings_played: int = 0
+
+
+func _ready() -> void:
+	warning.stream = _warning_sound()
+	warning.max_polyphony = 4
+	warning.volume_db = -14.0
+	add_child(warning)
+
+
+func _new_battle(is_intro: bool) -> Battle:
+	warnings_played = 0
+	return Battle.new([Rules.Affinity.EMBER], true) if is_intro else Battle.new()
 
 
 func _process(delta: float) -> void:
 	battle.update(delta, _move_input())
 	if _down(KEY_J, KEY_SPACE):
 		battle.attack()
+	if battle.windups_started > warnings_played:
+		warnings_played = battle.windups_started
+		warning.play()
 	queue_redraw()
 
 
@@ -23,7 +40,28 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif key.physical_keycode == KEY_K or key.physical_keycode == KEY_SHIFT:
 		battle.dodge(_move_input())
 	elif key.physical_keycode == KEY_R:
-		battle = Battle.new()
+		battle = _new_battle(battle.intro)
+	elif key.physical_keycode == KEY_ENTER:
+		battle = _new_battle(not battle.intro)
+
+
+## Placeholder: a tone that rises for as long as the wind-up lasts, so you can dodge by ear.
+func _warning_sound() -> AudioStreamWAV:
+	var rate: int = 22050
+	var count: int = int(rate * Battle.ENEMY_WINDUP)
+	var data: PackedByteArray = PackedByteArray()
+	data.resize(count * 2)
+	var phase: float = 0.0
+	for i: int in count:
+		var progress: float = float(i) / count
+		phase += TAU * lerpf(220.0, 660.0, progress) / rate
+		var fade: float = minf(1.0, minf(progress, 1.0 - progress) * 20.0)
+		data.encode_s16(i * 2, int(sin(phase) * fade * 20000.0))
+	var sound: AudioStreamWAV = AudioStreamWAV.new()
+	sound.format = AudioStreamWAV.FORMAT_16_BITS
+	sound.mix_rate = rate
+	sound.data = data
+	return sound
 
 
 func _move_input() -> Vector2:
@@ -71,6 +109,9 @@ func _draw_popups() -> void:
 
 
 func _draw_enemy(enemy: Battle.Enemy) -> void:
+	if enemy.waiting:
+		draw_rect(Rect2(enemy.position + Vector2(-14, 6), Vector2(28, 8)), Color(0.55, 0.25, 0.35, 0.6))
+		return
 	var body: Rect2 = Rect2(enemy.position - Vector2(14, 14), Vector2(28, 28))
 	var fill: Color = Color(0.6, 0.8, 1.0) if enemy.frozen_time > 0.0 else Color(0.55, 0.25, 0.35)
 	if enemy.windup_time > 0.0:
@@ -100,10 +141,16 @@ func _draw_hud() -> void:
 		var width: float = 134.0 * battle.health[i] / Battle.MAX_HEALTH
 		draw_rect(Rect2(box.position + Vector2(8, 30), Vector2(width, 8)), Rules.COLORS[affinity])
 
-	_text(Vector2(820, 40), "Room %d" % battle.room)
-	_text(Vector2(20, 528), "Move: WASD / arrows   Attack: J / Space   Dodge: K / Shift   Swap: 1-4   Restart: R")
+	_text(Vector2(820, 40), "Intro" if battle.intro else "Room %d" % battle.room)
+	_text(Vector2(20, 528), "Move: WASD / arrows   Attack: J / Space   Dodge: K / Shift   Swap: 1-4   Restart: R   Other fight: Enter")
 	if battle.combo_message_time > 0.0:
 		_text(Vector2(420, 92), battle.last_combo + "!", 28)
+	if battle.lesson == Battle.Lesson.ATTACK:
+		_text(Vector2(270, 130), "Get close and hold J or Space to attack", 22)
+	elif battle.lesson == Battle.Lesson.DODGE:
+		_text(Vector2(215, 130), "When the yellow circle closes, press K or Shift to dodge", 22)
+	if battle.cleared:
+		_text(Vector2(250, 130), "Cleared! Press Enter for the full team.", 26)
 	if battle.is_over():
 		_text(Vector2(340, 280), "Team down. Press R.", 32)
 

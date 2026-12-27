@@ -14,6 +14,9 @@ A fast 2D action prototype in Godot 4.8 (GDScript). Characters are coloured squa
 | Dodge | K or Shift |
 | Swap fighter | 1 to 4 |
 | Restart | R |
+| Switch between the intro and the full team | Enter |
+
+The game opens on a short intro fight: one fighter, three enemies, and hints for attacking and dodging.
 
 ## Fighting
 
