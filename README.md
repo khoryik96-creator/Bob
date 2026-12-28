@@ -42,3 +42,7 @@ Hit an enemy, swap, and hit it again within 3 seconds.
 ## Test
 
     godot --headless --path . --script res://tests/run_tests.gd
+
+## Licence
+
+Copyright (c) 2026 khoryik96-creator. All rights reserved. This project is not open source. See [LICENSE](LICENSE).
