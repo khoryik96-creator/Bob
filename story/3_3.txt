@@ -1,0 +1,78 @@
+# Somebody Sits Down
+
+# ---------- The goose ----------
+town #6a4a3a #7a5a42 Long Table
+cast CINNABAR BISCUIT | GOOSE WINNIE AMBROSE
+* Inside the hall, everybody listens. The swishing gets quieter, until they can’t hear it any more. Biscuit’s ear goes down again.
+CINNABAR: He’s gone. I’ll have the chair.
+* The goose jumps off her dish and stands in front of the golden chair, with her wings out. If somebody sits down, she goes in the oven.
+CINNABAR: Do you want a job? I don’t eat staff.
+* The goose thinks it over. She spits out the apple. It flies across the hall and knocks over a suit of armour.
+sound crash
+* The armour gets up. So do two more.
+cast CINNABAR BISCUIT | GOOSE WINNIE VOW
+WINNIE: His clothes are moving!
+VOW: Don’t start eating! Sir Aldric’s nearly here!
+VOW: He’s only nine years late! He’ll have a very good reason!
+join DUMPLING
+card Uneaten Dumpling joins you. | Rare · Gale | She remembers: a hot oven, an empty chair, and a knight who never came. He’s her hero.
+bark lunge CINNABAR (moves Ambrose into the way): How brave of you, Ambrose.
+bark fall CINNABAR: He’s nine years late, and now his clothes are all over the floor.
+bark lose CINNABAR: You gave it everything. I think that was the problem.
+fight long_table EMPTY KNIGHTS
+
+# ---------- The guard ----------
+cast CINNABAR WINNIE AMBROSE | GREAT_VOW
+shake 0.5
+* All nine suits of armour join together into one giant knight. It stands in front of the golden chair. It’s been guarding that chair for nine years, so that nobody else can sit in it.
+GREAT VOW: THIS SEAT IS SAVED FOR SIR ALDRIC.
+picture 45_a_small_bribe | Cinnabar slides a coin across the table to a giant empty suit of armour. The armour looks left and right, to see if anybody is watching.
+* Cinnabar takes a coin out of Ambrose’s pocket, and slides it across the table, to bribe the giant.
+picture off
+GREAT VOW: ...NO.
+* Cinnabar slides over another one.
+GREAT VOW (whispering): ...WELL, HE IS VERY LATE. YOU COULD SIT DOWN FOR A MINUTE.
+WINNIE (shocked): You’re supposed to be guarding that chair!
+* The giant is ashamed of itself. It stands up straight, and draws its sword to guard the chair again. It doesn’t give the coins back.
+CINNABAR: It took the money, and did nothing for it. I like this one.
+
+# ---------- Sit anywhere ----------
+bark lunge AMBROSE: I’m getting quite good at this!
+bark lose CINNABAR: We learn from our mistakes. You must be a bloody genius.
+fight seat1 GREAT VOW
+* Mochi has had enough. She climbs on to an ordinary chair and goes to sleep.
+GREAT VOW: NO! SIR ALDRIC MIGHT WANT TO SIT THERE!
+picture 46_saving_a_seat | The giant armour throws its own metal glove onto an ordinary chair to save the seat, the way people use a coat. Mochi is already asleep on the chair.
+* The giant pulls off its own metal glove, and throws it on to that chair, the way people save a seat with a coat. Now one hand has no armour on it. Cinnabar looks at the hand. Then Cinnabar looks at two hundred empty chairs.
+picture off
+CINNABAR: Sit anywhere you like. It can’t save every seat.
+bark start CINNABAR: Stand by a chair until it throws something. Then don’t.
+bark lose CINNABAR: We learn from our mistakes. You must be a bloody genius.
+fight seat2 GREAT VOW
+
+# ---------- This seat is taken ----------
+cast CINNABAR | GREAT_VOW
+* Nothing is left of the giant but its helmet. It’s sitting on the golden chair.
+GREAT VOW: YOU CAN’T SIT HERE. THIS SEAT IS TAKEN.
+press SIT
+* Cinnabar turns round twice, and sits down on top of the helmet.
+CINNABAR: It is now.
+picture 47_this_seat_is_taken | Cinnabar sits on the golden chair, on top of a helmet, very comfortable.
+* A long silence.
+picture off
+GREAT VOW (from underneath): ...OH, GOOD. SOMEBODY CAME.
+* And then it’s only a helmet.
+
+# ---------- Dinner ----------
+cast CINNABAR BISCUIT | WINNIE AMBROSE
+* Nobody breathes.
+AMBROSE: Winnie? Somebody’s sitting in the golden chair. Does that mean we can eat?
+* Winnie looks at the little door. It’s still shut. She nods.
+* Two hundred people sit down. You can hear all their knees.
+AMBROSE (eyes closed): It’s so much better than leaning.
+* Everybody eats, except Winnie. She’s still standing by the little door, listening.
+picture 48_a_cup_of_tea | A noisy, happy feast. At the quiet end of the table, Cinnabar puts a cup of tea in front of an empty chair. Winnie is looking at the steam.
+* Cinnabar pours a cup of tea, and puts it in front of the empty chair next to the golden one. Cinnabar doesn’t say anything.
+picture off
+* Winnie watches the steam for a while. Then she comes and sits down, and drinks it.
+CINNABAR: That’s four crowns.

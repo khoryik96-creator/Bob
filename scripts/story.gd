@@ -2,9 +2,10 @@ extends RefCounted
 ## Plays a scene step by step, as plain data. No nodes, so tests can call it directly.
 
 const Battle = preload("res://scripts/battle.gd")
+const Cast = preload("res://scripts/cast.gd")
 const StoryScript = preload("res://scripts/story_script.gd")
 
-enum Mode { SAY, DIRECTION, CARD, CHOICE, WAIT, WALK, FIGHT, DONE }
+enum Mode { SAY, DIRECTION, CARD, CHOICE, WAIT, WALK, FIGHT, PRESS, HOLD, RELEASE, DONE }
 
 const LETTERS_PER_SECOND: float = 55.0
 const ACTOR_SPEED: float = 170.0
@@ -17,6 +18,19 @@ const HOP_SPEED: float = 320.0
 const BARK_TIME: float = 3.0
 const VICTORY_WAIT: float = 1.0
 const CAMERA_LEAD: float = 400.0
+const WALK_ON_SPEED: float = 420.0
+const TOWN_TIME: float = 3.0
+## Where the cast stands. The first name on each side is nearest to the middle.
+const CAST_LEFT: float = 400.0
+const CAST_RIGHT: float = 560.0
+const CAST_SPACING: float = 92.0
+const CAST_DEPTHS: Array[float] = [410.0, 445.0, 385.0, 430.0]
+## While a button is held down, lines go on by themselves after this long.
+const HELD_LINE_TIME: float = 1.3
+const HELD_LETTER_TIME: float = 0.035
+## How often something else is said to a player who won't let go.
+const RELEASE_LINE_TIME: float = 5.0
+const SHAKE_TIME: float = 0.5
 const CAMERA_SPEED: float = 420.0
 
 
@@ -34,8 +48,12 @@ class Actor:
 	var hidden: bool = false
 	var lying: bool = false
 	var falling: bool = false
+	## On the way out. Gone once there.
+	var leaving: bool = false
 	## Things have no name and no face.
 	var is_prop: bool = false
+	## Which way to look after walking on, or 0 to keep looking ahead.
+	var turn: float = 0.0
 
 
 var steps: Array[Dictionary] = []
@@ -69,16 +87,46 @@ var battle: Battle = null
 var bark: Dictionary = {}
 var bark_time: float = 0.0
 
+var sky: Color = Color(0.36, 0.44, 0.52)
+var ground: Color = Color(0.33, 0.42, 0.3)
+var town: String = ""
+var town_time: float = 0.0
+## For PRESS, HOLD and RELEASE: what else is on the screen, and how far along it is, from 0 to 1.
+var prompt_line: String = ""
+var progress: float = 0.0
+## Not empty while the player has to keep a button down for the scene to go on.
+var holding: String = ""
+var is_held: bool = false
+var fight_id: String = ""
+## What the last fight says to a player who loses it.
+var lose_line: String = ""
+## Creatures that have joined so far. main.gd takes them out.
+var joined: Array[String] = []
+## Sounds to play. main.gd takes them out.
+var sounds: Array[String] = []
+var shake_time: float = 0.0
+## 0 is a clear screen and 1 is a blank one.
+var fade: float = 0.0
+var fade_goal: float = 0.0
+var fade_color: Color = Color.BLACK
+
+var _lines: PackedStringArray = PackedStringArray()
 var _wait: float = 0.0
 var _barks: Array[Dictionary] = []
 var _bark_queue: Array[Dictionary] = []
 var _crumbling: Dictionary = {}
 var _stick_was_pushed: bool = false
 var _dodge_taught: bool = false
+var _words: Dictionary = {}
+var _heard_falls: int = 0
+var _heard_tricks: int = 0
 
 
-func _init(new_steps: Array[Dictionary]) -> void:
+## "told" is what the scene may know from before: choices, and words to fill in, such as {time}.
+func _init(new_steps: Array[Dictionary], told: Dictionary = {}) -> void:
 	steps = new_steps
+	choices["pronoun"] = int(told.get("pronoun", 0))
+	_words = told
 	next()
 
 
@@ -106,9 +154,9 @@ func press() -> void:
 		Mode.SAY, Mode.DIRECTION:
 			if is_typing():
 				letters = text.length()
-			else:
+			elif holding == "":
 				next()
-		Mode.CARD:
+		Mode.CARD, Mode.PRESS:
 			next()
 		Mode.CHOICE:
 			choices[steps[index]["key"]] = selected
@@ -165,15 +213,104 @@ func _start(step: Dictionary) -> bool:
 			return true
 		"bark":
 			_barks.append(step)
+		"town":
+			_enter_town(step)
+		"cast":
+			_set_cast(step["left"], step["right"])
+		"press":
+			mode = Mode.PRESS
+			prompt = step["prompt"]
+			prompt_line = fill_in(" ".join(step["lines"]))
+			return true
+		"hold", "release":
+			mode = Mode.HOLD if step["op"] == "hold" else Mode.RELEASE
+			prompt = step["prompt"]
+			_lines = step["lines"]
+			prompt_line = ""
+			progress = 0.0
+			_wait = float(step.get("time", 0.0))
+			return true
+		"holding":
+			holding = step["prompt"]
+		"if":
+			if str(int(choices.get(step["words"][0], 0))) != step["words"][1]:
+				_skip_to(["else", "end"])
+		"else":
+			_skip_to(["end"])
+		"goto":
+			for i: int in steps.size():
+				if steps[i]["op"] == "label" and steps[i]["words"][0] == step["words"][0]:
+					index = i
+		"end", "label":
+			pass
 		"fight":
 			mode = Mode.FIGHT
+			fight_id = step["id"]
 			enemy_name = step["name"]
+			lose_line = ""
+			for spoken: Dictionary in _barks:
+				if spoken["on"] == "lose":
+					lose_line = fill_in(spoken["text"])
 			battle = null
 			_wait = VICTORY_WAIT
 			return true
 		_:
 			return _start_command(step["op"], step["words"])
 	return false
+
+
+func _skip_to(ops: Array[String]) -> void:
+	while index < steps.size() - 1 and not ops.has(steps[index + 1]["op"]):
+		index += 1
+	index += 1
+
+
+## A new place: everybody from the last one is gone.
+func _enter_town(step: Dictionary) -> void:
+	sky = Color.from_string(step["sky"], sky)
+	ground = Color.from_string(step["ground"], ground)
+	town = step["name"]
+	town_time = TOWN_TIME
+	actors.clear()
+	waters.clear()
+	camera_x = 0.0
+	camera_goal = 0.0
+
+
+## Says who is here. New people walk in, and the rest walk out.
+func _set_cast(left: PackedStringArray, right: PackedStringArray) -> void:
+	var is_empty: bool = actors.is_empty()
+	for who: Actor in actors:
+		if not who.is_prop and not left.has(who.id) and not right.has(who.id):
+			who.leaving = true
+			who.speed = WALK_ON_SPEED
+			who.goal = Vector2(camera_goal + (-120.0 if who.position.x < camera_goal + 480.0 else 1080.0), who.position.y)
+	for side: int in 2:
+		var names: PackedStringArray = left if side == 0 else right
+		for i: int in names.size():
+			var at: Vector2 = Vector2(camera_goal, CAST_DEPTHS[i % CAST_DEPTHS.size()])
+			at.x += CAST_LEFT - i * CAST_SPACING if side == 0 else CAST_RIGHT + i * CAST_SPACING
+			var who: Actor = actor(names[i])
+			if who == null:
+				who = Actor.new()
+				who.id = names[i]
+				who.name = names[i].replace("_", " ")
+				who.color = Cast.color(who.id)
+				who.size = Cast.size(who.id)
+				who.position = at if is_empty else Vector2(camera_goal + (-80.0 if side == 0 else 1040.0), at.y)
+				actors.append(who)
+			elif who.leaving or who.hidden:
+				who.position = Vector2(camera_goal + (-80.0 if side == 0 else 1040.0), at.y)
+			# Somebody enormous stands at the back.
+			if who.size.y > 100.0:
+				at.y = 320.0
+				who.position.y = at.y
+			who.leaving = false
+			who.hidden = false
+			who.goal = at
+			who.speed = WALK_ON_SPEED
+			who.face = 1.0 if side == 0 else -1.0
+			who.turn = who.face
 
 
 func _start_command(op: String, words: PackedStringArray) -> bool:
@@ -189,6 +326,19 @@ func _start_command(op: String, words: PackedStringArray) -> bool:
 		"cut":
 			camera_goal = float(words[0])
 			camera_x = camera_goal
+		"join":
+			joined.append(words[0])
+		"tune":
+			sounds.append("tune")
+		"sound":
+			sounds.append(words[0])
+		"shake":
+			shake_time = float(words[0])
+			sounds.append("crash")
+		"fade":
+			fade_goal = 0.0 if words[0] == "in" else 1.0
+			if words[0] != "in":
+				fade_color = Color.WHITE if words[0] == "white" else Color.BLACK
 		"water":
 			waters.append(Vector2(float(words[0]), float(words[1])))
 		"book":
@@ -240,6 +390,7 @@ func _add_actor(words: PackedStringArray, is_prop: bool) -> void:
 func _type(line: String) -> void:
 	text = fill_in(line)
 	letters = 0.0
+	_wait = 0.0
 
 
 ## {one/two} becomes the word that matches the "pronoun" choice.
@@ -250,14 +401,24 @@ func fill_in(line: String) -> String:
 		var end: int = filled.find("}", start)
 		if end < 0:
 			break
-		var words: PackedStringArray = filled.substr(start + 1, end - start - 1).split("/")
+		var inside: String = filled.substr(start + 1, end - start - 1)
+		if _words.has(inside):
+			inside = str(_words[inside])
+		var words: PackedStringArray = inside.split("/")
 		var word: String = words[mini(int(choices.get("pronoun", 0)), words.size() - 1)]
 		filled = filled.substr(0, start) + word + filled.substr(end + 1)
 		start = filled.find("{", start + word.length())
 	return filled
 
 
-func update(delta: float, move: Vector2 = Vector2.ZERO, run: bool = false) -> void:
+func update(delta: float, move: Vector2 = Vector2.ZERO, run: bool = false, held: bool = false) -> void:
+	is_held = held
+	town_time = maxf(0.0, town_time - delta)
+	shake_time = maxf(0.0, shake_time - delta)
+	fade = move_toward(fade, fade_goal, delta)
+	# Letting go stops the scene until the button is down again.
+	if holding != "" and not held and mode in [Mode.SAY, Mode.DIRECTION]:
+		return
 	letters += LETTERS_PER_SECOND * delta
 	for who: Actor in actors:
 		_update_actor(who, delta)
@@ -266,6 +427,23 @@ func update(delta: float, move: Vector2 = Vector2.ZERO, run: bool = false) -> vo
 			_wait -= delta
 			if _wait <= 0.0:
 				next()
+		Mode.SAY, Mode.DIRECTION:
+			if holding != "" and not is_typing():
+				_wait += delta
+				if _wait >= HELD_LINE_TIME + text.length() * HELD_LETTER_TIME:
+					next()
+		Mode.HOLD:
+			if held:
+				progress += delta / _wait
+				prompt_line = _line_at(progress)
+				if progress >= 1.0:
+					next()
+		Mode.RELEASE:
+			if not held:
+				next()
+			elif not _lines.is_empty():
+				progress = minf(1.0, progress + delta / (RELEASE_LINE_TIME * _lines.size()))
+				prompt_line = _line_at(progress)
 		Mode.CHOICE:
 			_update_choice(move)
 		Mode.WALK:
@@ -273,6 +451,12 @@ func update(delta: float, move: Vector2 = Vector2.ZERO, run: bool = false) -> vo
 		Mode.FIGHT:
 			_update_fight(delta)
 	camera_x = move_toward(camera_x, camera_goal, CAMERA_SPEED * delta)
+
+
+func _line_at(part: float) -> String:
+	if _lines.is_empty():
+		return ""
+	return fill_in(_lines[mini(int(part * _lines.size()), _lines.size() - 1)])
 
 
 func _update_actor(who: Actor, delta: float) -> void:
@@ -287,6 +471,10 @@ func _update_actor(who: Actor, delta: float) -> void:
 	if who.goal.x != who.position.x and not who.is_prop:
 		who.face = signf(who.goal.x - who.position.x)
 	who.position = who.position.move_toward(who.goal, who.speed * delta)
+	if who.position == who.goal:
+		who.hidden = who.hidden or who.leaving
+		if who.turn != 0.0:
+			who.face = who.turn
 	for prefix: String in _crumbling:
 		if _crumbling[prefix] == who.id:
 			_drop_behind(prefix, who)
@@ -332,13 +520,29 @@ func _update_fight(delta: float) -> void:
 	bark_time = maxf(0.0, bark_time - delta)
 	if battle == null:
 		return
+	_shout("start")
 	if battle.hits_landed > 0:
 		_shout("hit")
+	if battle.swaps > 0:
+		_shout("swap")
+	if battle.last_combo != "":
+		_shout("combo")
+	while _heard_falls < battle.beaten:
+		_heard_falls += 1
+		_shout("fall", true)
+	while _heard_tricks < battle.tricks_done:
+		_heard_tricks += 1
+		_shout("trick", true)
+	var big: Battle.Enemy = battle.boss()
+	if big != null and big.health <= big.max_health * 0.5:
+		_shout("half")
+	if big != null and big.health <= big.max_health * 0.2:
+		_shout("low")
 	if battle.windups_started > 0:
 		_shout("lunge")
 	if battle.lesson == Battle.Lesson.DODGE:
 		_dodge_taught = true
-	elif _dodge_taught and not battle.cleared:
+	elif (_dodge_taught or not battle.intro and battle.dodges > 0) and not battle.cleared:
 		_shout("dodge")
 	if bark_time <= 0.0:
 		bark = {}
@@ -349,14 +553,16 @@ func _update_fight(delta: float) -> void:
 		_wait -= delta
 		if _wait <= 0.0:
 			battle = null
+			_heard_falls = 0
+			_heard_tricks = 0
 			bark = {}
 			_barks.clear()
 			_bark_queue.clear()
 			next()
 
 
-func _shout(event: String) -> void:
-	for i: int in range(_barks.size() - 1, -1, -1):
-		if _barks[i]["on"] == event:
-			_bark_queue.push_front(_barks[i])
-			_barks.remove_at(i)
+func _shout(event: String, only_one: bool = false) -> void:
+	var found: Array[Dictionary] = _barks.filter(func(spoken: Dictionary) -> bool: return spoken["on"] == event)
+	for spoken: Dictionary in found.slice(0, 1) if only_one else found:
+		_bark_queue.append(spoken)
+		_barks.erase(spoken)

@@ -1,0 +1,68 @@
+# Tomato Day
+
+# ---------- The picture book ----------
+book open
+picture 73_the_granary | Picture book page. A burning granary at night. In front of it, the enormous orange monster cat holds a torch and laughs. It looks a little too simple.
+NARRATOR: This is Harrowfield. Twelve years ago, the cat burned down its granary, with all the winter food inside.
+picture off
+NARRATOR: A narrator isn’t supposed to take sides. But that was a horrible thing to do.
+book closed
+
+# ---------- One crown ----------
+town #a89a7f #8a7a55 Harrowfield
+cast CINNABAR | HESTER TOWN
+picture 74_tomato_day | A town square with a burned black granary. Everybody is queuing up to throw tomatoes at a fat, ugly straw cat. Cinnabar is running the tomato stall.
+* Harrowfield. A black, burned granary stands in the middle of the square. In front of it stands a big, fat, ugly cat made of straw. The whole town is queuing up to throw tomatoes at it.
+picture off
+* The queue is for the tomato stall. Cinnabar is running the tomato stall.
+CINNABAR: One crown.
+HESTER (very old, rolling up her sleeve): Every year, I throw the first one. Right between the eyes.
+* She throws. It takes the straw cat’s head off. The town cheers. Cinnabar looks at the straw cat for a while.
+sound crash
+CINNABAR: My arse isn’t that big.
+HESTER: Do I know you?
+CINNABAR: I’ve got one of those faces.
+
+# ---------- Ten crowns ----------
+* Business slows down. Cinnabar crosses out ONE CROWN, writes something new, and goes to sit next to the straw cat.
+* The sign says: THROW ONE AT THE REAL CAT. TEN CROWNS.
+* Everybody looks at the sign. Everybody looks at Cinnabar. Everybody looks at the posters.
+* They pay. All of them. They form a neat line, and lift two hundred tomatoes.
+cast CINNABAR | CRUMB HESTER TOWN
+* JUDGE CRUMB marches into the square, in a beautiful white wig.
+CRUMB: What’s going on h—
+* Cinnabar pulls him in front.
+picture 75_splat | Judge Crumb, in a white wig, is completely covered in tomato. Cinnabar is hiding behind him, perfectly clean.
+sound crash
+* SPLAT. It goes on for a very long time.
+picture off
+CINNABAR (from behind him): No refunds.
+CRUMB (completely red): ARREST THAT CAT!
+
+# ---------- What’s he in for? ----------
+town #3f4450 #4a4a50 The town jail
+cast CINNABAR | JAILER MAGPIE
+picture 76_nothing_yet | A town jail. In one cell sits Cinnabar, comfortable. In the next one, a magpie stands very upright, with his wings folded, trying to look honest.
+* The town jail. In the next cell sits a MAGPIE, with his wings folded, very upright.
+picture off
+CINNABAR: What’s he in for?
+JAILER: Stealing.
+CINNABAR: What did he steal?
+JAILER: Nothing yet. But look at him.
+* The magpie finds a coin on the floor. He pushes it back through the bars to the jailer.
+JAILER: See? Where did he get that?
+* Cinnabar looks at the magpie a little longer than usual. Then Cinnabar holds out a gold watch.
+JAILER: That’s Judge Crumb’s watch!
+CINNABAR: It’s yours, if you open the door.
+* The jailer opens Cinnabar’s door.
+CINNABAR: Not my door. His. I’m staying for my trial. I’ve sold tickets.
+cast CINNABAR | MAGPIE VOW
+* The jailer opens the magpie’s door. Three small Vows clank out of the dark behind him.
+VOW: We’ll find out who did this! (It points at the magpie.) Him!
+join PIP
+card Innocent Pip joins you. | Rare · Gale | He remembers: a shining knight at the bars, saying “we’ll find out who did this”. Nobody ever told him what “this” was.
+bark start CINNABAR: Why would I come out? The monsters are out there.
+bark fall VOW: It was him!
+bark fall VOW: It was HIM!
+bark lose CINNABAR: It isn’t about winning. Luckily.
+fight harrowfield EMPTY KNIGHTS

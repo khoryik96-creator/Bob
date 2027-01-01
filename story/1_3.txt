@@ -1,0 +1,159 @@
+# Free From What?
+
+# ---------- From what? ----------
+town #2a2f4f #4a4a50 Lower Wick, night
+cast CINNABAR MAYOR NIB | GREAT_VOW
+picture 19_from_what | An empty suit of shining armour as tall as a church leans over a small town at night, its helmet tilted to one side, puzzled. The tiny mayor points up at it with a shovel.
+* Nobody has ever asked the GREAT VOW that. High above the rooftops, the huge empty helmet tilts to one side.
+picture off
+GREAT VOW: ...FREE.
+MAYOR: Yes, but from what?
+* The Vow looks round for something. It reaches down and lifts the town gate off its hinges.
+sound crash
+GREAT VOW: FREE.
+MAYOR: That’s my gate!
+CINNABAR: Not any more. It has its whole life ahead of it.
+* The Vow unties a goat, which goes straight back and stands at its post.
+
+# ---------- The magnificent knight ----------
+cast CINNABAR NIB | ALDRIC MARTA
+* The screen splits. Left: the far bank, where ALDRIC has run out of the chapel with a crowd behind him. Right: CINNABAR, in the mayor’s chair. The same shining giant towers over both.
+MARTA: It crawled out of the mud, sir!
+ALDRIC: Then he rose from nothing! What a knight!
+CINNABAR: What a lot of silver. I could melt that down and sell it.
+ALDRIC: You cannot put a price on such a man!
+CINNABAR: Nine hundred crowns.
+ALDRIC: And think of the heart in there!
+* Cinnabar flicks a fishbone at the giant’s shin. It rings for some time.
+CINNABAR: It’s hollow. Eight hundred.
+MARTA: I’ve got a boat, sir. We could row over and help them.
+ALDRIC: And steal that knight’s big moment? He’s saving the town all by himself! I couldn’t do that to him.
+GREAT VOW: I WILL FREE LOWER WICK.
+ALDRIC (overcome): My very words! He must have heard me from the back!
+NIB: Why’s it so big?
+CINNABAR: Because Aldric shouted.
+NIB: What’s shouting got to do with it?
+CINNABAR: You’ll see.
+
+# ---------- Start at the knees ----------
+cast CINNABAR MAYOR BISCUIT | GREAT_VOW MOCHI
+shake 0.5
+* The split closes. The Vow takes hold of the hall and frees it from its roof.
+MAYOR: We only put that up this morning!
+* He turns to Cinnabar, who hasn’t said anything.
+MAYOR: Yes.
+CINNABAR: I haven’t named a price.
+MAYOR: Yes to that, too!
+CINNABAR: You’re really shit at this.
+* Biscuit’s paws catch fire. He looks at Cinnabar, hopefully.
+CINNABAR: Whatever falls off it is mine. Start at the knees.
+* In passing, one giant finger frees Mochi from her blanket. She opens her eyes.
+MAYOR (whispering): I’ve never seen both eyes before.
+bark hit CINNABAR: That silver’s mine now. Hit it again.
+bark half CINNABAR: That’s mine, too.
+bark combo CINNABAR: Now it can’t see what it’s doing. Aldric can’t either, and there’s nothing wrong with his eyes.
+fight free1 GREAT VOW
+
+# ---------- The cat ----------
+cast CINNABAR MAYOR NIB | GREAT_VOW
+* The Vow stops. There is nothing left to free. It has freed the goat four times.
+* Then, slowly, it points at the mayor’s chair.
+GREAT VOW: I WILL FREE YOU. FROM THE CAT.
+picture 20_pans_up | Thirty families with saucepans stand bravely in front of Cinnabar, who sits in a big chair, drinking tea. A giant finger points at the chair.
+* Thirty families pick up their saucepans to fight, and stand in front of Cinnabar’s chair.
+MAYOR: You leave our cat alone!
+picture off
+GREAT VOW: NO MORE CAT. NO MORE RENT.
+* Very slowly, thirty pans come down.
+MAYOR: No rent? Starting when?
+GREAT VOW: BY SPRING.
+* They’ve heard “by spring” before. Thirty pans go straight back up.
+CINNABAR: Crouch. It’s come a long way to see me.
+* Thirty families crouch.
+* The Vow considers a town with nobody to rescue. It gathers up every fence it has freed and plants them round people, in neat little cages.
+MAYOR: It’s locking us up!
+GREAT VOW: SO I CAN FREE YOU.
+CINNABAR (impressed): Now that is business.
+* The biggest cage comes down over Cinnabar.
+sound crash
+GREAT VOW: CAPTIVE.
+picture 21_the_cage | Cinnabar sits happily inside a big wooden cage, as if it were a throne room. The giant armour looks confused.
+* Cinnabar strolls out between the bars. Looks the cage over. Strolls back in. Sits down.
+picture off
+CINNABAR: It’s a nice cage. It’s mine now.
+* The Vow decides to start with somebody else. It reaches for Nib’s cage. Then it notices the mayor’s.
+MAYOR: Take Nib first! She’s only little!
+NIB: Take him first! He’s ancient!
+MAYOR: I’m forty-six!
+* The giant hand stops in mid-air, exactly halfway.
+GREAT VOW: IF I CHOOSE ONE...
+CINNABAR (to Biscuit and Mochi): There. It can’t decide who to save first. Hit it while it’s thinking.
+bark start CINNABAR: That’s wood. You’re on fire.
+bark trick NIB: But what about the goat?
+bark low CINNABAR: Mind the helmet. It’s worth extra.
+fight free2 GREAT VOW
+
+# ---------- All done ----------
+* The Vow sways, one hand still out between the two cages. Nib has been looking at hers.
+NIB: Mine’s got the gate in it.
+* She opens the gate and walks out.
+GREAT VOW: ...FREE?
+NIB: Yes. All done, thank you.
+picture 22_raining_silver | It rains pieces of shining silver armour on Lower Wick. The huge breastplate lands on the hall, exactly where the roof was. Nib looks up, pleased.
+* The Vow thinks it over. That was the only thing it had in it. It comes apart.
+* It rains silver. The breastplate lands on the hall, exactly where the roof was. It fits.
+picture off
+sound crash
+cast CINNABAR NIB MAYOR | BISCUIT MOCHI
+CINNABAR: He did say he’d mend the roof.
+* The helmet rolls across the square and stops at Cinnabar’s paws. The voice in it is small now, and much younger.
+GREAT VOW: Just this once, Cinders. I’ll make it up to you.
+NIB: Who’s Cinders?
+CINNABAR: Someone who used to work for free.
+* Cinnabar closes the visor.
+
+# ---------- Taken ----------
+town #8fc0dd #8fa05f Lower Wick, morning
+cast CINNABAR BISCUIT | MAYOR NIB
+picture 23_taken | The town gate of Lower Wick, with a new sign: LOWER WICK. TAKEN. The mayor hammers in the last nail.
+* Morning. The gate is back on its hinges. The mayor is nailing a sign to it: LOWER WICK. TAKEN.
+picture off
+MAYOR: We took a vote.
+CINNABAR: I took the town. Mine was quicker.
+* The mayor squints up at the hall, now the shiniest building in the kingdom.
+MAYOR: What do we owe you for the roof?
+CINNABAR: Nine hundred.
+MAYOR: Last night you said eight!
+CINNABAR: That was for a knight. This is a roof.
+MAYOR: Eight hundred and a fish!
+CINNABAR: Two fish. Daily.
+MAYOR: Done! (to Nib, thrilled) I beat the price down!
+* Nib is adding up fish on her fingers. She runs out of fingers.
+NIB: We haven’t got that many fish! We’ll have to buy them from Saltmere. It’s by the sea. They’ve got a whole harbour full of fish.
+* Cinnabar, halfway through washing a paw, stops.
+CINNABAR: A whole harbour full of fish.
+
+# ---------- Nobody left behind ----------
+town #7fa8c0 #5f7f8f Across the river
+cast ALDRIC | MARTA TOBIN
+* Across the river, the crowd has its hats off. Aldric stands in Marta’s boat, gazing at the place where the giant fell.
+ALDRIC: That knight talked just like somebody I know.
+MARTA (carefully): Just like you, sir?
+ALDRIC: Like me? Oh, no. He was much braver. Somebody should build a statue of him.
+TOBIN: But nobody saw his face, sir. What face would we put on it?
+ALDRIC (bravely): Then I suppose you could use mine.
+* He takes up the oars, shining with purpose.
+ALDRIC: I’ll be as brave as he was! I’ll go to Saltmere, and save everybody there! Nobody will be left behind!
+picture 24_that_was_my_boat | Aldric rows away proudly in a small boat. A whole crowd is left standing on the jetty behind him. Something twitches in the mud below.
+* He rows away by himself, and leaves everybody behind on the jetty. Under it, the mud twitches.
+picture off
+MARTA: That was my boat.
+town #8fc0dd #8fa05f The coast road
+cast CINNABAR BISCUIT MOCHI | NIB MAYOR
+* On the other bank, Cinnabar is already strolling down the coast road. Mochi is asleep on Biscuit, who doesn’t look at the boat once.
+NIB: Are you coming back?
+CINNABAR: You owe me rent.
+* Nib thinks about that. She starts to smile.
+MAYOR: You’ll have to run! Sir Aldric’s got a boat! He’ll get to Saltmere before you!
+CINNABAR: Let him. He’ll ruin it, and then I can buy it cheap.
+card NOT YOUR HERO | END OF CHAPTER ONE

@@ -1,0 +1,101 @@
+# The War of Saint Orrin’s
+
+# ---------- The picture book ----------
+book open
+picture 60_be_like_aldric | Picture book page. Two hundred identical children in tiny shining armour stand in perfect rows in front of a grand school.
+NARRATOR: Saint Orrin’s is a school for heroes. Every child here is taught to be exactly like Sir Aldric.
+picture off
+NARRATOR: It takes them forty minutes to choose a pencil.
+book closed
+
+# ---------- The death of Cinnabar ----------
+town #7f95b8 #7a6a55 Saint Orrin’s
+cast CINNABAR | LOFTUS DOT CHILDREN
+* Prize day. Two hundred children in tiny shining armour. Over the stage hangs the school motto: BE LIKE ALDRIC.
+LOFTUS (the headmaster, in a very tall hat): Today, one of you will win the greatest thing in the whole kingdom!
+picture 61_the_prize | The headmaster whips a cloth off a golden prize cup. Cinnabar is curled up inside it, filling it exactly to the edges.
+* He whips a cloth off the golden prize cup. Cinnabar is curled up inside it, filling it exactly to the edges.
+CINNABAR: Thank you.
+picture off
+LOFTUS: Get out of that!
+* He touches Cinnabar with one finger.
+picture 62_the_death_of_cinnabar | Cinnabar flies dramatically across a stage, through the flowers and down the steps. The headmaster is still holding out one finger.
+* Cinnabar flies out of the cup, across the stage, through the flowers, down all nine steps, and lies still.
+picture off
+* Silence. Cinnabar opens one eye, checks that everybody’s looking, and shuts it again.
+DOT (small and muddy): You’ve killed {him/her}!
+LOFTUS: I barely touched {him/her}!
+CINNABAR (faintly): Tell my bakery... I loved it.
+* Children sob. A hat goes round. It fills with coins. Nobody sees who started it.
+* When it’s full, Cinnabar gets up and takes it.
+LOFTUS: {He/She}’s perfectly fine!
+* Cinnabar limps away.
+DOT: It was the other leg.
+* Cinnabar limps on the other leg.
+
+# ---------- Discuss ----------
+cast CINNABAR HEDGEHOG | PERCIVAL DOT LOFTUS
+* The final exam. There’s one question: A BRIDGE IS FALLING DOWN. TWO PEOPLE ARE ON IT. DISCUSS.
+PERCIVAL (the star pupil): It depends.
+LOFTUS: Full marks!
+DOT: I’d just pull them off.
+LOFTUS: Fail!
+CINNABAR: Get off the bloody bridge.
+LOFTUS: You’re not even a pupil!
+* At the back, a small HEDGEHOG reads the question and curls into a ball. Loftus writes FAIL on him. There are six other FAILs already.
+
+# ---------- I shouldn’t say ----------
+town #7f95b8 #7a6a55 Lunch
+cast CINNABAR | PERCIVAL A_SHIELD
+* Lunch. The school has two houses, the Swords and the Shields. They’re all best friends. They’re sharing a cake.
+* Cinnabar looks at this for a while.
+* Cinnabar strolls over to the Swords.
+CINNABAR: No. I shouldn’t say.
+PERCIVAL: Say what?
+CINNABAR: The Shields say your mothers still polish your armour.
+* The Swords gasp. Cinnabar strolls over to the Shields.
+CINNABAR: No. I shouldn’t say.
+A SHIELD: Say what?
+CINNABAR: The Swords say your mothers don’t love you enough to polish your armour.
+* The Shields gasp. Both sides stare at each other. Cinnabar takes the rest of the cake. One bread roll flies slowly through the air.
+* WAR.
+sound crash
+picture 63_bread_rolls | A huge food fight in a school hall. In the exact middle, Cinnabar runs a stall: BREAD ROLLS. FIVE CROWNS.
+* In the exact middle of the battlefield, Cinnabar opens a stall: BREAD ROLLS. ONE CROWN.
+* A minute later: BREAD ROLLS. FIVE CROWNS.
+picture off
+* A minute after that: STALE BREAD ROLLS. TEN CROWNS.
+
+# ---------- The cake ----------
+cast CINNABAR DOT | LOFTUS CHILDREN
+LOFTUS (running in): Who started this?
+* Cinnabar limps past, with a bandage round one ear and a crutch.
+CINNABAR: I begged them to stop.
+* Loftus takes the crutch away. Cinnabar doesn’t fall over. Everybody notices.
+* Cinnabar notices them noticing, and jumps up on the table.
+CINNABAR: Who makes you wear tin all day?
+CHILDREN: ...Him?
+CINNABAR: Who makes you discuss?
+CHILDREN: Him!
+CINNABAR: Who’s got a bigger cake in his office?
+CHILDREN: HIM!
+LOFTUS: There is no cake in my office!
+CINNABAR: He’s eaten it!
+* REVOLUTION. The Swords and the Shields charge side by side. Loftus vanishes under them. His tall hat flies up, turns over, and comes down on Cinnabar.
+LOFTUS (from underneath): But I’m a good man!
+CINNABAR: It’s always the good ones.
+picture 64_you_are_free | Cinnabar stands on a table in the headmaster’s very tall hat. Two hundred children cheer. The headmaster’s arm sticks out from underneath them.
+* Two hundred children look up at the headmaster’s hat. Cinnabar is the headmaster now.
+picture off
+CINNABAR: You’re free!
+* Wild cheering.
+CINNABAR: You still have to pay to come here. Now you pay me.
+cast CINNABAR DOT | HEDGEHOG VOW
+* The noise has woken three small Vows, who climb out of the desks with very straight backs.
+VOW: Stand up straight, children! Then you can be just like me!
+* One of them stamps on the hedgehog. It hops round the room, holding its foot. Cinnabar crosses out FAIL, and writes: FULL MARKS.
+join BASIL
+card Held-Back Basil joins you. | Common · Bloom | He remembers: a shining knight, a pat on the prickles, “you can be just like me”. He failed that seven years running.
+bark lunge CINNABAR (falls over, although it missed): Bury me... with the money...
+bark lose CINNABAR: There are no stupid questions. There are stupid fights.
+fight saint_orrins EMPTY KNIGHTS

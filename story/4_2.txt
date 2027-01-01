@@ -1,0 +1,76 @@
+# Near the Edge
+
+# ---------- Right behind you ----------
+town #8a8f96 #6a5f55 Deepwell
+water 440 520
+cast CINNABAR MAG MINERS | ALDRIC CORVIN
+tune
+* SIR ALDRIC is leaning over the hole, with CORVIN. All the miners are standing behind him. His silly trumpet tune plays. It echoes all the way down.
+ALDRIC (shouting down): Courage, my friends! Sir Aldric is here!
+MINERS: We got out.
+ALDRIC: Listen to that, Corvin! They’re alive!
+MAG: We’re behind you!
+ALDRIC: They’re behind me! After all this time!
+
+# ---------- Take your time ----------
+ALDRIC: Do I jump, or climb? If I jump, I’ll startle them. If I climb, I’ll keep them waiting.
+CINNABAR: Take your time.
+* Aldric thinks. The lantern in his hand won’t keep still. A bird lands on it. The bird leaves.
+picture 53_near_the_edge | Cinnabar pushes Sir Aldric into the hole with one paw, without even looking. His lantern flies up in the air.
+* Cinnabar pushes him in.
+picture off
+drop ALDRIC
+sound fall
+ALDRIC (falling): THANK YOOOOOU...
+* One. Two. Three. CRASH.
+MAG: You pushed him!
+CINNABAR: He was near the edge.
+
+# ---------- Attached ----------
+cast CINNABAR MAG | CORVIN
+CORVIN (looking down): I’ve wanted to do that for years.
+* Cinnabar isn’t looking at the hole. Cinnabar is looking at the old wooden prop beside it. It’s been cut off short.
+CINNABAR: This was holding the roof up. Somebody sawed it off.
+CORVIN: It was good wood. I sold it for nine crowns a piece.
+CINNABAR: And the roof?
+CORVIN: Nobody told me it was attached. (laughing) Are you going to tell him?
+CINNABAR: He’d only forgive you.
+* Corvin stops laughing. Cinnabar looks at Corvin. Then at the edge. Then at Corvin.
+* Corvin takes three steps back.
+
+# ---------- Help is on its way ----------
+cast CINNABAR | MAG MINERS
+ALDRIC (far below): Hello? There’s nobody here! ...It’s very dark. Is anybody coming?
+* All the miners turn to Mag. She has waited eleven years for this.
+MAG: HELP IS ON ITS WAY!
+picture 54_eleven_years | Mag has shouted down the hole. Her miners are lining up to shake her hand, one by one. Her smile is beginning to fade.
+* The miners shake her hand, one by one.
+picture off
+ALDRIC (close to tears): Oh, thank you! You’ve no idea how much that means, down here!
+* Mag stops smiling.
+MAG: ...We know exactly how much it means.
+* “Cock-a-doodle-doo.”
+CINNABAR: What’s his name?
+* This time, nobody mentions the weather.
+MAG: Ah Fook. He told us when it was morning, down there. When we got out, he was on the wrong side of the rocks.
+CINNABAR: What did you tell him?
+* It takes her a long time to say it.
+MAG: ...That help was on its way.
+
+# ---------- Stairs ----------
+* Cinnabar strolls off, and comes back rolling a barrel: BLASTING POWDER. DANGER. DO NOT DROP.
+MAG: What are you doing?
+CINNABAR: I want my chair back.
+MINER: That’s my chair!
+* Cinnabar lights the fuse on Biscuit’s paw, and pushes the barrel in.
+MAG: ALDRIC’S DOWN THERE!
+* One. Two.
+CINNABAR: So he is.
+shake 1
+picture 55_stairs | After an enormous explosion, a long smoking slope leads to the bottom of the hole. Hats rain from the sky. Cinnabar washes a paw.
+* BOOM. Half the hill slides into the hole. It rains hats. When the dust clears, there’s a long, smoking slope all the way to the bottom.
+picture off
+CINNABAR: Stairs.
+MAG: WHO DID THAT?
+* Cinnabar puts the burnt match in Pell’s hand.
+ALDRIC (far below, delighted): I think somebody’s coming!

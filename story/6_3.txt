@@ -1,0 +1,85 @@
+# Who Did This
+
+# ---------- Blame ----------
+town #6a5048 #7a5f48 The courtroom
+cast CINNABAR CRUMB | GREAT_VOW
+bark trick CRUMB: Why is it always ME?
+bark trick CINNABAR: I never trusted that chair.
+bark trick CINNABAR: Him.
+bark lose CINNABAR: Somebody’s to blame for this. It’s you.
+fight blame1 GREAT VOW
+cast CINNABAR CRUMB | A_FARMER A_MILKMAID THE_JAILER
+* The town sees how well it works, and joins in.
+A FARMER: She waters the milk!
+A MILKMAID: He stole my chickens!
+THE JAILER: I’ve got the judge’s watch!
+CRUMB: I’M NOT EVEN A REAL JUDGE!
+picture 81_best_trial | A giant fight in a courtroom, with everybody pointing at everybody else. Cinnabar sits on the desk in the middle, eating a sausage.
+* The whole town is fighting. Cinnabar sits on the desk in the middle of it, eating the last sausage.
+picture off
+CINNABAR: Best bloody trial I’ve ever had.
+
+# ---------- Anybody but him ----------
+cast CINNABAR ALDRIC CORVIN | GREAT_VOW
+* The finger swings round the room, faster and faster. It stops.
+* It’s pointing at Corvin.
+* The music stops. For once, Corvin isn’t laughing.
+picture 82_anybody_but_him | A giant metal finger points at Corvin. Aldric stands in front of him with his arms out. Behind them, Cinnabar watches.
+* Aldric steps in front of him.
+picture off
+ALDRIC: Not him! Anybody but him!
+* The finger shakes. It doesn’t know where to go. Then, slowly, it turns to the easy answer.
+GREAT VOW: IT WAS THE CAT.
+* The town stops fighting. They all know this one.
+EVERYBODY: IT WAS THE CAT!
+bark trick CINNABAR: Him.
+bark half BISCUIT (stands in front of Cinnabar): ...
+bark lose CINNABAR: Somebody’s to blame for this. It’s you.
+fight blame2 GREAT VOW
+
+# ---------- The cup ----------
+cast CINNABAR ALDRIC | GREAT_VOW
+* The hammer goes up for the last time. Cinnabar tips the tea out of the gold cup, polishes it on Crumb’s wig, and holds it up.
+picture 83_the_cup | Cinnabar holds up a polished golden cup. In it, a giant armoured judge sees its own face. Its pointing finger is beginning to turn round.
+* The Vow leans down to look. In the shiny gold, a big, shining knight looks back.
+GREAT VOW: WE’LL FIND OUT WHO DID...
+picture off
+* The finger turns round, and points at its own chest.
+GREAT VOW: OH.
+* It puts the hammer down, very carefully. Then it falls to pieces.
+sound crash
+* Everybody stares at the empty armour. Nobody understands. Aldric does.
+
+# ---------- Toast ----------
+town #c98a5f #8a7a55 Harrowfield, evening
+cast CINNABAR | HESTER
+* Evening. The town finds a bill nailed to the courtroom door. TRIAL: 800 CROWNS. TOMATOES EXTRA. It’s signed by the only judge in town. Cinnabar kept the wig.
+* Cinnabar is packing up the stall. There’s one tomato left. Hester comes across the square, and stops in front of the burned granary.
+HESTER: I was here that night. All that grain, burning.
+* Cinnabar counts the money.
+HESTER: It should have smelled of toast.
+* Cinnabar stops counting.
+HESTER: It didn’t. There wasn’t any grain in there, was there? Somebody had already taken it.
+* Cinnabar holds out the last tomato.
+CINNABAR: One crown.
+* Hester pays. She weighs it in her hand. She has the best arm in Harrowfield, and she’s standing very close.
+picture 84_the_last_tomato | Evening. Old Hester and Cinnabar sit side by side in front of the burned granary. She is eating a tomato. Neither of them says anything.
+* She sits down next to Cinnabar, and eats it.
+picture off
+
+# ---------- Nine thousand ----------
+town #1f2440 #3f3a42 Night
+cast CINNABAR BISCUIT | ALDRIC
+* Night. Aldric is standing at the gate on his own. The moustache has nearly washed off.
+ALDRIC: I don’t sleep well, in this town.
+CINNABAR: Forgive yourself, Aldric.
+* Aldric looks up. His eyes are shining.
+CINNABAR: I haven’t forgiven you.
+* Cinnabar walks on. Biscuit trots up, with a piece of paper in his mouth. It fell out of somebody’s sack.
+* ROYAL BANK OF GOLDMERE. ONE TOWN’S GRAIN, SOLD THE DAY BEFORE THE FIRE. PAID IN: 9,000 CROWNS.
+* Cinnabar reads it. It would prove everything. Cinnabar could wake the whole town.
+* Cinnabar reads it again.
+CINNABAR: Nine thousand?
+* Cinnabar folds it up.
+CINNABAR: We’re robbing a bank.
+card NOT YOUR HERO | END OF CHAPTER SIX

@@ -15,14 +15,14 @@ static var _loaded: Dictionary = {}
 
 
 static func draw_world(on: Node2D, story: Story) -> void:
-	on.draw_rect(Rect2(-10, -10, 980, 560), Color(0.36, 0.44, 0.52))
+	on.draw_rect(Rect2(-10, -10, 980, 560), story.sky)
 	for i: int in range(-1, 8):
 		var spacing: float = 190.0
 		var shift: float = fmod(story.camera_x * 0.3, spacing)
 		var number: int = i + int(story.camera_x * 0.3 / spacing)
 		var tall: float = 90.0 + 30.0 * (posmod(number, 3) - 1)
-		on.draw_rect(Rect2(i * spacing - shift, 270.0 - tall, spacing * 0.9, tall), Color(0.3, 0.38, 0.42))
-	on.draw_rect(Rect2(-10, 262, 980, 290), Color(0.33, 0.42, 0.3))
+		on.draw_rect(Rect2(i * spacing - shift, 270.0 - tall, spacing * 0.9, tall), story.sky.lerp(story.ground, 0.45).darkened(0.12))
+	on.draw_rect(Rect2(-10, 262, 980, 290), story.ground)
 	for water: Vector2 in story.waters:
 		on.draw_rect(Rect2(water.x - story.camera_x, 262, water.y - water.x, 290), Color(0.2, 0.36, 0.5))
 	var by_depth: Array[Story.Actor] = story.actors.duplicate()
@@ -95,9 +95,35 @@ static func draw_words(on: Node2D, story: Story) -> void:
 			_draw_card(on, story.options, story.selected)
 		Story.Mode.WALK:
 			_draw_walk(on, story)
+		Story.Mode.PRESS, Story.Mode.HOLD, Story.Mode.RELEASE:
+			_draw_prompt(on, story)
 		Story.Mode.FIGHT:
 			if not story.bark.is_empty():
-				_draw_speech(on, story, story.bark["who"], "", story.fill_in(story.bark["text"]), 999)
+				_draw_speech(on, story, story.bark["who"], story.fill_in(story.bark["how"]), story.fill_in(story.bark["text"]), 999)
+
+
+static func draw_town(on: Node2D, story: Story) -> void:
+	if story.town_time > 0.0 and story.picture == "" and not story.book:
+		_centred(on, Vector2(480, 110), story.town, 40, Color(1, 1, 1, minf(1.0, story.town_time)))
+	if story.holding != "" and not story.is_held:
+		_centred(on, Vector2(480, 130), story.holding + "  (J or A)", 32, Color.WHITE)
+	if story.fade > 0.0:
+		on.draw_rect(Rect2(0, 0, 960, 540), Color(story.fade_color, story.fade))
+
+
+static func _draw_prompt(on: Node2D, story: Story) -> void:
+	var middle: Rect2 = Rect2(280, 84, 400, 64)
+	on.draw_rect(middle, PAPER)
+	_centred(on, middle.get_center() + Vector2(0, 4), story.prompt, 30, INK)
+	var button: String = "Press J or A"
+	if story.mode == Story.Mode.HOLD:
+		button = "Hold J or A"
+		on.draw_rect(Rect2(280, 148, 400.0 * story.progress, 8), Color(0.95, 0.65, 0.3))
+	elif story.mode == Story.Mode.RELEASE:
+		button = "Let go of the button"
+	_centred(on, middle.get_center() + Vector2(0, 24), button, 13, Color(INK, 0.6))
+	if story.prompt_line != "":
+		_draw_caption(on, story.prompt_line, 999)
 
 
 static func _draw_walk(on: Node2D, story: Story) -> void:

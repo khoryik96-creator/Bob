@@ -1,0 +1,85 @@
+# Not That One
+
+# ---------- Weeping extra ----------
+town #6a5048 #7a5f48 The courtroom
+cast CINNABAR | CRUMB CLERK JURY
+* The courtroom is packed. A sign on the door says: THE TRIAL OF CINNABAR. FIVE CROWNS. FRONT ROW, TEN. In the front row sits the BOUNTY CLERK, with a box on his knee.
+CLERK: I’d like my two thousand crowns back.
+CINNABAR: You had a cat. You had a box. I don’t see the problem.
+CRUMB: Silence! Who speaks for the cat?
+* Cinnabar puts on a wig.
+CINNABAR: I do.
+CRUMB: And who speaks against the cat?
+* Cinnabar walks to the other side of the room, and puts on a different wig.
+CINNABAR: I do.
+* Cinnabar turns to the empty chair.
+CINNABAR: Where were you on the night of the fire?
+* Cinnabar runs out of patience waiting, walks round, and sits in the chair.
+CINNABAR: Who’s asking?
+* Back again.
+CINNABAR: I’m asking, you gorgeous bastard.
+picture 77_both_sides | A courtroom. Cinnabar appears three times: in a white wig, in a black wig, and weeping in the witness chair.
+* In the chair, Cinnabar gasps, sobs, and faints. In the wig, Cinnabar hands the jury a tissue. ONE CROWN.
+picture off
+
+# ---------- The other cat ----------
+CRUMB: Enough! Did you burn it down, or didn’t you?
+picture 78_the_other_cat | In court, Cinnabar points at a fat straw cat, with its head sewn back on and a box of matches in its paw. The jury gasps.
+* Cinnabar pulls a sheet off something in the corner. It’s the straw cat, with its head sewn back on. There’s a box of matches in its paw.
+* The jury gasps.
+picture off
+CRUMB: That’s made of straw!
+CINNABAR: Then why’s it got matches?
+* The jury whispers. All of them are eating Judge Crumb’s sausages. Nobody asks where the sausages came from.
+JURY: Guilty!
+* The straw cat is led away in handcuffs. One woman spits at it.
+
+# ---------- The list ----------
+* Crumb unrolls a list of charges. It rolls off the desk, down the steps and out of the door.
+CRUMB: You stole the mayor’s trousers!
+CINNABAR: Yes.
+CRUMB: He was wearing them!
+CINNABAR: That was the hard part.
+CRUMB: You taught the choir a filthy song!
+CINNABAR: In four parts.
+CRUMB: You pushed the church bell off the church!
+CINNABAR: It was near the edge.
+CRUMB: You stole a gold cup, from a school!
+* Cinnabar is drinking tea out of it.
+CINNABAR: Tuesday. Lovely day.
+* The crowd is loving this. They’re clapping. Somebody asks for an autograph. ONE CROWN.
+CRUMB: And you burned down our granary, with all our winter food inside it!
+picture 79_not_that_one | Cinnabar has stopped with a gold cup halfway. Behind, the whole courtroom is about to laugh. Cinnabar is the only one who is serious.
+* The cup stops halfway.
+CINNABAR: Not that one.
+* Silence.
+picture off
+* Then somebody giggles. Then the whole courtroom roars with laughter. They’re stamping their feet. Crumb has to hold on to the desk.
+CRUMB (wiping his eyes): “Not that one!”
+* Cinnabar doesn’t faint. Cinnabar doesn’t cry. Cinnabar waits until they’ve finished.
+CINNABAR: Next.
+
+# ---------- The witness ----------
+cast CINNABAR CRUMB | ALDRIC CORVIN JURY
+tune
+* Somebody at the back is still laughing. It’s CORVIN. He wipes his eyes with the corner of his sack.
+* For a moment, the player can read what’s printed on it. HARROWFIELD GRAIN.
+* SIR ALDRIC is next to him. It’s been raining. His furious eyebrows have slid down his face, and are now a moustache. His silly trumpet tune starts. The whole courtroom shushes it.
+CINNABAR: That’s a moustache now. It’s another thousand crowns.
+CRUMB: Sir Aldric! You were there! You carried us out of the snow! Tell them what you saw!
+picture 80_the_witness | Aldric stands in front of the whole courtroom with his mouth open. One hand is holding the other, to keep it still. His drawn-on eyebrows have slid down and become a moustache.
+* Aldric walks to the front. Biscuit’s ear turns towards him. Just the ear.
+picture off
+* Aldric takes hold of one hand with the other. He looks at Corvin. He looks at Cinnabar. He opens his mouth.
+CINNABAR: Take your time.
+* The clock ticks. In the jury, a woman starts knitting a scarf. She finishes it.
+ALDRIC: WE’LL FIND OUT WHO DID THIS!
+* Everybody looks at each other.
+CRUMB: ...We know who did it, sir. It was the cat.
+* A long pause.
+ALDRIC (very quietly): Yes. So it was.
+shake 0.6
+* The floor splits open.
+cast CINNABAR CRUMB ALDRIC | GREAT_VOW
+GREAT VOW: WE’LL FIND OUT WHO DID THIS.
+* It’s wearing a judge’s wig. It has one enormous pointing finger, and one enormous hammer.

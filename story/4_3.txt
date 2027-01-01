@@ -1,0 +1,102 @@
+# Please Hold
+
+# ---------- Fourth in the queue ----------
+town #2a2a33 #3f3a3a The bottom of the hole
+cast CINNABAR BISCUIT | ALDRIC
+* The bottom of the hole. Aldric is standing patiently in the dark. He’s black with soot, and has no eyebrows.
+* Biscuit’s tail gives one thump. He looks at it as if it belonged to somebody else.
+shake 0.5
+cast CINNABAR BISCUIT ALDRIC | GREAT_VOW
+picture 56_please_hold | In a dark mine, a giant suit of armour as wide as the tunnel, with shining eyes, a hammer in one hand and an accordion in the other. Aldric stands politely in front of it, covered in soot, with no eyebrows.
+* Behind Aldric, a wall of rock opens two shining eyes. It’s armour, as wide as the tunnel, with a hammer in one hand. In the other is the accordion. It’s playing the song.
+picture off
+GREAT VOW: HELP IS ON ITS WAY. YOU ARE FIRST IN THE QUEUE.
+ALDRIC (proudly): First!
+GREAT VOW (to Cinnabar): PLEASE HOLD.
+CINNABAR: Piss off.
+bark lunge CINNABAR (pushes Pell in front): He was before me.
+bark hit ALDRIC (bends down to pick up a lucky penny): They really are looking after us!
+bark lose CINNABAR: Believe in yourself. Somebody should.
+fight help1 GREAT VOW
+
+# ---------- Your call is important to me ----------
+cast CINNABAR BISCUIT | GREAT_VOW
+picture 57_eye_to_eye | Cinnabar sits on the giant’s helmet and leans over, so that they are eye to eye, upside down. The hammer is still up in the air.
+* The giant lifts its hammer. Cinnabar climbs up, sits down on its helmet, and leans over until they’re eye to eye.
+picture off
+CINNABAR: You keep telling everybody that help is on its way. So where is it?
+* The giant stops, with the hammer still up in the air. Nobody has ever asked it that.
+GREAT VOW: ...I DON’T KNOW. I’M WAITING FOR IT, TOO.
+CINNABAR: Lovely. Then get in the queue. Please hold.
+* The giant is so happy to be in the queue that it forgets about the hammer. The hammer comes down on its own head.
+bark trick GREAT VOW: OH, THANK YOU! I’LL WAIT RIGHT HERE!
+bark trick CINNABAR: You’re ninth in the queue.
+bark trick CINNABAR: Now you’re tenth.
+bark lose CINNABAR: Believe in yourself. Somebody should.
+fight help2 GREAT VOW
+
+# ---------- Nobody’s coming ----------
+cast CINNABAR MAG | GREAT_VOW
+* The accordion runs out of breath. Half of the Vow is gone.
+GREAT VOW: IS ANYBODY REALLY COMING?
+CINNABAR: No.
+GREAT VOW: NOBODY?
+CINNABAR: Nobody ever bloody comes. You get up, or you don’t.
+* Behind the last wall of rock, somebody crows.
+* The Vow gets up. It turns round, lifts the hammer, and hits the wall. Every blow costs it a piece of itself. It doesn’t stop.
+sound crash
+picture 58_help_is_here | The giant armour, almost broken, has smashed a wall of rock. In the light behind it, a small, thin, furious rooster stands on a chair, eating a sandwich.
+* The wall comes down. Behind it is everything that rolled through the gap today: a bucket, a wheelbarrow, one chair. On the chair stands a small, thin, extremely angry rooster, finishing Mag’s sandwich.
+picture off
+GREAT VOW: HELP IS HERE.
+cast CINNABAR MAG | AH_FOOK
+* And then it’s only armour.
+join AH_FOOK
+card Stormwing Ah Fook joins you. | Epic · Ember | He remembers: “help is on its way”, and four thousand mornings with nobody to tell.
+MAG (on her knees): I’m sorry we’re late.
+* The rooster looks at her for a long time. He pecks her, hard, on the nose. Then he climbs on to her shoulder.
+* Mag looks at the crust. She looks at Cinnabar.
+MAG: You were feeding him.
+CINNABAR: I was pushing things down a hole.
+* Cinnabar picks up the chair, and leaves.
+
+# ---------- Up ----------
+cast CINNABAR MAG | ALDRIC PELL
+ALDRIC: You see, madam? You only had to wait!
+* It takes two miners and a goose to hold Mag back.
+CINNABAR: When you hit rock bottom, Aldric, the only way is up.
+ALDRIC (deeply moved): Thank you.
+* Cinnabar turns round a sign at the foot of the stairs. UP: 5,000 CROWNS.
+cast CINNABAR PELL | CLERK GUARD
+* At the top wait two guards and the CLERK from the bounty booth.
+CLERK: We’ve had a report of an explosion.
+* Cinnabar pushes Pell forward. He’s still holding the match. And the watch.
+CLERK (writing): Bribery. Fraud. Blowing up a hill. That’s a two-hundred-crown reward!
+* Cinnabar holds out a paw. The clerk counts out two hundred crowns, and then looks up.
+CLERK: Don’t I know you?
+CINNABAR: Keep saving.
+
+# ---------- Noon ----------
+town #c98a5f #6a5f55 Deepwell, nearly dawn
+cast CINNABAR MAG | ALDRIC CORVIN
+* Nearly dawn. Aldric is already on the road, waving a letter.
+ALDRIC: Prize day at Saint Orrin’s, Corvin! I’m to teach the children everything I know!
+CORVIN: Back by lunch, then.
+ALDRIC (calling back): Don’t lose heart, Deepwell! I’ll send help!
+* Mag sighs. She wipes the sign clean, and picks up the chalk to write a 1.
+* Cinnabar pushes the sign into the hole.
+sound fall
+* Everybody listens. One. Two. Three. CRASH.
+* Mag looks at the place where it used to hang. She puts the chalk down.
+picture 59_first_sky | Ah Fook the rooster stands on a roof and crows at a beautiful sunrise. Miners look up at him. It is the first sky he has seen in eleven years.
+cast CINNABAR MAG | AH_FOOK
+* Ah Fook flies up on to the roof. It’s the first sky he’s seen in eleven years. He takes a breath, and crows. The sun comes up.
+picture off
+CINNABAR: Does he do that every bloody day?
+MAG: Every day.
+CINNABAR: Tell the sun to come up at noon.
+MAG: That’s the sun! You can’t tell the sun what to do!
+CINNABAR: Has anybody asked?
+* Cinnabar looks at the sun. Then at the hole.
+MAG: No.
+card NOT YOUR HERO | END OF CHAPTER FOUR

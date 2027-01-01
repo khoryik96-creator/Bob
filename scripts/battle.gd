@@ -2,11 +2,13 @@ extends RefCounted
 ## The whole fight as plain data. main.gd only reads input and draws it.
 ## It is a side-on brawler: x is along the street, y is depth (further down is nearer), height is up.
 
+const Creatures = preload("res://scripts/creatures.gd")
+const Fights = preload("res://scripts/fights.gd")
 const Rules = preload("res://scripts/combat_rules.gd")
 
 ## What the intro fight is teaching right now.
 enum Lesson { NONE, ATTACK, DODGE }
-enum Kind { GRUNT, BRUTE, BOSS }
+enum Kind { GRUNT, BRUTE, BOSS, THROWER, SHIELD }
 enum Mode { STREET, BOSS, ARENA }
 enum Loot { COIN, FOOD }
 
@@ -52,6 +54,43 @@ const BOSS_REACH: Vector2 = Vector2(75, 45)
 const SLAM_WINDUP: float = 0.8
 const SLAM_RANGE: Vector2 = Vector2(210, 90)
 const SLAM_TIME: float = 0.25
+const BOSS_PLAN: Dictionary = {"health": BOSS_HEALTH, "moves": ["slam", "charge"], "help": 3}
+## The wind-up of every move that isn't a slam or a charge.
+const BOSS_WINDUP: float = 1.1
+const SPEAK_TIME: float = 4.5
+## A stunned boss takes this much more damage.
+const OPEN_POWER: float = 1.5
+const OPEN_TIME: float = 3.0
+## A trick that works costs the boss this share of its health.
+const TRICK_SHARE: float = 0.1
+const TRICK_WAIT: float = 2.0
+const SHAME_SHARE: float = 0.08
+const SHAME_WAIT: float = 0.35
+## Playing dead only works this close to the blow.
+const DIE_WINDOW: float = 0.4
+const DIE_EARLY_DAMAGE: float = 6.0
+## Standing still for this long counts as sitting.
+const STILL_TIME: float = 0.35
+const COIN_SPEED: float = 420.0
+const THING_RANGE: Vector2 = Vector2(85, 60)
+const THING_WAIT: float = 5.0
+const THING_SPOTS: Array[Vector2] = [Vector2(200, 350), Vector2(400, 470), Vector2(600, 340), Vector2(800, 460)]
+## Something falls on a marked spot after this long.
+const DANGER_TIME: float = 0.75
+const DANGER_REACH: Vector2 = Vector2(58, 34)
+const THROWER_RANGE: Vector2 = Vector2(380, 200)
+const THROWER_DAMAGE: float = 9.0
+const THROWER_DISTANCE: float = 260.0
+const SHIELD_HEALTH: float = 75.0
+const TIED_TIME: float = 2.5
+## Each press of the attack button gets you this much closer to being free.
+const STRUGGLE: float = 0.35
+const SHOUT_TIME: float = 2.2
+const HONK_REACH: float = 90.0
+const HONK_KNOCKBACK: float = 620.0
+const MAX_FEE: int = 12
+const LEVEL_SPEED: float = 0.006
+const LEVEL_POWER: float = 0.03
 const ARENA_SPOTS: Array[Vector2] = [Vector2(250, 400), Vector2(710, 400), Vector2(480, 320), Vector2(480, 480)]
 const ARENA_WINS: int = 3
 const ARENA_POWER: float = 0.8
@@ -167,6 +206,18 @@ class Enemy:
 	var slams: bool = false
 	var slam_time: float = 0.0
 	var called_help: bool = false
+	## Which way it is looking. Shields only work in front.
+	var face: float = -1.0
+	## For bosses: how this one fights. See fights.gd.
+	var plan: Dictionary = {}
+	var move: String = ""
+	var moves_made: int = 0
+	## Stunned, and easy to hurt.
+	var open_time: float = 0.0
+	var trick_wait: float = 0.0
+	## Hits since it started to speak, and how many it takes to shut it up.
+	var heard: int = 0
+	var nerve: int = 3
 	## Has walked on to the screen, and can't be knocked off it again.
 	var arrived: bool = false
 
@@ -207,9 +258,33 @@ class Player:
 	var stun_time: float = 0.0
 	var wins: int = 0
 	var revive_time: float = 0.0
+	## Caught in a rope.
+	var tied_time: float = 0.0
+	## Since the last time this player moved or attacked.
+	var still_time: float = 0.0
+	## Hits in a row without being hit, for creatures who charge a fee.
+	var streak: int = 0
 
 	func is_airborne() -> bool:
 		return height > 0.0 or rise > 0.0
+
+
+## Something is about to land here. Get away, or jump.
+class Danger:
+	var position: Vector2 = Vector2.ZERO
+	var reach: Vector2 = DANGER_REACH
+	var time: float = DANGER_TIME
+	var damage: float = 0.0
+	var ties: bool = false
+	var source: Enemy = null
+
+
+## Something heavy that a boss can be lured into grabbing.
+class Thing:
+	var position: Vector2 = Vector2.ZERO
+	var name: String = ""
+	## Until it can be used again.
+	var wait: float = 0.0
 
 
 class Pickup:
@@ -226,6 +301,26 @@ class FloatingText:
 
 
 var team: Array[int] = []
+## Who the fighters are, if it matters. Same order as the team.
+var names: Array[String] = []
+## Their levels, by name.
+var levels: Dictionary = {}
+var fight: Dictionary = {}
+var dangers: Array[Danger] = []
+var things: Array[Thing] = []
+## A coin on the floor, that a greedy boss can't leave alone.
+var coin: Vector2 = Vector2.INF
+var coins_asked: int = 0
+## What the boss is shouting.
+var shout: String = ""
+var shout_time: float = 0.0
+## For the story, which has something to say about all of these.
+var tricks_done: int = 0
+var beaten: int = 0
+var swaps: int = 0
+var dodges: int = 0
+## Only for somebody who gets better and better during one fight. 0 means it isn't used.
+var growth: int = 0
 var health: Array[float] = []
 var enemies: Array[Enemy] = []
 var players: Array[Player] = []
@@ -255,6 +350,7 @@ var combo_message_time: float = 0.0
 var combo_cooldowns: Dictionary = {}
 var bonus: Dictionary = {}
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _gangs: Array[Dictionary] = []
 
 
 func _init(new_team: Array = [0, 1, 2, 3], is_intro: bool = false) -> void:
@@ -275,6 +371,8 @@ func stage_length() -> float:
 
 
 func gangs() -> Array[Dictionary]:
+	if not _gangs.is_empty():
+		return _gangs
 	return BOSS_GANGS if mode == Mode.BOSS else GANGS
 
 
@@ -289,6 +387,46 @@ func prepare(new_mode: Mode, new_tier: int = 0, new_perks: Dictionary = {}) -> v
 		players[0].position = ARENA_SPOTS[0]
 
 
+## One of the fights in fights.gd. Call it after prepare(), and before anybody joins.
+func load_fight(id: String) -> void:
+	fight = Fights.ALL[id]
+	_gangs = Fights.gangs(id)
+	growth = int(fight.get("level", 1 if fight.has("grows") else 0))
+	if fight.has("team"):
+		var guests: Array[String] = []
+		guests.assign(fight["team"])
+		set_team(guests)
+
+
+func set_team(ids: Array[String], new_levels: Dictionary = {}) -> void:
+	names = ids.duplicate()
+	levels = new_levels
+	team.clear()
+	health.clear()
+	for id: String in names:
+		team.append(int(Creatures.info(id)["affinity"]))
+		health.append(0.0)
+	for i: int in team.size():
+		health[i] = health_of(i)
+	bonus = Rules.team_bonus(team)
+
+
+## Every fighter has their own full health, because of their level.
+func health_of(index: int) -> float:
+	return max_health + Creatures.LEVEL_HEALTH * (_level(index) - 1)
+
+
+func _level(index: int) -> int:
+	return int(levels.get(names[index], 1)) if index < names.size() else 1
+
+
+## What this fighter does that the others don't. Nothing, in the arena.
+func _gift(index: int, name: String) -> float:
+	if index >= names.size() or mode == Mode.ARENA:
+		return 0.0
+	return float(Creatures.info(names[index])["gifts"].get(name, 0.0))
+
+
 func _perk(name: String) -> float:
 	return float(perks.get(name, 0.0))
 
@@ -299,12 +437,17 @@ func join() -> bool:
 		return false
 	var index: int = _free_fighter()
 	if index < 0:
-		if team.size() >= Rules.NAMES.size():
+		if team.size() >= MAX_PLAYERS:
 			return false
 		# The intro has only one fighter, so a new player brings another.
 		index = team.size()
-		team.append(index)
-		health.append(max_health)
+		if names.is_empty():
+			team.append(index)
+		else:
+			# A small team: two players can be the same creature.
+			names.append(names[players.size() % names.size()])
+			team.append(int(Creatures.info(names[index])["affinity"]))
+		health.append(health_of(index))
 		bonus = Rules.team_bonus(team)
 	var player: Player = Player.new()
 	player.active = index
@@ -347,9 +490,23 @@ func _spawn_gang() -> void:
 		kinds.append(Kind.GRUNT)
 	for i: int in int(plan["brutes"]):
 		kinds.append(Kind.BRUTE)
+	for i: int in int(plan.get("shields", 0)):
+		kinds.append(Kind.SHIELD)
+	for i: int in int(plan.get("throwers", 0)):
+		kinds.append(Kind.THROWER)
 	for i: int in int(plan.get("bosses", 0)):
 		kinds.append(Kind.BOSS)
+		_add_things()
 	_walk_in(kinds)
+
+
+func _add_things() -> void:
+	var wanted: Array = fight.get("boss", {}).get("things", [])
+	for i: int in wanted.size():
+		var thing: Thing = Thing.new()
+		thing.name = wanted[i]
+		thing.position = THING_SPOTS[i] + Vector2(camera_x, 0)
+		things.append(thing)
 
 
 func _walk_in(kinds: Array[Kind]) -> void:
@@ -360,8 +517,11 @@ func _walk_in(kinds: Array[Kind]) -> void:
 		match enemy.kind:
 			Kind.BRUTE:
 				enemy.max_health = BRUTE_HEALTH
+			Kind.SHIELD:
+				enemy.max_health = SHIELD_HEALTH
 			Kind.BOSS:
-				enemy.max_health = BOSS_HEALTH * (1.0 + BOSS_PER_PLAYER * (players.size() - 1))
+				enemy.plan = fight.get("boss", BOSS_PLAN)
+				enemy.max_health = float(enemy.plan["health"]) * (1.0 + BOSS_PER_PLAYER * (players.size() - 1))
 		enemy.max_health += ENEMY_HEALTH_PER_GANG * (gang - 1)
 		enemy.max_health *= TIER_HEALTH[tier]
 		enemy.health = enemy.max_health
@@ -403,7 +563,7 @@ func _wake_waiting() -> void:
 
 ## Lost. An arena match has a winner instead.
 func is_over() -> bool:
-	return mode != Mode.ARENA and health.max() <= 0.0
+	return mode != Mode.ARENA and not cleared and health.max() <= 0.0
 
 
 func update(delta: float) -> void:
@@ -420,14 +580,17 @@ func update(delta: float) -> void:
 	combo_message_time = maxf(0.0, combo_message_time - delta)
 	for combo: String in combo_cooldowns:
 		combo_cooldowns[combo] = maxf(0.0, float(combo_cooldowns[combo]) - delta)
+	shout_time = maxf(0.0, shout_time - delta)
 	for enemy: Enemy in enemies:
 		_update_enemy(enemy, delta)
+	_update_dangers(delta)
 	_spread_out(delta)
 	_clear_defeated()
 	_collect_pickups()
 	if mode == Mode.ARENA:
 		_update_arena(delta)
 		return
+	_rest(delta)
 	_update_revives(delta)
 	_update_camera(delta)
 
@@ -474,16 +637,18 @@ func _update_player(player: Player, delta: float) -> void:
 		player.knockback = move_toward(player.knockback, 0.0, KNOCKBACK_FRICTION * delta)
 	if player.down:
 		return
-	if _perk("healing") > 0.0 and health[player.active] > 0.0:
-		health[player.active] = minf(max_health, health[player.active] + _perk("healing") * delta)
-	if player.dodge_time > 0.0:
+	_heal(player.active, _perk("healing") * delta)
+	player.still_time = 0.0 if player.move != Vector2.ZERO else player.still_time + delta
+	if player.tied_time > 0.0:
+		player.tied_time -= delta
+	elif player.dodge_time > 0.0:
 		_move_player(player, player.facing * DODGE_SPEED * minf(delta, player.dodge_time))
 	elif player.heavy_time <= 0.0 and player.stun_time <= 0.0:
 		if player.move != Vector2.ZERO:
 			player.facing = player.move.normalized()
 		if player.move.x != 0.0:
 			player.face = signf(player.move.x)
-		_move_player(player, player.move.limit_length(1.0) * MOVE_SPEED * (1.0 + _perk("speed")) * delta)
+		_move_player(player, player.move.limit_length(1.0) * MOVE_SPEED * (1.0 + _more(player.active, "speed")) * delta)
 	player.dodge_time = maxf(0.0, player.dodge_time - delta)
 	player.dodge_wait = maxf(0.0, player.dodge_wait - delta)
 	player.invulnerable_time = maxf(0.0, player.invulnerable_time - delta)
@@ -499,6 +664,92 @@ func _update_player(player: Player, delta: float) -> void:
 		var index: int = player.queued_swap
 		player.queued_swap = -1
 		_swap(player, index)
+
+
+func _heal(index: int, amount: float) -> void:
+	if health[index] > 0.0 and amount > 0.0:
+		health[index] = maxf(health[index], minf(health_of(index), health[index] + amount))
+
+
+## Charms, the fighter's own gift, and how good they have become, together.
+func _more(index: int, name: String) -> float:
+	var more: float = _perk(name) + _gift(index, name)
+	if name == "damage":
+		more += Creatures.LEVEL_DAMAGE * (_level(index) - 1) + LEVEL_POWER * growth
+	elif name == "speed":
+		more += LEVEL_SPEED * growth
+	return more
+
+
+## Mochi heals while she isn't fighting. Juniper heals everybody, all the time.
+func _rest(delta: float) -> void:
+	for i: int in team.size():
+		if _is_free(i):
+			_heal(i, _gift(i, "nap") * delta)
+		if health[i] > 0.0 and _gift(i, "light") > 0.0:
+			for other: int in team.size():
+				_heal(other, _gift(i, "light") * delta)
+
+
+func _update_dangers(delta: float) -> void:
+	for thing: Thing in things:
+		thing.wait = maxf(0.0, thing.wait - delta)
+	for i: int in range(dangers.size() - 1, -1, -1):
+		dangers[i].time -= delta
+		if dangers[i].time <= 0.0:
+			var danger: Danger = dangers[i]
+			dangers.remove_at(i)
+			_land(danger)
+
+
+func _add_danger(source: Enemy, at: Vector2, damage: float) -> void:
+	var danger: Danger = Danger.new()
+	danger.source = source
+	danger.position = at.clamp(Vector2(camera_x + EDGE, FLOOR_TOP), Vector2(camera_x + VIEW_WIDTH - EDGE, FLOOR_BOTTOM))
+	danger.damage = damage * TIER_DAMAGE[tier]
+	danger.ties = bool(source.plan.get("tie", false))
+	if source.kind == Kind.BOSS:
+		danger.reach = DANGER_REACH * 1.4
+	dangers.append(danger)
+
+
+func _land(danger: Danger) -> void:
+	for player: Player in players:
+		var gap: Vector2 = (danger.position - player.position).abs()
+		if gap.x > danger.reach.x or gap.y > danger.reach.y or player.down:
+			continue
+		if player.height > JUMP_CLEARS or player.invulnerable_time > 0.0:
+			continue
+		var returned: float = _gift(player.active, "returns")
+		if returned > 0.0 and enemies.has(danger.source):
+			_add_popup(player.position, "Returned")
+			_damage_enemy(danger.source, returned, team[player.active])
+			player.invulnerable_time = HURT_INVULNERABLE
+			continue
+		damage_player(player, danger.damage, danger.source)
+		if danger.ties and not player.down:
+			player.tied_time = TIED_TIME
+			player.heavy_time = 0.0
+	if enemies.has(danger.source) and danger.source.plan.get("trick", "") == "lure":
+		for thing: Thing in things:
+			var gap: Vector2 = (danger.position - thing.position).abs()
+			if thing.wait <= 0.0 and gap.x <= THING_RANGE.x and gap.y <= THING_RANGE.y:
+				thing.wait = THING_WAIT
+				_trick(danger.source, thing.name + "!")
+				return
+
+
+## The trick worked: the boss is hurt, and stunned for a while.
+func _trick(enemy: Enemy, text: String, share: float = TRICK_SHARE, stun: float = OPEN_TIME) -> void:
+	tricks_done += 1
+	enemy.health -= enemy.max_health * share
+	enemy.windup_time = 0.0
+	enemy.lunge_time = 0.0
+	enemy.open_time = stun
+	enemy.trick_wait = TRICK_WAIT
+	enemy.flash_time = FLASH_TIME
+	freeze_time = maxf(freeze_time, COMBO_FREEZE)
+	_add_popup(enemy.position - Vector2(0, 120), text)
 
 
 func _update_revives(delta: float) -> void:
@@ -548,6 +799,9 @@ func jump(who: int = 0) -> bool:
 	var player: Player = players[who]
 	if not _can_act(player) or player.is_airborne() or player.dodge_time > 0.0 or player.heavy_time > 0.0:
 		return false
+	if player.tied_time > 0.0:
+		return false
+	player.still_time = 0.0
 	player.rise = JUMP_SPEED
 	return true
 
@@ -555,7 +809,7 @@ func jump(who: int = 0) -> bool:
 ## Dash in the direction held, or the last one moved in. Nothing hits you during it.
 func dodge(who: int = 0) -> bool:
 	var player: Player = players[who]
-	if not _can_act(player) or player.dodge_wait > 0.0 or player.is_airborne():
+	if not _can_act(player) or player.dodge_wait > 0.0 or player.is_airborne() or player.tied_time > 0.0:
 		return false
 	if player.move != Vector2.ZERO:
 		player.facing = player.move.normalized()
@@ -565,6 +819,8 @@ func dodge(who: int = 0) -> bool:
 	player.dodge_time = DODGE_TIME
 	player.dodge_wait = DODGE_COOLDOWN
 	player.invulnerable_time = maxf(player.invulnerable_time, DODGE_INVULNERABLE)
+	player.still_time = 0.0
+	dodges += 1
 	if lesson == Lesson.DODGE and enemies.any(_is_attacking):
 		lesson = Lesson.NONE
 	return true
@@ -579,6 +835,11 @@ func attack(who: int = 0) -> int:
 	var player: Player = players[who]
 	if not _can_act(player) or player.attack_wait > 0.0 or player.dodge_time > 0.0 or player.heavy_time > 0.0:
 		return 0
+	player.still_time = 0.0
+	if player.tied_time > 0.0:
+		player.tied_time -= STRUGGLE
+		player.attack_wait = ATTACK_COOLDOWN * 0.5
+		return 0
 	if player.string_time <= 0.0:
 		player.string_step = 0
 	player.string_step = player.string_step % STRING_LENGTH + 1
@@ -591,7 +852,11 @@ func attack(who: int = 0) -> int:
 ## Slow to start, but it throws enemies into the air. Getting hit first cancels it.
 func heavy(who: int = 0) -> bool:
 	var player: Player = players[who]
-	if not _can_act(player) or player.is_airborne():
+	if not _can_act(player):
+		return false
+	if _use_prompt(player):
+		return true
+	if player.is_airborne() or player.tied_time > 0.0:
 		return false
 	if player.attack_wait > 0.0 or player.dodge_time > 0.0 or player.heavy_time > 0.0:
 		return false
@@ -601,11 +866,60 @@ func heavy(who: int = 0) -> bool:
 	return true
 
 
+## What the heavy button does right now, apart from a heavy attack. Empty for nothing.
+func prompt() -> String:
+	var big: Enemy = boss()
+	if big == null or big.health <= 0.0 or big.open_time > 0.0 or not big.plan.has("prompt"):
+		return ""
+	match big.plan["trick"]:
+		"coin":
+			if coin != Vector2.INF or big.trick_wait > 0.0:
+				return ""
+			return "SHAKE STERLING" if coins_asked >= 3 else str(big.plan["prompt"])
+		"still", "interrupt":
+			return str(big.plan["prompt"]) if big.windup_time > 0.0 else ""
+	return str(big.plan["prompt"]) if big.windup_time > 0.0 and big.move == "throw" and big.trick_wait <= 0.0 else ""
+
+
+func _use_prompt(player: Player) -> bool:
+	var big: Enemy = boss()
+	if prompt() == "" or big.plan["trick"] in ["still", "interrupt"]:
+		return false
+	match big.plan["trick"]:
+		"prompt":
+			_trick(big, "Clang!")
+		"ignored":
+			big.trick_wait = TRICK_WAIT
+			tricks_done += 1
+			_add_popup(player.position, "Nobody even looks")
+		"die":
+			if big.windup_time <= DIE_WINDOW:
+				player.invulnerable_time = maxf(player.invulnerable_time, 1.0)
+				_trick(big, "Bread!")
+			else:
+				big.trick_wait = TRICK_WAIT
+				_add_popup(player.position, "Too early")
+				damage_player(player, DIE_EARLY_DAMAGE)
+		"coin":
+			coins_asked += 1
+			tricks_done += 1
+			big.trick_wait = 0.6
+			if coins_asked >= 3:
+				var far: float = 130.0 if big.position.x > camera_x + VIEW_WIDTH * 0.5 else VIEW_WIDTH - 130.0
+				coin = Vector2(camera_x + far, 400.0)
+	return true
+
+
 func _strike(player: Player, power: float, lift: float) -> int:
 	player.swing_time = FLASH_TIME
 	var affinity: int = team[player.active]
 	var attack_power: Array = bonus["attack_power"]
-	var damage: float = ATTACK_DAMAGE * power * float(attack_power[affinity]) * (1.0 + _perk("damage"))
+	var damage: float = ATTACK_DAMAGE * power * float(attack_power[affinity]) * (1.0 + _more(player.active, "damage"))
+	damage *= 1.0 + _gift(player.active, "fee") * mini(player.streak, MAX_FEE)
+	var is_heavy: bool = lift >= HEAVY_LIFT
+	if is_heavy:
+		damage *= 1.0 + _gift(player.active, "bite")
+		_sing(player)
 	var hits: int = 0
 	if mode == Mode.ARENA:
 		for rival: Player in players:
@@ -614,18 +928,48 @@ func _strike(player: Player, power: float, lift: float) -> int:
 				_hit_rival(player, rival, damage * ARENA_POWER, lift)
 				hits += 1
 	for enemy: Enemy in enemies:
-		if enemy.can_be_hit() and _in_reach(player, enemy.position, enemy.height):
-			_hit(enemy, player, damage, lift)
-			hits += 1
+		var further: float = HONK_REACH * _gift(player.active, "honk") if is_heavy else 0.0
+		if not enemy.can_be_hit() or not _in_reach(player, enemy.position, enemy.height, further):
+			continue
+		hits += 1
+		if _is_blocked(enemy, player, lift):
+			_add_popup(enemy.position, "Clank")
+			continue
+		player.streak += 1
+		_hit(enemy, player, damage, lift)
+		if is_heavy:
+			_hit_heavily(enemy, player)
 	_clear_defeated()
 	return hits
 
 
+func _sing(player: Player) -> void:
+	for i: int in team.size():
+		_heal(i, _gift(player.active, "song"))
+
+
+func _hit_heavily(enemy: Enemy, player: Player) -> void:
+	if _gift(player.active, "crow") > 0.0 and enemy.kind != Kind.BOSS:
+		enemy.frozen_time = maxf(enemy.frozen_time, _gift(player.active, "crow"))
+	if _gift(player.active, "honk") <= 0.0:
+		return
+	_knock_back(enemy, player, HONK_KNOCKBACK)
+	if enemy.plan.get("trick", "") == "honk" and enemy.trick_wait <= 0.0:
+		_trick(enemy, "HONK!", TRICK_SHARE, 1.5)
+
+
+## Only a throw or a heavy attack gets past a shield, or a hit from behind.
+func _is_blocked(enemy: Enemy, player: Player, lift: float) -> bool:
+	if enemy.kind != Kind.SHIELD or lift > 0.0 or enemy.is_airborne() or enemy.frozen_time > 0.0:
+		return false
+	return not _is_attacking(enemy) and signf(player.position.x - enemy.position.x) == enemy.face
+
+
 ## In front of the player, at about the same depth and height.
-func _in_reach(player: Player, at: Vector2, at_height: float) -> bool:
+func _in_reach(player: Player, at: Vector2, at_height: float, further: float = 0.0) -> bool:
 	var ahead: float = (at.x - player.position.x) * player.face
 	return (
-		ahead >= -ATTACK_BEHIND and ahead <= ATTACK_REACH
+		ahead >= -ATTACK_BEHIND and ahead <= ATTACK_REACH + further
 		and absf(at.y - player.position.y) <= ATTACK_DEPTH
 		and absf(at_height - player.height) <= ATTACK_HEIGHT
 	)
@@ -668,13 +1012,27 @@ func _swap(player: Player, index: int) -> bool:
 	player.queued_swap = -1
 	player.active = index
 	player.swap_wait = SWAP_COOLDOWN
+	swaps += 1
+	_confuse()
 	if player.heavy_time <= 0.0:
 		player.attack_wait = minf(player.attack_wait, SWAP_ATTACK_DELAY)
 	return true
 
 
-func damage_player(player: Player, amount: float) -> void:
-	health[player.active] = maxf(0.0, health[player.active] - amount * maxf(0.2, 1.0 - _perk("guard")))
+## A boss that copies people doesn't know who to be after a swap or a combo.
+func _confuse() -> void:
+	var big: Enemy = boss()
+	if big != null and big.plan.get("trick", "") == "copy" and big.open_time <= 0.0 and big.trick_wait <= 0.0:
+		_trick(big, "Who am I?", TRICK_SHARE * 0.6)
+		big.trick_wait = TRICK_WAIT + OPEN_TIME
+
+
+func damage_player(player: Player, amount: float, source: Enemy = null) -> void:
+	health[player.active] = maxf(0.0, health[player.active] - amount * maxf(0.2, 1.0 - _more(player.active, "guard")))
+	player.streak = 0
+	var prickles: float = _gift(player.active, "prickles")
+	if prickles > 0.0 and source != null and enemies.has(source):
+		_damage_enemy(source, prickles, team[player.active])
 	player.hurt_time = FLASH_TIME
 	player.heavy_time = 0.0
 	player.invulnerable_time = maxf(player.invulnerable_time, HURT_INVULNERABLE)
@@ -693,16 +1051,22 @@ func damage_player(player: Player, amount: float) -> void:
 func _hit(enemy: Enemy, by: Player, damage: float, lift: float) -> void:
 	var affinity: int = team[by.active]
 	hits_landed += 1
+	var trick: String = enemy.plan.get("trick", "")
+	if trick == "shame" and enemy.trick_wait <= 0.0:
+		_trick(enemy, "CRACK", SHAME_SHARE, 0.0)
+		enemy.trick_wait = SHAME_WAIT
+	elif trick == "interrupt" and enemy.windup_time > 0.0:
+		_interrupt(enemy)
 	_damage_enemy(enemy, damage, affinity)
 	freeze_time = maxf(freeze_time, HIT_FREEZE)
 	# Plain hits don't stop an attack that has started, and nothing but a combo stops a brute.
 	if enemy.health <= 0.0:
 		_throw(enemy, by, maxf(lift, FINISHER_LIFT))
-	elif lift > 0.0 and enemy.kind == Kind.GRUNT:
+	elif lift > 0.0 and not _is_big(enemy):
 		_throw(enemy, by, lift)
 	elif enemy.is_airborne():
 		_throw(enemy, by, JUGGLE_LIFT)
-	elif not _is_attacking(enemy):
+	elif not _is_attacking(enemy) and enemy.kind != Kind.BOSS:
 		_knock_back(enemy, by, HIT_KNOCKBACK)
 	var combo: String = ""
 	if enemy.mark_time > 0.0:
@@ -720,12 +1084,29 @@ func _hit(enemy: Enemy, by: Player, damage: float, lift: float) -> void:
 		enemy.mark_time = Rules.MARK_DURATION
 
 
+func _is_big(enemy: Enemy) -> bool:
+	return enemy.kind == Kind.BRUTE or enemy.kind == Kind.BOSS
+
+
+## It never gets to the end of the sentence, and has to start a new one further away.
+func _interrupt(enemy: Enemy) -> void:
+	enemy.heard += 1
+	if enemy.heard < enemy.nerve:
+		return
+	enemy.heard = 0
+	enemy.nerve += 1
+	_trick(enemy, "HONK!", 0.2, 0.0)
+	enemy.attack_wait = 0.6
+	enemy.position.x = camera_x + (120.0 if enemy.position.x > camera_x + VIEW_WIDTH * 0.5 else VIEW_WIDTH - 120.0)
+
+
 func _apply_combo(combo: String, target: Enemy, by: Player) -> void:
 	var power: float = float(bonus["combo_power"])
 	last_combo = combo
 	combo_message_time = 1.2
 	freeze_time = maxf(freeze_time, COMBO_FREEZE)
 	_stagger(target, by)
+	_confuse()
 	match combo:
 		"Firestorm":
 			for enemy: Enemy in _near(target.position):
@@ -739,8 +1120,7 @@ func _apply_combo(combo: String, target: Enemy, by: Player) -> void:
 			target.frozen_time = 2.0 * power
 		"Spring Rain":
 			for i: int in team.size():
-				if health[i] > 0.0:
-					health[i] = minf(max_health, health[i] + SPRING_RAIN_HEAL * power)
+				_heal(i, SPRING_RAIN_HEAL * power)
 		"Pollen Burst":
 			for enemy: Enemy in _near(target.position):
 				enemy.frozen_time = maxf(enemy.frozen_time, 1.5 * power)
@@ -748,6 +1128,10 @@ func _apply_combo(combo: String, target: Enemy, by: Player) -> void:
 
 
 func _damage_enemy(enemy: Enemy, amount: float, affinity: int) -> void:
+	if enemy.kind == Kind.BOSS:
+		amount *= OPEN_POWER if enemy.open_time > 0.0 else float(enemy.plan.get("guard", 1.0))
+		if amount <= 0.0:
+			return
 	enemy.health -= amount
 	enemy.flash_time = FLASH_TIME
 	_add_popup(enemy.position - Vector2(0, enemy.height), str(roundi(amount)), affinity)
@@ -755,13 +1139,13 @@ func _damage_enemy(enemy: Enemy, amount: float, affinity: int) -> void:
 
 ## Combos knock an enemy away and cancel the attack it was making.
 func _stagger(enemy: Enemy, by: Player) -> void:
-	# Nothing stops a slam. Jump.
-	if enemy.kind == Kind.BOSS and enemy.slams and enemy.windup_time > 0.0:
+	# Nothing stops a boss, except in the middle of a charge.
+	if enemy.kind == Kind.BOSS and enemy.move != "charge" and enemy.windup_time > 0.0:
 		return
 	enemy.windup_time = 0.0
 	enemy.lunge_time = 0.0
 	enemy.attack_wait = maxf(enemy.attack_wait, ENEMY_STAGGER_WAIT)
-	if enemy.kind != Kind.GRUNT:
+	if _is_big(enemy):
 		_knock_back(enemy, by, COMBO_KNOCKBACK)
 	else:
 		_throw(enemy, by, COMBO_LIFT)
@@ -866,12 +1250,22 @@ func _update_enemy(enemy: Enemy, delta: float) -> void:
 	if enemy.frozen_time > 0.0:
 		enemy.frozen_time -= delta
 		return
+	if enemy.kind == Kind.BOSS:
+		enemy.trick_wait = maxf(0.0, enemy.trick_wait - delta)
+		if enemy.open_time > 0.0:
+			enemy.open_time -= delta
+			return
+		if coin != Vector2.INF:
+			_fetch_coin(enemy, delta)
+			return
 	enemy.attack_wait = maxf(0.0, enemy.attack_wait - delta)
 	if knocked:
 		return
 	var target: Player = _nearest_player(enemy)
 	if target == null:
 		return
+	if not _is_attacking(enemy) and target.position.x != enemy.position.x:
+		enemy.face = signf(target.position.x - enemy.position.x)
 	if enemy.lunge_time > 0.0:
 		_update_lunge(enemy, delta)
 	elif enemy.windup_time > 0.0:
@@ -880,11 +1274,18 @@ func _update_enemy(enemy: Enemy, delta: float) -> void:
 			if enemy.slams:
 				_slam(enemy)
 				return
+			if enemy.kind == Kind.THROWER:
+				_add_danger(enemy, target.position, THROWER_DAMAGE)
+				enemy.attack_wait = ENEMY_ATTACK_COOLDOWN * 1.6
+				return
+			if enemy.kind == Kind.BOSS and enemy.move != "charge":
+				_finish_move(enemy, target)
+				return
 			enemy.lunge_time = BOSS_LUNGE_TIME if enemy.kind == Kind.BOSS else ENEMY_LUNGE_TIME
 			enemy.lunge_direction = 1.0 if target.position.x >= enemy.position.x else -1.0
 	elif _can_start_attack(enemy, target):
 		if enemy.kind == Kind.BOSS:
-			enemy.slams = not enemy.slams
+			_choose_move(enemy)
 		enemy.windup_time = windup_of(enemy)
 		windups_started += 1
 	else:
@@ -892,7 +1293,67 @@ func _update_enemy(enemy: Enemy, delta: float) -> void:
 
 
 func windup_of(enemy: Enemy) -> float:
-	return SLAM_WINDUP if enemy.slams else ENEMY_WINDUP
+	if enemy.slams:
+		return SLAM_WINDUP
+	if enemy.kind != Kind.BOSS or enemy.move == "charge":
+		return ENEMY_WINDUP
+	return SPEAK_TIME if enemy.move == "speak" else BOSS_WINDUP
+
+
+func _next_move(enemy: Enemy) -> String:
+	var moves: Array = enemy.plan.get("moves", BOSS_PLAN["moves"])
+	return moves[enemy.moves_made % moves.size()]
+
+
+func _choose_move(enemy: Enemy) -> void:
+	enemy.move = _next_move(enemy)
+	enemy.slams = enemy.move == "slam"
+	enemy.heard = 0
+	var lines: Array = enemy.plan.get("say", [])
+	if not lines.is_empty():
+		shout = lines[enemy.moves_made % lines.size()]
+		shout_time = SPEAK_TIME if enemy.move == "speak" else SHOUT_TIME
+	enemy.moves_made += 1
+
+
+func _finish_move(enemy: Enemy, target: Player) -> void:
+	enemy.attack_wait = ENEMY_ATTACK_COOLDOWN
+	match enemy.move:
+		"throw":
+			for player: Player in players:
+				if not player.down:
+					_add_danger(enemy, player.position, BOSS_DAMAGE)
+		"drop":
+			# One here and one there. Then it can't decide who to let out first.
+			var far: float = -260.0 if target.position.x > camera_x + VIEW_WIDTH * 0.5 else 260.0
+			_add_danger(enemy, target.position, BOSS_DAMAGE)
+			_add_danger(enemy, Vector2(target.position.x + far, 400.0), BOSS_DAMAGE)
+			_trick(enemy, "...", 0.05, OPEN_TIME)
+		"hug":
+			var restless: Array[Player] = players.filter(func(player: Player) -> bool:
+				return not player.down and player.still_time < STILL_TIME)
+			for player: Player in restless:
+				if player.invulnerable_time <= 0.0:
+					damage_player(player, BOSS_DAMAGE * TIER_DAMAGE[tier])
+			if restless.is_empty():
+				_trick(enemy, "SAFE.", TRICK_SHARE * 1.5, 2.0)
+		"speak":
+			# It got to the end. That didn't happen.
+			enemy.health = enemy.max_health
+			enemy.nerve = 3
+			enemy.moves_made = 0
+			_add_popup(enemy.position - Vector2(0, 120), "That didn’t happen.")
+
+
+func _fetch_coin(enemy: Enemy, delta: float) -> void:
+	enemy.windup_time = 0.0
+	enemy.lunge_time = 0.0
+	_move_enemy(enemy, enemy.position.move_toward(coin, COIN_SPEED * delta) - enemy.position)
+	if enemy.position.distance_to(coin) < 20.0:
+		coin = Vector2.INF
+		enemy.open_time = OPEN_TIME
+		enemy.trick_wait = TRICK_WAIT
+		_add_popup(enemy.position - Vector2(0, 120), "A coin!")
 
 
 ## Hits everybody close by who has their feet on the ground.
@@ -904,7 +1365,7 @@ func _slam(enemy: Enemy) -> void:
 		var gap: Vector2 = (enemy.position - player.position).abs()
 		var near: bool = gap.x <= SLAM_RANGE.x and gap.y <= SLAM_RANGE.y
 		if near and not player.down and player.height <= JUMP_CLEARS and player.invulnerable_time <= 0.0:
-			damage_player(player, BOSS_DAMAGE * TIER_DAMAGE[tier])
+			damage_player(player, BOSS_DAMAGE * TIER_DAMAGE[tier], enemy)
 
 
 func _nearest_player(enemy: Enemy) -> Player:
@@ -923,6 +1384,12 @@ func _can_start_attack(enemy: Enemy, target: Player) -> bool:
 	if lesson == Lesson.ATTACK or enemy.attack_wait > 0.0:
 		return false
 	var gap: Vector2 = (enemy.position - target.position).abs()
+	if enemy.kind == Kind.THROWER:
+		return enemy.arrived and gap.x <= THROWER_RANGE.x and gap.y <= THROWER_RANGE.y
+	if enemy.kind == Kind.BOSS and enemy.arrived and not _next_move(enemy) in ["slam", "charge"]:
+		return true
+	if enemy.kind == Kind.BOSS and bool(enemy.plan.get("stays", false)):
+		return enemy.arrived
 	if gap.x > (BOSS_RANGE if enemy.kind == Kind.BOSS else ENEMY_LUNGE_RANGE) or gap.y > ENEMY_DEPTH * 0.5:
 		return false
 	return enemies.filter(_is_attacking).size() < MAX_ATTACKERS + players.size() - 1
@@ -932,7 +1399,16 @@ func _can_start_attack(enemy: Enemy, target: Player) -> bool:
 func _approach(enemy: Enemy, target: Player, delta: float) -> void:
 	var side: float = 1.0 if enemy.position.x >= target.position.x else -1.0
 	var goal: Vector2 = target.position + Vector2(side * ENEMY_LUNGE_RANGE * 0.7, 0.0)
-	var speed: float = [ENEMY_SPEED, BRUTE_SPEED, BOSS_SPEED][enemy.kind]
+	if enemy.kind == Kind.THROWER:
+		goal = target.position + Vector2(side * THROWER_DISTANCE, 0.0)
+	var speed: float = [ENEMY_SPEED, BRUTE_SPEED, BOSS_SPEED, ENEMY_SPEED, ENEMY_SPEED][enemy.kind]
+	if bool(enemy.plan.get("stays", false)):
+		# It only walks on, and then stays where it is.
+		if enemy.position.x <= camera_x + VIEW_WIDTH - 150.0:
+			return
+		goal = Vector2(camera_x + VIEW_WIDTH - 160.0, 400.0)
+	# Nobody waits outside the screen, where they can't be reached.
+	goal.x = clampf(goal.x, camera_x + EDGE + 10.0, camera_x + VIEW_WIDTH - EDGE - 10.0)
 	if absf(enemy.position.x - target.position.x) > ENEMY_RUN_RANGE:
 		speed *= ENEMY_RUN
 	_move_enemy(enemy, enemy.position.move_toward(goal, speed * delta) - enemy.position)
@@ -948,7 +1424,7 @@ func _update_lunge(enemy: Enemy, delta: float) -> void:
 		enemy.lunge_time = 0.0
 		# Steam Veil makes half of the attacks miss.
 		if veil_time <= 0.0 or rng.randf() >= 0.5:
-			damage_player(player, [ENEMY_DAMAGE, BRUTE_DAMAGE, BOSS_DAMAGE][enemy.kind] * TIER_DAMAGE[tier])
+			damage_player(player, [ENEMY_DAMAGE, BRUTE_DAMAGE, BOSS_DAMAGE, ENEMY_DAMAGE, ENEMY_DAMAGE][enemy.kind] * TIER_DAMAGE[tier], enemy)
 		else:
 			_add_popup(player.position, "Miss")
 	if enemy.lunge_time <= 0.0:
@@ -967,12 +1443,17 @@ func _clear_defeated() -> void:
 	var big: Enemy = boss()
 	if big != null and not big.called_help and big.health > 0.0 and big.health <= big.max_health * 0.5:
 		big.called_help = true
-		_walk_in([Kind.GRUNT, Kind.GRUNT, Kind.GRUNT])
+		var friends: Array[Kind] = []
+		for i: int in int(big.plan.get("help", BOSS_PLAN["help"])):
+			friends.append(Kind.GRUNT)
+		_walk_in(friends)
 	for i: int in range(enemies.size() - 1, -1, -1):
 		var enemy: Enemy = enemies[i]
 		if enemy.health <= 0.0 and not enemy.is_airborne():
 			_drop_loot(enemy)
 			enemies.remove_at(i)
+			beaten += 1
+			_grow()
 	if enemies.is_empty():
 		if had_enemies and not is_over() and (intro or gang == gangs().size()):
 			cleared = true
@@ -982,18 +1463,29 @@ func _clear_defeated() -> void:
 		_wake_waiting()
 
 
+## Somebody who stops thinking gets better with every one that falls.
+func _grow() -> void:
+	if not fight.has("grows"):
+		return
+	var total: int = 0
+	for plan: Dictionary in gangs():
+		total += int(plan["grunts"]) + int(plan["brutes"]) + int(plan["shields"]) + int(plan["throwers"])
+	growth = clampi(1 + 98 * beaten / maxi(1, total), 1, 99)
+
+
 ## Winning ends the level, so nobody has to run around for the last coins first.
 func _take_everything_left() -> void:
 	for pickup: Pickup in pickups:
 		if pickup.loot == Loot.COIN:
 			coins += 1
 	pickups.clear()
+	dangers.clear()
 
 
 func _drop_loot(enemy: Enemy) -> void:
-	for i: int in [1, BRUTE_COINS, BOSS_COINS][enemy.kind]:
+	for i: int in [1, BRUTE_COINS, BOSS_COINS, 2, 2][enemy.kind]:
 		_add_pickup(enemy.position + Vector2(rng.randf_range(-30, 30), rng.randf_range(-12, 12)), Loot.COIN)
-	if enemy.kind != Kind.GRUNT:
+	if _is_big(enemy):
 		_add_pickup(enemy.position, Loot.FOOD)
 
 
@@ -1017,5 +1509,5 @@ func _collect_pickups() -> void:
 			if pickups[i].loot == Loot.COIN:
 				coins += 1
 			else:
-				health[player.active] = minf(max_health, health[player.active] + FOOD_HEAL)
+				_heal(player.active, FOOD_HEAL)
 			pickups.remove_at(i)

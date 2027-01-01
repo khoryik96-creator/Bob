@@ -1,0 +1,43 @@
+# Right Outside
+
+# ---------- One step ----------
+town #7f9fb8 #8a7a5a Outside the golden door
+cast ALDRIC | CORVIN
+tune
+* On the other side of the door stands SIR ALDRIC, with CORVIN. His silly trumpet tune plays. His chair is one step away.
+ALDRIC: We’re here, Corvin! And we’re early!
+CORVIN: You’re nine years late.
+ALDRIC: Then one more minute won’t hurt!
+picture 42_one_step_away | Aldric stands with one foot in the air in front of a little golden door, looking in horror at the mud on his boot.
+* He lifts his foot to go in, and stops. The trumpets stop, too. There’s mud on his boot.
+picture off
+ALDRIC: I can’t go in like this! They’ve cleaned the floor for me!
+* He cleans his boots. Then he cleans them again.
+CORVIN: You could just go in.
+picture 43_the_golden_handle | Close-up: a gloved hand on a golden door handle. The hand is shaking so much that the door rattles.
+* Aldric takes hold of the golden handle. His hand is shaking so much that the whole door rattles. He lets go.
+picture off
+ALDRIC (calling): I’ll only be a moment!
+
+# ---------- Take your time ----------
+town #6a4a3a #7a5a42 Inside the hall
+cast CINNABAR BISCUIT | WINNIE AMBROSE TOWN
+* Inside the hall, everybody hears him. One of Biscuit’s ears goes up.
+TOWN: THAT’S SIR ALDRIC’S VOICE! HE’S HERE!
+* Ambrose runs to open the door.
+WINNIE: Don’t touch it! That’s his door! He has to open it himself!
+* So two hundred people stand and stare at a closed door. Cinnabar strolls over to the keyhole.
+CINNABAR (through the keyhole): Take your time.
+
+# ---------- The road ----------
+town #7f9fb8 #8a7a5a Outside the golden door
+cast ALDRIC | CORVIN
+* Outside, Aldric puts his hand on his heart.
+ALDRIC (touched): Did you hear that, Corvin? The town says I can take my time! What kind, patient people!
+* He reaches for the handle again. Then he thinks of something.
+ALDRIC: Corvin. My boots are clean today. But the next time I come, the road will make them muddy again.
+* They turn round and look at the road. It’s eleven miles long, and it’s all mud. Aldric looks at the broom by the door.
+CORVIN: No. You are not going to sweep the whole road.
+picture 44_eleven_miles | Aldric sweeps an endless muddy road with a broom, smiling, walking away from the golden door. Corvin watches him go.
+* Swish. Swish. Swish. Aldric sweeps the road, and gets further and further away from the door.
+picture off

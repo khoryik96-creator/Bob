@@ -1,0 +1,60 @@
+# Nobody Eats
+
+# ---------- The picture book ----------
+book open
+picture 37_the_feast_is_ready | Picture book page. Happy townspeople carry an enormous feast to a very long table.
+NARRATOR: Sir Aldric once saved this town from a hungry winter. The people wanted to thank him, so they cooked him a feast.
+picture off
+NARRATOR: Sir Aldric said, “Save me a seat!” So they all promised that nobody would eat until he sat down.
+picture 38_nine_years | Picture book page. The same feast and the same people, still standing behind their chairs. They are very thin now, and there are cobwebs.
+NARRATOR: That was nine years ago.
+picture off
+book closed
+
+# ---------- The feast ----------
+town #6a4a3a #7a5a42 Long Table
+cast CINNABAR BISCUIT | WINNIE AMBROSE TOWN
+* A big hall, with one very long table, covered in food. Two hundred thin, hungry people stand behind their chairs, staring at it.
+* Cinnabar walks up to a chair.
+press SIT
+* Two hundred people gasp.
+WINNIE: Stop! Nobody sits down until Sir Aldric sits down! It’s his feast!
+CINNABAR: How long have you been waiting?
+WINNIE: Nine years. Good things come to those who wait!
+CINNABAR: They do. Here I am.
+* AMBROSE, the cook, is the thinnest person in the room. He slowly puts his hand up.
+AMBROSE: ...I leant on a chair, once.
+TOWN: Ambrose!
+CINNABAR: Don’t be ashamed of giving up, Ambrose. Be ashamed of stopping halfway.
+* Somebody’s stomach rumbles. Then everybody’s does.
+CINNABAR: So who the hell eats all this food?
+AMBROSE: The goose.
+cast CINNABAR BISCUIT | WINNIE AMBROSE GOOSE
+picture 39_the_goose | An enormous, proud goose sits alive on a silver dish in the middle of a feast, with an apple in her beak.
+* On a silver dish in the middle of the table sits an enormous goose, with an apple in her beak.
+picture off
+WINNIE: She’s Sir Aldric’s dinner. She goes in the oven the minute he sits down.
+CINNABAR: Then she’s the only one here who’s glad he’s late.
+* The goose nods.
+
+# ---------- The golden chair ----------
+picture 40_the_golden_chair | An empty golden chair at the end of a very long table, next to a small golden door. Nine empty suits of armour stand behind it, like guards.
+* At the end of the table is an empty golden chair. Next to it is a little golden door. Behind it stand nine empty suits of armour.
+CINNABAR: Whose chair is that?
+picture off
+WINNIE: Sir Aldric’s! And that’s his own private door, so he can walk straight in and sit down. Nobody else is allowed to touch it.
+CINNABAR: And the armour?
+WINNIE: A new suit comes up through the floor every year. We think he’s sending his clothes on ahead.
+* Cinnabar puts a gold-edged card on the table. It’s the invitation that Aldric dropped in Saltmere.
+WINNIE (reading): “We owe you everything.” But we wrote that to Sir Aldric!
+CINNABAR: He isn’t here, so I’ve come to collect it for him. I’ll start with the spoons.
+* Cinnabar picks up a silver spoon.
+WINNIE: Ambrose! Stop {him/her}!
+picture 41_a_bread_roll | Ambrose, a terribly thin cook, cries with joy as he eats one bread roll. Cinnabar walks past him.
+* Ambrose blocks the way. Cinnabar gives him a bread roll. He looks at it for a long time. He steps aside, and eats it.
+WINNIE: You can’t bribe him with our own bread!
+picture off
+AMBROSE (mouth full, crying): {He/She} can, Winnie.
+CINNABAR: And now I’ll have that chair.
+WINNIE: You can’t! Sir Aldric could walk through that door any minute!
+* Everybody turns to look at the little golden door.

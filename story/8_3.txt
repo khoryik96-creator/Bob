@@ -1,0 +1,37 @@
+# Sit
+
+# ---------- Too tight ----------
+town #b08a80 #9a6a5f Redgate
+cast CINNABAR OLD_WOMAN | GREAT_VOW
+bark hit GREAT VOW: DANGER.
+bark dodge GREAT VOW: NO RUNNING.
+bark lose CINNABAR: What doesn’t kill you makes you stronger. You must be the strongest person I’ve ever met.
+fight hug1 GREAT VOW
+picture 106_doing_nothing | Chaos: a giant suit of armour hugs screaming people, ten at a time. In the middle of it, Cinnabar lies on a pillow, completely untouched.
+* Cinnabar has been lying on a pillow all this time, and hasn’t been touched once.
+CINNABAR: Has anybody tried doing nothing?
+picture off
+bark start GREAT VOW: NO RUNNING.
+bark trick OLD WOMAN: I’ve been sitting down for SEVEN YEARS!
+bark half CINNABAR: You can’t even do nothing properly.
+fight hug2 GREAT VOW
+
+# ---------- Stay ----------
+cast BISCUIT ALDRIC CINNABAR | GREAT_VOW
+* Only Biscuit is left. He’s running in circles, too frightened to stop. The enormous hand is coming down.
+ALDRIC: Biscuit! Sit!
+picture 107_he_knows_his_name | An enormous metal hand has stopped just above a small, muddy dog, who is sitting very straight. Aldric, far behind, has one arm out.
+* Biscuit sits. The hand stops, just above his head. At the school, Aldric patted him without noticing who he was. This time, he knows his name.
+picture off
+ALDRIC: Good boy! Now stay there! I’ll come back for you!
+* Everybody who’s ever met Aldric groans.
+picture 108_safe | The giant armour sits with its back against the fortress wall, with its eyes shut, happy. The whole town sits around it.
+* The whole town is sitting down. There’s nobody left to save. The giant sits down, too, and leans its huge back against the wall.
+picture off
+GREAT VOW: SAFE.
+* It comes apart, one happy piece at a time.
+* CREAK. Everybody looks up. There are two hundred holes in the wall, where the gold bolts used to be. The giant’s back was the only thing holding it up.
+shake 0.5
+CINNABAR: Everybody out. Now.
+* For the first time in the game, Cinnabar doesn’t name a price.
+* Everybody runs.

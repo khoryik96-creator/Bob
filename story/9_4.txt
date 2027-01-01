@@ -1,0 +1,102 @@
+# One Crown Each
+
+# ---------- What they are ----------
+town #26304a #b8c6d4 Candlewick
+cast CINNABAR NELL TALLOW | GREAT_VOW
+shake 0.4
+* CLANK. Something huge is coming up the road. The player has seen it before. They beat it in chapter 1.
+GREAT VOW: I WILL FREE LOWER WICK.
+NELL: That’s Sir Aldric’s voice.
+TALLOW: Don’t be silly, dear. That’s a monster.
+NELL: It’s got his voice. It’s got his armour. Did he free Lower Wick?
+* Silence.
+NARRATOR: ...Oh.
+book open
+picture 142_the_pages_turn_back | The picture book's pages fly backwards. On each one, Aldric makes a speech to a cheering crowd, and behind him the ground is opening.
+ALDRIC (in Redgate): Nobody will ever get hurt again!
+* The ground opens behind him.
+ALDRIC (in Goldmere): Every coin will reach the poor!
+* The ground opens behind him.
+ALDRIC (in Harrowfield): We’ll find out who did this!
+* The ground opens behind him.
+ALDRIC (in Saltmere): Nobody will be left behind!
+* The ground opens behind him.
+ALDRIC (on the bridge, in chapter 1): I WILL FREE LOWER WICK!
+* Behind him, the mud twitches. The cat is smiling.
+* The picture book flies open. The pages turn backwards, very fast.
+NARRATOR: They were never monsters. They’re his promises. Every time he broke one, it got up, and went to look for the person who was still waiting. You can knock one down. It only gets up again, because the promise is still broken.
+picture off
+book closed
+* Under the giant, the name has always said EMPTY KNIGHT. The letters fall off, one by one. Underneath, it says: BROKEN VOW.
+card EMPTY KNIGHT
+card BROKEN VOW
+TALLOW (to Cinnabar): Did you know?
+CINNABAR: Nobody asked.
+
+# ---------- The best idea anybody has ever had ----------
+NELL: So how do you make them stop?
+TALLOW: I suppose somebody has to keep the promise.
+* Cinnabar looks at the Vow. Cinnabar looks at the royal notice. Cinnabar looks at Corvin’s big, curly C.
+picture 143_the_best_idea | Close-up: Cinnabar’s eyes are completely round, and shining. Mabel the rabbit hides behind Biscuit.
+* Very slowly, Cinnabar’s eyes go completely round. The tail starts to twitch. Dangerous Mabel, who isn’t afraid of anything, hides behind Biscuit.
+picture off
+CINNABAR: Somebody’s going to pay.
+
+# ---------- The stall ----------
+cast CINNABAR | TALLOW NELL
+picture 144_broken_promises_bought | Cinnabar’s stall in the snow: BROKEN PROMISES BOUGHT. ONE CROWN EACH. Three people have fainted.
+* Cinnabar puts up a stall in the snow. The sign says: BROKEN PROMISES BOUGHT. ONE CROWN EACH.
+picture off
+TALLOW: You’re going to pay us?
+* In nine chapters, Cinnabar has never paid for anything. Three people faint.
+TALLOW: What good is a broken promise?
+CINNABAR: That depends who has to keep it.
+
+# ---------- Sold ----------
+town #9fc0d8 #8fa05f The whole kingdom
+* The music starts to gallop. A map of the whole kingdom. One small orange dot goes back through every town in the game.
+cast CINNABAR | TOBIN
+card I WILL FREE LOWER WICK | SOLD | (Tobin tries to sell it twice.)
+cast CINNABAR | MRS_PIKE
+card NOBODY WILL BE LEFT BEHIND | SOLD
+MRS PIKE: Two crowns.
+* She’s the only person in the kingdom who gets two.
+cast CINNABAR | WINNIE AMBROSE
+card SAVE ME A SEAT | SOLD | (Winnie can’t let go of the paper. Ambrose sells it for a pudding.)
+cast CINNABAR | MAG
+card HELP IS ON ITS WAY | SOLD | (Mag throws in the hammer for nothing.)
+cast CINNABAR | DOT
+card YOU CAN BE JUST LIKE ME | SOLD | (Dot makes Cinnabar sign for it.)
+cast CINNABAR | HESTER
+card WE’LL FIND OUT WHO DID THIS
+HESTER: You can have it for nothing. But I want to be there when you use it.
+cast CINNABAR | OLD_LADY
+OLD LADY (in Goldmere): The cat’s up to something. No. I shouldn’t say.
+* By lunchtime, the whole kingdom knows.
+cast CINNABAR | FUSS SOLDIER
+* Last of all, Redgate. Warden Fuss comes running, with no pillows on, to sell “NOBODY WILL EVER GET HURT AGAIN.” SOLD. Then the music stops. The young soldier is standing at the gate, with one piece of paper.
+SOLDIER: “Stay there. I’ll come back for you.” He said it to the dog. How much is this one worth?
+picture 145_he_kept_that_one | The young soldier holds one piece of paper at the fallen gate. Cinnabar gently pushes it back to him.
+* Cinnabar gives it back to him.
+CINNABAR: I only buy broken promises. He kept that one.
+picture off
+
+# ---------- The road to the capital ----------
+town #1f2440 #3a3f4a The road to the capital
+cast CINNABAR BISCUIT DUMPLING |
+* Night. Biscuit is pulling a cart, piled as high as a house with paper. He’s finally got his getaway cart. There’s one light on the road behind them. Then there are ten. Then there are ten thousand.
+picture 146_ten_thousand_lanterns | Night. Biscuit pulls a cart piled as high as a house with paper. Behind it, ten thousand people with lanterns, and behind them, on the dark hills, an army of empty armour.
+* It’s everybody. It’s every town in the game, with lanterns. They all want to see what Cinnabar’s going to do.
+* And behind them, all over the dark hills, every suit of empty armour in the kingdom stands up, and starts to follow the cart.
+* Cinnabar doesn’t look back.
+picture off
+* Dumpling runs to catch up. She’s still wearing the helmet. She slips on the ice and lands on her beak.
+CINNABAR: You’ve come so far. Go back.
+hold 3 HOLD TO RUN | Cinnabar stops, and washes a paw.
+* Behind Cinnabar, ten thousand people and an army of giants stop, too. They wait until it’s clean.
+fade black
+wait 1
+card YOUR HERO
+* Cinnabar strolls into the picture, looks up at it, and writes NOT in front.
+card NOT YOUR HERO
+card NOT YOUR HERO | END OF CHAPTER NINE

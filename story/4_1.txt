@@ -1,0 +1,75 @@
+# How Deep Is It?
+
+# ---------- The picture book ----------
+book open
+picture 50_help_is_on_its_way | Picture book page. A knight shouts cheerfully down a dark hole. Far below, tiny miners hold up their lamps.
+NARRATOR: Eleven years ago, the roof of this mine fell in. Sir Aldric promised the miners that help was on its way.
+picture off
+NARRATOR: It’s still on its way.
+book closed
+
+# ---------- The hole ----------
+town #8a8f96 #6a5f55 Deepwell
+water 440 520
+cast CINNABAR | MAG MINER
+* A mining town, built round an enormous hole. Over it hangs a sign: DAYS SINCE HELP WAS ON ITS WAY: 4,015.
+* Cinnabar has found the edge.
+picture 51_how_deep_is_it | Cinnabar calmly pushes a bucket off the edge of an enormous hole in the middle of a mining town. Miners stop and listen.
+* Cinnabar pushes a bucket in. Everybody stops to listen. One. Two. Three. CRASH.
+sound fall
+* Cinnabar pushes a chair in.
+picture off
+MINER (on the ground): I was sitting on that!
+* CRASH. MAG, the forewoman, comes running, with a sandwich in her hand.
+MAG: What the hell are you doing?
+CINNABAR: How deep is it?
+MAG: Very!
+* Cinnabar pushes a wheelbarrow in. One. Two. Three. CRASH.
+sound fall
+CINNABAR: It is.
+* From the very bottom comes a furious “COCK-A-DOODLE-DOO!”
+* All the miners start talking loudly about the weather.
+CINNABAR: What was that?
+MAG: Pipes.
+* Cinnabar takes the sandwich out of Mag’s hand, holds her gaze, and pushes it in.
+* A long silence. Then, much happier: “Cock-a-doodle-doo.”
+CINNABAR: Hungry pipes.
+
+# ---------- The song ----------
+MAG: Eleven years ago, the roof fell in on us. Sir Aldric put his head down that hole and shouted, “Help is on its way!”
+CINNABAR: And?
+MAG: On the third day I said a word, and we started digging.
+CINNABAR: Which word?
+MAG: Bollocks.
+CINNABAR: Good word.
+MAG: And now everyone thinks he rescued us! There’s a song!
+* A miner starts playing it on an accordion. It’s a very good song. Everybody sways.
+* Cinnabar pushes the accordion in. It plays all the way down.
+sound fall
+
+# ---------- A death trap ----------
+cast CINNABAR | MAG PELL
+* INSPECTOR PELL decides which mines are safe to dig in. He’s nailing up a notice: DANGER. NO DIGGING.
+PELL: Get away from there! It’s a death trap!
+CINNABAR: How much does a death trap cost?
+MAG: It’s full of silver, but he won’t let anybody dig it up. It’s no use to us. You can have it for one crown.
+* Cinnabar takes a crown out of Pell’s pocket and pays her. Then Cinnabar holds up a gold watch.
+CINNABAR: Is this yours?
+PELL (patting his waistcoat): Yes!
+picture 52_his_own_watch | Cinnabar holds a gold watch over the hole by its chain. Inspector Pell reaches out for it, horrified.
+* Cinnabar holds it over the hole.
+CINNABAR: Is my mine still a death trap?
+picture off
+* Pell looks at the watch. He takes down the notice, and puts up another one: PERFECTLY SAFE. START DIGGING. Cinnabar gives him the watch.
+MAG: So now you’re allowed to dig up all that silver, and you only paid me one crown! You bribed him with his own watch!
+CINNABAR: He took a bribe? How disgraceful.
+* Everybody turns to look at Pell. He’s holding the watch.
+cast CINNABAR | PELL VOW
+* Three small Vows climb out of the hole. One of them has brought the chair back.
+VOW: Please stay where you are.
+VOW: Somebody will be with you shortly.
+* Cinnabar pushes the chair in again.
+bark fall CINNABAR: One. Two. Three.
+bark lunge CINNABAR (steps behind Pell): Make a note of that.
+bark lose CINNABAR: Don’t be sad. Nobody expected more.
+fight deepwell EMPTY KNIGHTS

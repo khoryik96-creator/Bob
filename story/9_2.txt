@@ -1,0 +1,82 @@
+# Sir Aldric Returns
+
+# ---------- One night only ----------
+town #26304a #b8c6d4 Candlewick
+cast CINNABAR KIKI MOCHI | DUMPLING BISCUIT
+* A poster: SIR ALDRIC RETURNS! ONE NIGHT ONLY! TEN CROWNS!
+picture 132_one_night_only | A suit of armour, cut open so that we can see inside. Dumpling the goose is the head, Cinnabar works the arms with string, Kiki is the left leg, and Mochi, asleep, is the right leg.
+* Inside the armour, it’s very crowded. Dumpling is the head. Cinnabar is in the middle, working the arms with string. Kiki is the left leg. Mochi is the right leg, and she’s asleep.
+picture off
+* There’s one glove missing. Everybody looks at Biscuit. He’s carried Aldric’s glove all the way from Redgate, and he hasn’t let anybody touch it.
+* Biscuit thinks about it. Then he trots over, and puts the glove on the armour himself. He’s very proud.
+cast SIR_ALDRIC | TALLOW NELL TOWN
+tune
+* The silly trumpet tune plays. SIR ALDRIC comes down the street. One leg is hopping. The other one is being dragged.
+TALLOW: Sir Aldric! It’s you! Say something!
+picture 133_hes_got_a_beak | A suit of armour has opened its visor. There is a beak in it. Old Tallow is about to cry with joy.
+* The visor opens. There’s a beak in it.
+picture off
+DUMPLING: HONK.
+* Silence.
+TALLOW (bursting into happy tears): IT’S HIM!
+NELL: He’s got a beak.
+TALLOW: He’s had a very long journey!
+
+# ---------- It depends ----------
+* The player is now playing four animals who are pretending to be Aldric. Everybody in town has saved up a question for him.
+label cow
+TOWN: Two of us say it’s our cow! Whose cow is it?
+choice cow THE MAN ON THE LEFT | THE WOMAN ON THE RIGHT | IT DEPENDS
+if cow 0
+NELL: Sir Aldric would never have decided that.
+card SUSPICION | Going up
+goto cow
+end
+if cow 1
+NELL: Sir Aldric would never have decided that.
+card SUSPICION | Going up
+goto cow
+end
+* The whole town sighs with joy. It’s really him.
+* He comes to a doorway.
+hold 5 WORRY ABOUT WHICH FOOT | The left one? | The right one? | The crowd starts to cheer. | The crowd goes wild.
+hop SIR_ALDRIC
+* Mochi rolls over in her sleep. Sir Aldric falls flat on his face.
+lie SIR_ALDRIC
+sound crash
+TALLOW: He’s so humble!
+stand SIR_ALDRIC
+* An arm falls off.
+CINNABAR: It’s yours for five crowns.
+* Four people buy it.
+
+# ---------- The question ----------
+* The bar is nearly empty. The money bag is nearly full. Then old Tallow takes hold of the glove.
+TALLOW: I’ve wanted to ask you for twelve years. Did you ever find that cat?
+picture 134_the_question | Close-up inside the dark armour: Cinnabar holds two strings, and isn't pulling either of them. Kiki and Dumpling look at Cinnabar. Light falls in through the visor.
+* The armour stops moving.
+TALLOW: The small orange one! You walked here in the snow, looking for {him/her}. You’d gone back to the gate to fetch {him/her}, and you’d got there one day late.
+NELL: Why did he walk?
+TALLOW: Some villain had sold his horse!
+* Inside the armour, Cinnabar looks at the ceiling.
+TALLOW: He knocked on every door in town, asking if we’d seen a lost kitten. Nobody had. So he hung up the lantern, and said, “Keep it lit. Then {he/she} can find the way here, in all this snow.”
+* Inside the armour, Cinnabar is holding two strings, and isn’t pulling either of them. Kiki and Dumpling are both looking at Cinnabar.
+NELL: Well? Did you find {him/her}?
+* A long pause. It’s the most convincing thing he’s done all day.
+CINNABAR (in Aldric’s voice): Yes.
+TALLOW: Oh, thank goodness! How was {he/she}?
+CINNABAR: Magnificent.
+picture off
+
+# ---------- He’s back ----------
+shake 0.6
+* The town goes mad with joy. They’ve been worried about that cat for twelve years.
+EVERYBODY: HE’S BACK! HE’S BACK! HE’S BACK!
+* They shout it so loudly that the lantern hears them. The light on the hill gets brighter and brighter. Then it stands up.
+GREAT VOW: HE’S BACK?
+cast SIR_ALDRIC TALLOW | GREAT_VOW
+picture 135_made_of_light | A giant made of warm lantern light stands up on a snowy hill, higher than the clouds, with its arms wide open.
+* It’s taller than the hill. It’s made of light. They can see it from the capital. All the others have had Sir Aldric’s voice. This one has the voice of the whole town.
+picture off
+* It has waited twelve years to give somebody a hug. It reaches down for Sir Aldric.
+CINNABAR (inside, very quickly): Hop.

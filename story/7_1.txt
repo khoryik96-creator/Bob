@@ -1,0 +1,71 @@
+# The Vault’s Empty
+
+# ---------- The picture book ----------
+book open
+picture 85_every_coin | Picture book page. A knight with a collecting tin hands a full sack to a smiling man in black, in front of a grand bank.
+NARRATOR: Sir Aldric collected money for the poor. He promised that every coin would reach them. His friend Corvin very kindly offered to carry it to the bank.
+picture off
+NARRATOR: The poor are still waiting.
+book closed
+
+# ---------- The plan ----------
+town #1f2440 #4a3a33 Night
+cast CINNABAR BISCUIT | MOCHI DUMPLING KIKI
+* Night. A candle. A huge map of the royal bank is spread across a table, with every guard, door and alarm drawn on it. All the creatures lean in.
+picture 86_the_plan | Night, one candle. All the creatures lean over a huge map of a bank. Cinnabar is lying on it, so nobody can see anything.
+* Cinnabar lies down on the map. Nobody can see any of it now.
+picture off
+CINNABAR: Everybody has a job. Mochi, you’re the lookout.
+* Mochi is asleep.
+CINNABAR: Dumpling. We need total silence.
+DUMPLING: HONK.
+CINNABAR: Perfect. Biscuit, you’re driving the getaway cart.
+* Biscuit is thrilled. He runs outside and sits in the cart. There’s no horse.
+CINNABAR: Any questions?
+* Kiki the frog puts her hand up. Cinnabar blows out the candle.
+
+# ---------- Robbery ----------
+town #c9b98a #a59a7f The royal bank
+cast CINNABAR | TELLER TELLER_TWO OTTER
+* Morning. The royal bank. Marble, gold, and a very long queue. Cinnabar waits in it.
+TELLER: Reason for your visit?
+CINNABAR: Robbery.
+TELLER: Do you have an account with us?
+CINNABAR: No.
+TELLER: You can’t rob us without an account.
+* Cinnabar opens an account. Cinnabar pays in one button.
+* At the next window, a small OTTER is holding out his paw.
+TELLER TWO: You paid in one pebble, seven years ago. After our fees, you owe us four hundred crowns.
+picture 87_one_pebble | A small otter stands at an enormous marble bank counter, holding out one empty paw.
+* The otter turns out his pockets. He hasn’t got any pockets.
+picture off
+* Cinnabar watches this. Cinnabar looks truly impressed.
+CINNABAR (to the teller): And they call me a thief.
+
+# ---------- I shouldn’t say ----------
+cast CINNABAR | OLD_LADY STERLING
+* Cinnabar turns to the OLD LADY behind.
+CINNABAR: No. I shouldn’t say.
+OLD LADY: Say what?
+CINNABAR: The vault’s empty.
+* The old lady nods slowly. She thanks Cinnabar. She takes a deep breath.
+OLD LADY: THE VAULT’S EMPTY!
+picture 88_panic | Panic in a grand bank. People climb over the counters, and a duke bites a bishop. In the middle, Cinnabar looks innocent.
+* PANIC. Everybody wants all their money out, now. People climb over the counters. A duke bites a bishop.
+picture off
+shake 0.5
+* MR STERLING, the bank manager, slides down the banisters.
+STERLING: Please! The vault is full! Your money’s perfectly safe!
+CINNABAR: That’s what he said last time.
+EVERYBODY: LAST TIME?
+cast CINNABAR | OTTER VOW STERLING
+sound coin
+* A thousand coins hit the floor. The sound wakes three small Vows, who drop to their knees and start picking them up.
+VOW: Every coin! Every coin!
+* One of them takes the pebble out of the otter’s paw. The otter takes it back. The otter also takes the Vow’s arm.
+join OTIS
+card Overdrawn Otis joins you. | Epic · Tide | He remembers: a shining knight with a collecting tin. “Every coin will reach the poor.” Otis was the poor. He gave his only pebble.
+bark start CINNABAR: Hit it now, while it’s busy.
+bark lunge CINNABAR (steps behind Mr Sterling): He’s insured.
+bark lose CINNABAR: You can’t put a price on effort. I tried. It came to nothing.
+fight goldmere EMPTY KNIGHTS

@@ -1,0 +1,76 @@
+# Moths
+
+# ---------- One perfect tear ----------
+town #7fa88f #6f8a55 Behind a tree
+cast CINNABAR | ALDRIC CORVIN
+tune
+* SIR ALDRIC is hiding behind a tree, with CORVIN. Since the explosion, he’s had no eyebrows. His silly trumpet tune plays, very quietly, because he’s hiding.
+ALDRIC: I can’t go in like this! They’ll think I’m surprised to see them!
+picture 65_furious_eyebrows | Cinnabar draws two enormous, furious eyebrows on Aldric’s kind face with a pencil.
+* Cinnabar strolls up with a pencil, and gives him two enormous, furious eyebrows.
+picture off
+CINNABAR: That’s two thousand crowns.
+* Then Aldric sees the school. There’s a barricade in front of it. It’s on fire.
+ALDRIC: Villain! What have you done?
+* Cinnabar’s lip trembles. One perfect tear rolls down.
+CINNABAR: I was a poor little kitten. Nobody ever let me go to school.
+ALDRIC (weeping at once): Oh, you poor creature!
+picture 66_the_hug | Aldric hugs Cinnabar and weeps. Over his shoulder, Cinnabar looks straight at us, not crying at all, and holds up his purse.
+* He sweeps Cinnabar into his arms. Over his shoulder, Cinnabar stops crying at once, looks at the player, and holds up a purse. It’s Aldric’s. Cinnabar has just stolen it.
+picture off
+* Cinnabar opens the purse. There’s no money in it, only an old shirt button. The hug is over. Cinnabar gets down.
+
+# ---------- Both sides ----------
+town #7f95b8 #7a6a55 The barricade
+cast CINNABAR BISCUIT | ALDRIC CHILDREN
+picture 67_so_proud | Aldric smiles kindly from the top of a barricade, but his furious eyebrows make him look like a murderer. The front row of children is crying.
+* Aldric climbs on to the barricade. He gives the children his kindest smile. But he’s forgotten about the furious eyebrows that Cinnabar drew on him. They make him look as if he wants to kill somebody.
+picture off
+ALDRIC: I’m so proud of you all!
+* The front row is terrified, and bursts into tears.
+* He goes along the line, patting every head. At the end sits Biscuit. Aldric pats him, too, and moves on. He doesn’t notice who it is.
+* Biscuit thinks about that pat. It was exactly as long as everybody else’s.
+ALDRIC: I must hear both sides! The children and the headmaster!
+* The headmaster is tied to a flagpole.
+CINNABAR: Take your time.
+* Aldric sits down to listen. By the time he looks up, all the children have drawn furious eyebrows on themselves, to be like him.
+
+# ---------- The painting ----------
+town #4a4458 #5a4a42 The empty school
+cast CINNABAR | DOT
+* Cinnabar strolls through the empty school, limping whenever anybody passes, and trying every door for the cake.
+picture 68_the_hole_in_the_painting | A huge old painting of young Aldric and young Corvin, smiling. Between them, somebody has cut out a hole, in the shape of a kitten. Cinnabar looks up at it, with its back to us.
+* At the end of a corridor hangs a huge old painting of Aldric and Corvin, when they were young. There used to be somebody else in the picture, standing between them. Somebody has cut that part out, and left a hole.
+* The hole is the shape of a kitten.
+* Cinnabar stops.
+picture off
+DOT (reading the plaque): “Sir Aldric and his two best friends.” But there’s only one friend in it!
+* She looks at the hole. She looks at Cinnabar.
+* All day long, Cinnabar has pretended to cry, faint and die. So Dot gets out her handkerchief, and waits for the crying.
+* But this time, Cinnabar doesn’t pretend anything.
+DOT: That was you. You used to be his friend.
+CINNABAR: I was smaller then.
+* Cinnabar walks away, and forgets to limp.
+
+# ---------- Very big moths ----------
+cast CINNABAR DOT | ALDRIC
+* Aldric comes round the corner. He sees the painting. He sees that Cinnabar and Dot have found it.
+DOT: Sir Aldric? Who cut the cat out of your painting?
+* It was Aldric. He tries to hide the little knife on his belt, but his hand is shaking, and the knife rattles.
+ALDRIC: ...It was moths. Moths ate it.
+DOT: Moths ate a hole the shape of a cat?
+* Aldric opens his mouth, and nothing comes out. Cinnabar knows exactly who did it, and could tell her right now.
+CINNABAR: They were very big moths.
+* Aldric stares. Cinnabar has just told a lie to help him. For once, he doesn’t say “villain”.
+
+# ---------- Just like me ----------
+town #7f95b8 #7a6a55 The barricade
+cast CHILDREN DOT CINNABAR | ALDRIC
+* A bread roll hits him on the ear. The moment’s gone. He hurries back to the barricade, and holds out his arms.
+ALDRIC: Children! Stop fighting! YOU CAN BE JUST LIKE ME!
+* Two hundred children gaze up at him, and believe it.
+shake 0.6
+cast CHILDREN DOT CINNABAR | GREAT_VOW
+* The stage splits open.
+GREAT VOW: YOU CAN BE JUST LIKE ME.
+* It’s polished like a mirror, from head to foot. It has the eyebrows.

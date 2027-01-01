@@ -1,0 +1,43 @@
+# Too Late
+
+# ---------- Midnight ----------
+town #1f2440 #4a4450 Midnight
+cast ALDRIC | CORVIN
+* Nearly midnight. Aldric has swept all eleven miles. He comes back up the clean road, and opens the little door an inch. Warm light. Bread. Laughing.
+ALDRIC: They’re all sitting down. They’re eating!
+CORVIN: It’s dinner.
+ALDRIC: If I go in now, they’ll all stand up and clap, and their food will get cold. I can’t spoil their dinner.
+picture 49_warm_light | Night. Aldric looks in through a door that is open by one inch. Warm light falls on his face. Inside, people are laughing and eating.
+* He looks in for a moment longer. Then he shuts the door, so quietly that nobody knows he came.
+picture off
+ALDRIC: I’ll come back next year! And I’ll be the very first person through that door!
+CORVIN: It’s your own private door. Nobody else is allowed to use it.
+ALDRIC: Now, on to Deepwell! The poor miners are trapped under the ground! I promised them that help was on its way!
+CORVIN: When did you promise them that?
+* Aldric works it out. The broom slips out of his hand.
+ALDRIC: ...Eleven years ago. They’ll be so pleased to see me!
+
+# ---------- Ten crowns ----------
+town #9fd0e6 #a58a62 Long Table, morning
+cast CINNABAR BISCUIT GOOSE | WINNIE TRAVELLER
+* Morning. Cinnabar has turned the feast into a restaurant. A queue of hungry travellers stretches all the way down Aldric’s lovely clean road. Cinnabar is sitting in the golden chair.
+TRAVELLER (pointing at the golden chair): Is that chair free?
+CINNABAR: No. It’s ten crowns.
+* The traveller pays. Cinnabar gets up.
+WINNIE: This is our hall! Why do you get the money?
+* Cinnabar holds up the gold-edged card.
+CINNABAR: You wrote, “We owe you everything.” Everything means the hall, the food, and the rest of the town.
+WINNIE: But we owe it to Sir Aldric!
+CINNABAR: And Sir Aldric owes me. So now it’s mine.
+* Winnie tries to find something wrong with that. She can’t.
+WINNIE: We waited nine years for him. Was it all for nothing?
+CINNABAR: Of course not. You got sore feet, and I got a whole town.
+WINNIE (writing Aldric’s bill): “One chair, kept for nine years.” But he never came!
+CINNABAR: He never cancelled.
+WINNIE: So that’s five thousand for the chair, and four thousand and six for the flood. He owes you nine thousand and six crowns. But what if he comes back one day, and wants his seat?
+CINNABAR: He can stand.
+* Winnie laughs. It seems to take her by surprise.
+CINNABAR: These spoons are real silver. Where did you get them?
+WINNIE: From Deepwell. It’s a town with a big silver mine.
+CINNABAR: Not for long. Soon it’ll be my mine.
+card NOT YOUR HERO | END OF CHAPTER THREE

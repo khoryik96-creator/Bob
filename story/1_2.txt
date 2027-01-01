@@ -1,0 +1,167 @@
+# The Offering
+
+# ---------- The defence of Lower Wick ----------
+town #6f8fae #8a7a56 Lower Wick
+cast CINNABAR BISCUIT | MAYOR NIB TOWN
+picture 14_pans_ready | Lower Wick’s town square. A boarded-up well, a hall with half a roof. Thirty families crouch behind upturned tables, armed with saucepans. Cinnabar strolls in with Biscuit.
+* The town square. The well is boarded up and the hall has half a roof. A notice board reads SIR ALDRIC’S PROMISES, with nothing ticked. Thirty families crouch behind upturned tables, armed with pans. MAYOR DOBBS holds a speech.
+picture off
+* Cinnabar strolls in, with Biscuit alongside, head high.
+MAYOR: Halt, villain! We know what you are!
+CINNABAR: Good. That saves time.
+MAYOR (reading): “We, the people of Lower Wick, shall never...”
+* Cinnabar jumps onto the table and sits on the speech.
+hop CINNABAR
+MAYOR: You’re on my speech.
+CINNABAR: It’s improving.
+MAYOR: What do you want?
+CINNABAR: The town.
+MAYOR: You can’t just have it! Sir Aldric will stop you!
+CINNABAR: Lovely. I’ll wait.
+* Cinnabar waits. A bird lands. The bird leaves.
+wait 1
+CINNABAR: I’ve waited.
+
+# ---------- The offering ----------
+MAYOR (whispering): Give it the fish. Maybe it’ll go away.
+picture 15_the_offering | Nib, a small girl, carefully puts a fish in front of Cinnabar, like an offering to a god. The mayor wrings his hands behind her.
+* NIB, a small girl, puts a fish in front of Cinnabar and steps back.
+picture off
+CINNABAR: And so the offerings begin.
+MAYOR: That’s a bribe! To make you leave!
+CINNABAR: What do you think an offering is?
+* The mayor thinks about this for longer than he’d like.
+NIB: Are you a god?
+MAYOR: Nib!
+CINNABAR: Let her work. What do gods get?
+NIB: People bring them food. They get the nicest house. And everyone cleans up after them.
+CINNABAR: And who else gets all that?
+* Nib looks at the fish. She looks at Cinnabar.
+NIB: ...Cats!
+CINNABAR: So what does that make me?
+NIB: A god!
+* Biscuit has been listening. He remembers who gave him half a crust. He looks across the river, at Aldric, and wags his tail.
+CINNABAR: No, Biscuit. Gods don’t feed you. You feed them.
+
+# ---------- The board ----------
+* Cinnabar reads the notice board. FIX THE WELL. MEND THE ROOF. BACK BY SPRING.
+CINNABAR: Which spring?
+MAYOR: He’s very busy.
+CINNABAR: Which spring?
+MAYOR: ...The one before last.
+* Nobody looks at anybody.
+NIB: He promised. Do you promise?
+CINNABAR: No. I never do. That’s why nothing follows me home.
+sound clank
+shake 0.4
+cast CINNABAR BISCUIT | MAYOR NIB VOW
+* The board rattles. Small, shining shapes climb out of the ground beneath it, one for every line.
+VOW: I’ll look into it.
+VOW: First thing tomorrow.
+VOW: I haven’t forgotten.
+MAYOR: Monsters! Sir Aldric warned us they’d come!
+CINNABAR: I’m sure he did.
+MAYOR: Do something!
+CINNABAR: Ten crowns a monster.
+MAYOR: That’s extortion!
+* A Vow eats a table.
+sound crash
+CINNABAR: Twelve.
+MAYOR: Ten! You said ten!
+CINNABAR: Fifteen. You should have taken ten.
+
+# ---------- The guardian ----------
+cast CINNABAR BISCUIT | MAYOR NIB MOCHI
+MAYOR: Wake the guardian!
+picture 16_mochi_asleep | Mochi, a round cream cat, sleeps on the mayor’s chair under a tiny shining helmet.
+* On the mayor’s own chair, a round cat is asleep under a tiny shining helmet. This is MOCHI.
+picture off
+MAYOR: Sir Aldric left her here to protect us.
+CINNABAR: And?
+MAYOR: She’s been asleep for two years.
+CINNABAR: Then she’s the only one here who hasn’t been waiting for him.
+* A Vow knocks over a table. Mochi opens one eye. She looks at Cinnabar. Cinnabar looks at her. It goes on for some time.
+NIB: What are they doing?
+CINNABAR: Negotiating. (to Mochi) I own a bakery. The oven’s warm all day.
+* Mochi stands up. The whole town gasps.
+hop MOCHI
+hop MAYOR
+MAYOR: Fine! Fifteen!
+CINNABAR: Twenty. You took too long to decide.
+join MOCHI
+card Sleepy Mochi joins you. | Common · Tide | She remembers: a small helmet, a long speech. She slept through most of it.
+bark start CINNABAR: Take turns. I’m told it’s good manners.
+bark combo CINNABAR: Fire and water. They ought to hate each other. Look at that.
+bark fall CINNABAR: Next.
+bark lunge CINNABAR: It never quite gets there. Just like Aldric.
+bark fall CINNABAR: Twenty.
+bark fall CINNABAR: Forty.
+bark fall CINNABAR: Sixty.
+fight lower_wick EMPTY KNIGHTS
+
+# ---------- Thirsty ----------
+town #c98a5f #8a7a56 Lower Wick, evening
+cast CINNABAR BISCUIT MOCHI | MAYOR NIB
+* Evening. The Vows are gone. The town stares at Cinnabar, who is washing a paw.
+MAYOR: Who ate my dinner?
+* Cinnabar is holding the bones. Cinnabar puts them in Nib’s hand.
+MAYOR: Nib!
+* Nib looks at the bones. She looks at Cinnabar, with enormous respect.
+NIB: Teach me.
+CINNABAR: I’m thirsty.
+MAYOR: The well’s broken.
+CINNABAR: Then damn well fix it.
+fade black
+wait 1
+town #8fc0dd #8fa05f Lower Wick, morning
+cast CINNABAR BISCUIT MOCHI | MAYOR NIB
+fade in
+* Fade to morning. The well runs. The hall has a roof. The mayor stands beside it, covered in mud, holding a shovel.
+MAYOR: We did it. The well. It took four hours.
+CINNABAR: Mm.
+MAYOR: We could have done that two years ago.
+CINNABAR: You were waiting.
+* The mayor looks at the notice board for a while. Then he takes it down.
+* Cinnabar slides a piece of paper across the table.
+MAYOR: What’s this?
+CINNABAR: My bill. A hundred for the monsters. Fifty for the advice.
+MAYOR: What advice? You said you were thirsty!
+CINNABAR: And look how well it worked.
+picture 17_cinnabars_rules | Nib nails up a new board: CINNABAR’S RULES. 1. Give the cat a fish every day. 2. Pay the cat rent every day.
+* Where SIR ALDRIC’S PROMISES used to hang, Nib nails up a new board: CINNABAR’S RULES. 1. GIVE THE CAT A FISH EVERY DAY. 2. PAY THE CAT RENT EVERY DAY.
+picture off
+MAYOR: But these are all things we have to do!
+CINNABAR: That’s why they’ll get done.
+
+# ---------- The same light ----------
+town #1f2440 #2f3350 Night
+cast ALDRIC | CINNABAR
+picture 18_the_same_light | Split picture. Left: Aldric kneels in a chapel in golden light, weeping with joy. Right: Cinnabar lies in the mayor’s chair in the same golden light, counting coins.
+* Night. The screen splits in two. On the left, Aldric kneels in a chapel across the river. On the right, Cinnabar lies in the mayor’s chair. The same golden light pours down on both, and gold coins patter onto the floor.
+ALDRIC: O great ones! I am not worthy!
+CINNABAR: You’re late with the rent.
+ALDRIC: You bless me, your humble servant!
+picture off
+CINNABAR: I own this town now. You pay me.
+ALDRIC: What have I done to deserve such a gift?
+CINNABAR (counting): Is this all of it?
+ALDRIC: I shall give thanks every single day!
+CINNABAR: Same again tomorrow.
+* A small, nervous voice comes out of the light. Both of them hear it.
+DEITY: Yes, my lord.
+* Aldric bursts into tears of joy.
+ALDRIC: The gods called me “my lord”!
+DEITY (quietly): I was talking to the cat.
+
+# ---------- Free ----------
+town #2a2f4f #4a4a50 Lower Wick, night
+cast CINNABAR BISCUIT MOCHI | MAYOR NIB
+shake 0.6
+* The ground shakes. Something enormous stands up on the hill above the town, shining like a cathedral.
+cast CINNABAR MAYOR | GREAT_VOW NIB
+GREAT VOW: I WILL FREE LOWER WICK.
+* Everyone looks at Cinnabar, now lying in the mayor’s chair. Mochi is already asleep again.
+CINNABAR: Good news. Somebody’s come to free you.
+* The mayor picks up his shovel.
+MAYOR: From what?
+* TO BE CONTINUED: the first boss.

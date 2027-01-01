@@ -1,0 +1,71 @@
+# One Minute
+
+# ---------- The quietest crowd he ever had ----------
+town #b8a890 #7fa05f Redgate
+fade in
+cast BISCUIT CINNABAR | OLD_WOMAN FUSS SOLDIER
+* The people of Redgate come running down the hill, with the flowers and the band, shouting his name.
+* His helmet is lying in the road. The shouting stops.
+picture 121_in_front_of_the_gate | Biscuit sits very straight in front of a fallen iron gate. Cinnabar sits next to him. A dented helmet lies in the road.
+* Biscuit is sitting in front of the fallen gate, very straight. Cinnabar is sitting next to him, and doesn’t tell him to move.
+* The old woman picks up the helmet, wipes it with her sleeve, and puts it down by the gate. She looks at the dog. Then she sits down.
+picture off
+* Warden Fuss puts down his pillows, all eleven of them, and sits. One by one, the whole town sits down on the grass. There isn’t any prompt.
+* After a long time, a young SOLDIER speaks.
+SOLDIER: Was he really as brave as they say?
+CINNABAR: No. He was frightened his whole life.
+* The wind moves the grass.
+CINNABAR: All those times he stopped to think, he wasn’t thinking. He was terrified.
+picture 122_the_rope_was_shaking | The bridge from the first chapter, with hats in the air. Close-up on Aldric’s hand, holding the rope. The hand is shaking.
+* The screen goes back to chapter 1. It’s the same bridge, with the same hats in the air. This time, the picture moves in on his hand. The rope is shaking in it.
+picture off
+picture 123_it_was_never_the_wind | Four small pictures of a shaking hand: on a sea gate’s wheel, on a golden door handle, holding a lantern, holding a candle. In each one, an orange cat is watching.
+* The wheel of the sea gate, rattling. The golden handle, rattling. A lantern over a deep hole, with a bird that can’t stay on it. A candle, on the steps of a bank.
+* It was never the wind. It was his hand, every time. And every time, somebody orange was looking at it.
+CINNABAR (in the memory): Take your time.
+picture off
+* The soldier looks at the gate.
+SOLDIER: Then why did he go back in?
+* Cinnabar looks at Biscuit.
+picture 124_not_shaking | Close-up: two hands holding up an iron gate. They are perfectly still.
+* One last memory. Two hands, holding up an iron gate. They aren’t shaking at all.
+CINNABAR: Somebody was waiting for him.
+picture off
+
+# ---------- The salute ----------
+picture 125_the_salute | A whole town on a hillside salutes a fallen gate. Swords, brooms, a ladle, a pair of scissors. Nobody speaks.
+* The soldier stands up. He draws his sword, and holds it straight up in front of his face.
+* Behind him, every guard in Redgate does the same. The people who haven’t got swords hold up what they have. A broom. A ladle. The old woman holds up her scissors.
+picture off
+* The bandleader lifts his trumpet to play the tune. He looks at the gate. He lowers it again, and takes off his hat.
+* For one whole minute, nobody in the game makes a sound. There’s nothing to press. There’s only the wind.
+picture 126_one_minute | The hill, the fallen gate, the silent crowd and the wind in the grass. A wide, quiet picture.
+wait 60
+picture off
+* Mochi is awake. Nobody had to wake her.
+* And Cinnabar, who has never once bowed to anybody, turns to the gate.
+picture 127_cinnabar_bows | Cinnabar, who never bows to anybody, bows all the way down in front of the fallen gate.
+* Cinnabar bows. All the way down.
+* At the end of the minute, Biscuit lifts his head and howls, once. It goes a long way over the hills.
+picture off
+sound howl
+
+# ---------- Tea ----------
+town #c98a5f #7fa05f Evening
+cast CINNABAR BISCUIT | SOLDIER
+* Evening. The soldier is the last to leave. He feels for his purse.
+SOLDIER: What do we owe you? For the town?
+* Cinnabar opens the ledger. Looks at it. Closes it.
+CINNABAR: Nothing. Aldric’s already paid.
+town #1f2440 #3a4a42 Night
+cast CINNABAR BISCUIT |
+picture 128_two_cups | Night. Cinnabar sits in front of the fallen gate, with two cups of tea. One is set down by the gate.
+* Night. They’ve all gone. Cinnabar pours two cups of tea, and sets one down by the gate.
+CINNABAR: Take your time, Aldric.
+picture off
+* Cinnabar gets up and walks on. After a while, Biscuit picks up a shining glove, and follows.
+fade black
+wait 1.5
+card NOT YOUR HERO
+card YOUR HERO
+card NOT YOUR HERO | END OF CHAPTER EIGHT

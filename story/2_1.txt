@@ -1,0 +1,93 @@
+# Twice a Day
+
+# ---------- The picture book ----------
+book open
+picture 25_a_town_in_the_sea | Picture book page. A little harbour town with the sea up to its windowsills, and everybody sitting on the roofs.
+NARRATOR: Saltmere is a town by the sea. Since Monday, it’s been a town in the sea.
+picture off
+picture 26_he_let_go | Picture book page. A knight lets go of a big iron wheel to help a man in black, who is standing in water up to his waist, eating a pear. Behind the knight, a wall of water.
+NARRATOR: Sir Aldric was holding the gate that keeps the water out. Then he saw that his oldest friend was in trouble, so he let go.
+picture off
+NARRATOR: The friend is fine.
+book closed
+
+# ---------- Since Monday ----------
+town #8fa9b8 #6f8a8a Saltmere
+cast CINNABAR BISCUIT MOCHI | MRS_PIKE
+* Saltmere is soaked, and the whole town is on its rooftops. The sea has just gone out. It’s already coming back.
+* One high, clear note hangs over everything. Players will take it for the music.
+picture 27_a_whisker_away | A wave has stopped one whisker away from Cinnabar, who is holding up one paw. Biscuit sits up straight behind, with Mochi asleep on his back.
+* Cinnabar strolls down the hill with Biscuit, who is carrying Mochi, who is asleep. A wave runs up the street and stops a whisker away.
+CINNABAR: Stay.
+picture off
+* The wave stays. Behind Cinnabar, Biscuit sits down, very straight.
+CINNABAR: Not you.
+* In a doorway marked ROOMS TO RENT, NO CATS, the landlady, MRS PIKE, is sweeping the sea out of her house.
+MRS PIKE: The sea’s been in my front room twice a day since Monday, and it hasn’t paid me any rent!
+CINNABAR: Did it have breakfast?
+MRS PIKE: It ate my cupboard!
+CINNABAR: Then breakfast is extra.
+* Mrs Pike looks up, and then a long way down.
+MRS PIKE: You’re that villain! I thought you’d be bigger.
+CINNABAR: Everybody thinks I’m small, until they find out what I charge.
+MRS PIKE: I’m a landlady. Wait till you find out what I charge.
+
+# ---------- One man saved ----------
+cast CINNABAR BISCUIT MRS_PIKE | ALDRIC CORVIN
+tune
+picture 28_counting_his_blessings | On the town hall steps, Corvin, all in black, is wrapped in every blanket in town, counting a pile of silver spoons. Sir Aldric feeds him soup.
+* On the town hall steps sits CORVIN, the harbour master, all in black, in an important hat. He’s wrapped in every dry blanket in Saltmere, and he’s counting a big pile of silver spoons. SIR ALDRIC is feeding him soup. His silly trumpet tune plays. It sounds a bit wet.
+picture off
+MRS PIKE: Those are our spoons! He took them out of our houses!
+ALDRIC: Hush, madam. He’s counting his blessings.
+MRS PIKE: He’s robbing us!
+CORVIN: I am.
+ALDRIC: You see how he blames himself?
+* He sees Cinnabar, and raises the spoon.
+ALDRIC: Villain! Have you come to gloat?
+CINNABAR: To browse.
+ALDRIC: I will never let go of hope!
+MRS PIKE: You let go of the sea gate!
+ALDRIC: My oldest friend was drowning!
+MRS PIKE: He was up to his waist!
+ALDRIC: It was only his knees when I first saw him. I could see where it was heading.
+MRS PIKE: He was eating a pear!
+ALDRIC: To keep his strength up!
+CORVIN: It was a very good pear.
+* He laughs. Nobody else does.
+ALDRIC: You can shut a gate any day, madam. A friend only drowns once.
+* The rooftops sigh, and people wipe their eyes. Cinnabar dries a paw on Aldric’s cloak.
+CINNABAR: Saltmere does it twice a day.
+
+# ---------- Hold that note ----------
+cast CINNABAR BISCUIT MRS_PIKE | KIKI ALDRIC TOWN
+sound note
+CINNABAR: What the hell is that?
+picture 29_hold_that_note | Kiki, a small frog, stands on a bandstand roof with one arm flung out, holding a note. She has gone purple.
+* On the bandstand roof stands KIKI, a small frog, one arm flung out, holding a note. She has gone purple.
+picture off
+MRS PIKE: That’s Kiki. Sir Aldric told her to hold that note.
+CINNABAR: When?
+MRS PIKE: Monday.
+ALDRIC (with all his heart): Don’t give up, little one! When your breath runs out, sing with your soul!
+* Kiki sings with her soul. She goes from purple to blue.
+MRS PIKE: She was green on Sunday.
+CINNABAR (kindly): If you never give up, you can do anything. Except breathe.
+* Kiki thinks about it. She breathes in. The note stops.
+* A window that has been holding on since Monday falls out.
+sound crash
+ALDRIC: She was so close!
+MRS PIKE: To what?
+KIKI (hoarse): Shall I start again from the beginning?
+TOWN: NO!
+CINNABAR: No. Sing us the next verse.
+* Kiki stares. Nobody has ever wanted the next verse. Slowly, she goes green.
+cast CINNABAR BISCUIT MRS_PIKE | KIKI VOW
+* Three small Vows sit up in the water, gloves raised.
+VOW: Don’t start without me.
+CINNABAR: Start without him.
+join KIKI
+card Rainsong Kiki joins you. | Rare · Tide | She remembers: a raised glove, a big crowd, “hold that note”. She held it beautifully.
+bark trick CINNABAR: You did this.
+bark lose CINNABAR: You’ll do better next time. It would be hard not to.
+fight saltmere EMPTY KNIGHTS

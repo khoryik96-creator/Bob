@@ -1,0 +1,158 @@
+# The One He Kept
+
+# ---------- The best crowd of his life ----------
+town #d8b088 #7fa05f The hill
+cast ALDRIC | CINNABAR EVERYBODY
+picture 109_the_best_crowd | Golden light. A cheering crowd carries Aldric on its shoulders, with flowers and a band. He spreads his arms.
+* They pour out under the great iron gate, and up the hill. They lift Aldric on to their shoulders. There are flowers. There’s a band.
+picture off
+EVERYBODY (clapping): SIR ALDRIC SAVED US!
+* It’s the best crowd of his life. He spreads his arms.
+ALDRIC: PEOPLE OF REDGATE! I PROM—
+* A bark, from inside the fortress.
+sound bark
+* The crowd doesn’t hear it. They’re all clapping. But Aldric stops smiling, and turns round.
+picture 110_told_to_stay | A small, muddy dog sits very straight, all alone, in the middle of a falling fortress. Dust and stones come down around him.
+* In the middle of the falling courtyard sits a small, muddy dog, very straight. He’s been told to stay.
+picture off
+ALDRIC (to himself): Somebody should go and get him.
+* He waits for somebody to go. Nobody does.
+ALDRIC (to himself): I’ll go in a minute. I just need to think.
+* The clapping fades away. Everything slows down, until the flowers are hanging still in the air.
+fade white
+wait 1
+town #1f2a44 #c8d4e0 Twelve years ago
+cast YOUNG_ALDRIC | KITTEN
+fade in
+picture 111_wait_here | Night, and snow. A young, shining knight kneels at a gate, in front of a very small orange kitten. The kitten looks up at him, full of trust.
+* FLASHBACK. Twelve years ago. Night, and snow. A much younger Aldric kneels down at a gate, in front of a very small orange kitten.
+YOUNG ALDRIC: Just this once, Cinders. Wait here. I’ll come back for you.
+* The kitten sits down, very straight. Young Aldric walks away. Down the road, a crowd is waiting to clap for him. He looks back, once. The kitten is still watching him.
+picture off
+town #d8b088 #7fa05f The hill
+cast ALDRIC | EVERYBODY
+picture 112_exactly_like_that | Two pictures side by side, in the same pose: a small orange kitten in the snow, and a small muddy dog in the ruins. Both sit very straight, and wait.
+* Back on the hill. The dog in the courtyard is sitting exactly like that.
+ALDRIC (to himself): I was going to go back tomorrow. I said “tomorrow” every single day.
+picture off
+picture 113_all_the_others | Faint pictures in the dust: an empty golden chair, a sign over a deep hole, an otter holding out an empty paw.
+* He sees all the others. A golden chair, kept for nine years. A sign over a deep hole, counting the days. An otter, holding out an empty paw.
+ALDRIC (to himself): I thought I’d never broken a promise. I thought I was only late.
+picture off
+* A piece of the wall falls down, very slowly. The dog doesn’t move. He’s watching the hill.
+ALDRIC (to himself): These people are clapping for a promise. He’s waiting for me.
+ALDRIC (to himself): And I’m standing here, thinking about it. Oh, for once in your life, you great fool, don’t think. Go.
+* Biscuit barks again. All the noise comes back at once.
+sound bark
+EVERYBODY: SPEECH! SPEECH!
+card FINISH THE SPEECH | GO BACK
+* The player doesn’t get to choose. He’s already gone.
+picture 114_already_gone | Aldric runs down the hill towards the falling fortress. Flowers hang in the air where he stood. Behind him, the clapping hands have stopped.
+* Behind him, the clapping stops. He doesn’t even notice.
+picture off
+cast ALDRIC | CORVIN
+* He runs past Corvin, who’s dragging a very heavy sack the other way.
+ALDRIC: Corvin! Help me!
+* Corvin looks at the falling walls. He looks at his sack, full of bolts. He holds it tighter, and runs.
+
+# ---------- You are Aldric ----------
+town #5a4048 #6a4a44 Redgate
+card ALDRIC | LEVEL 1
+cast ALDRIC | THE_VOWS
+* For the first and only time, the name at the bottom of the screen says: ALDRIC. LEVEL 1.
+picture 115_watch_me | One tired man in shining armour faces a whole army of empty knights in a burning courtyard. Far behind them sits a small dog.
+* Between him and Biscuit, the ground opens. Empty knights climb out, one from every town in the game. They’re all in the way, and they all have his voice.
+picture off
+THE VOWS: YOU’LL STOP. YOU ALWAYS STOP TO THINK.
+ALDRIC: I’ve been thinking all my life. I’m finished.
+THE VOWS: WHAT DO YOU PROMISE?
+* Silence. He’s had an answer to that all his life.
+ALDRIC: Nothing.
+* He draws his sword. His hand is shaking.
+ALDRIC: Watch me.
+* LEVEL UP.
+tune
+* All through the game, a silly little trumpet tune has played whenever he came in. It plays now, with a whole orchestra behind it. It was never a silly tune. It was waiting for him.
+bark hit ALDRIC: Help’s here.
+bark fall ALDRIC: I’ll stand.
+bark fall ALDRIC: They can be better.
+bark fall ALDRIC: It was Corvin. And I hid it.
+bark low ALDRIC: Not today.
+fight aldric EVERY BROKEN WORD
+cast ALDRIC | GREAT_VOW
+picture 116_the_hero_they_wanted | The empty knights climb on top of each other and become one enormous, perfect, smiling Sir Aldric, as tall as the fortress. The real one looks up, small and ragged.
+* The Vows that are left climb on top of one another. They turn into one enormous, perfect, smiling Sir Aldric, as tall as the fortress.
+picture off
+GREAT VOW: I’M THE HERO THEY WANTED.
+ALDRIC: I’m the one who came.
+* The number next to his name goes past 99, and cracks. Every button on the controller now does the same thing. GO.
+fight aldric_giant THE HERO THEY WANTED
+picture 117_the_only_patch_of_sun | Aldric, without armour, in an old woolly jumper, leaps higher than the walls with his sword raised, in the only patch of sun.
+* He runs straight up the giant’s arm. The last of his armour flies off. He jumps, and for a moment he’s higher than the walls, in the only patch of sun.
+picture off
+* He brings the sword down.
+fade white
+shake 0.8
+wait 1.2
+cast ALDRIC | BISCUIT
+fade in
+* The giant opens like a door. There’s nobody inside. There never was.
+* Behind it is a small, muddy dog, still sitting where he was told to.
+picture 118_there_you_are | Aldric kneels in the dust in front of Biscuit. The small dog is still sitting exactly where he was told to.
+ALDRIC: There you are. I said I’d come back for you.
+picture off
+* Biscuit’s tail moves, once.
+
+# ---------- Hold ----------
+* He picks Biscuit up, and runs. They’re three steps from the way out when the great iron gate comes down.
+shake 0.8
+picture 119_he_catches_it | A tired man in an old woolly jumper holds up an iron gate as big as a church, with both hands.
+* He catches it.
+picture off
+hold 3 HOLD
+* The music stops. There’s no armour left. He’s only a tired man in an old woolly jumper, holding up a gate as big as a church.
+holding HOLD
+cast ALDRIC | BISCUIT
+ALDRIC: Go on. Good boy.
+* Biscuit doesn’t go. He sits down next to him.
+ALDRIC: Not this time. You’ve waited long enough.
+* Biscuit licks his hand. Then he goes out, under the gate.
+cast ALDRIC |
+* Cinnabar comes in, under the gate. Cinnabar puts one shoulder against it, and pushes.
+cast ALDRIC | CINNABAR
+picture 120_it_makes_no_difference | Aldric holds up the enormous gate. Next to him, tiny Cinnabar pushes against it with one shoulder, as hard as a cat can.
+* Cinnabar is a cat. It makes no difference at all.
+ALDRIC: What are you doing?
+picture off
+CINNABAR: You owe me seventeen thousand crowns.
+ALDRIC: I can’t pay you back, Cinders.
+CINNABAR: I know.
+* The gate comes down another inch. Neither of them moves.
+shake 0.3
+CINNABAR: You didn’t stop to think.
+ALDRIC (surprised): No. I didn’t, did I?
+* He looks delighted. Then he looks at Cinnabar.
+ALDRIC: You didn’t wait ten minutes for me, did you?
+* Cinnabar could lie. Cinnabar is very good at it.
+CINNABAR: Eleven days.
+* Aldric shuts his eyes.
+ALDRIC: I’m late.
+CINNABAR: You’re here.
+ALDRIC: I never told them the truth about you.
+CINNABAR: You’re busy.
+* Aldric laughs. It’s a real one. Something in the gate cracks. Outside, Biscuit barks.
+ALDRIC: He’s waiting for you. Don’t leave him at a gate.
+* Cinnabar goes. At the gap, Cinnabar stops, and turns round.
+move CINNABAR 820 410
+CINNABAR: You did your best, Sir Aldric.
+* Cinnabar has never called him “Sir” before.
+* Aldric waits for the insult. There’s always an insult.
+* There isn’t.
+ALDRIC (modestly): One tries.
+
+# ---------- Let go ----------
+release LET GO | He holds on, too. He looks out, through the gap. He can see a dog and a cat, safe on the grass. He smiles. | ALDRIC: It’s all right. Take your time.
+holding off
+* The gate comes down. The screen goes white. There’s no sound.
+fade white
+wait 4
