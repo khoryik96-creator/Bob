@@ -3,6 +3,12 @@ extends SceneTree
 
 const Battle = preload("res://scripts/battle.gd")
 const Rules = preload("res://scripts/combat_rules.gd")
+const Main = preload("res://scripts/main.gd")
+const Menu = preload("res://scripts/menu.gd")
+const Progress = preload("res://scripts/progress.gd")
+const Story = preload("res://scripts/story.gd")
+const StoryScript = preload("res://scripts/story_script.gd")
+const StoryView = preload("res://scripts/story_view.gd")
 
 var failures: int = 0
 
@@ -12,7 +18,73 @@ func _initialize() -> void:
 	_test_team_bonus()
 	_test_swap_combo()
 	_test_same_fighter_no_combo()
-	_test_defeat_and_next_room()
+	_test_fallen_fighter()
+	_test_attack_reach()
+	_test_attack_string()
+	_test_heavy()
+	_test_juggle()
+	_test_knocked_down()
+	_test_brute_shrugs_off_heavy()
+	_test_jump()
+	_test_jump_beats_lunge()
+	_test_hurt_invulnerable()
+	_test_gang_locks_screen()
+	_test_gangs_walk_in()
+	_test_enemies_stay_on_screen()
+	_test_far_enemies_run()
+	_test_stage_clears()
+	_test_attackers_take_turns()
+	_test_enemies_spread_out()
+	_test_pickups()
+	_test_dodge()
+	_test_enemy_warns_before_hitting()
+	_test_dodge_beats_lunge()
+	_test_sidestep_beats_lunge()
+	_test_only_combos_interrupt()
+	_test_knockback()
+	_test_hit_freeze()
+	_test_popups()
+	_test_intro_attack_lesson()
+	_test_intro_dodge_lesson()
+	_test_intro_clears()
+	_test_swap_cooldown()
+	_test_combo_cooldown()
+	_test_gangs_get_tougher()
+	_test_join()
+	_test_join_intro()
+	_test_shared_combo()
+	_test_fighters_are_not_shared()
+	_test_revive()
+	_test_everybody_down()
+	_test_more_players_more_enemies()
+	_test_enemies_pick_nearest()
+	_test_camera_follows_group()
+	_test_who_is_playing()
+	_test_scene_problems()
+	_test_speech()
+	_test_choice()
+	_test_actors_move()
+	_test_walk()
+	_test_crumble()
+	_test_pictures()
+	_test_scene_fight()
+	_test_scene_in_game()
+	_test_first_scene()
+	_test_crowns()
+	_test_drops()
+	_test_charms()
+	_test_save()
+	_test_menu()
+	_test_shop_page()
+	_test_perks()
+	_test_tiers()
+	_test_boss_slam()
+	_test_boss_calls_help()
+	_test_arena_hits()
+	_test_arena_rounds()
+	_test_farming()
+	_test_story_pays_once()
+	_test_arena_needs_a_friend()
 	if failures == 0:
 		print("ALL TESTS PASSED")
 	quit(mini(failures, 1))
@@ -26,12 +98,17 @@ func _check(passed: bool, what: String) -> void:
 
 func _battle_with_one_enemy() -> Battle:
 	var battle: Battle = Battle.new()
-	var enemy: Battle.Enemy = battle.enemies[0]
-	enemy.position = battle.position
-	enemy.health = 1000.0
-	battle.enemies.clear()
-	battle.enemies.append(enemy)
+	_add_enemy(battle, Vector2.ZERO)
 	return battle
+
+
+func _add_enemy(battle: Battle, offset: Vector2, kind: Battle.Kind = Battle.Kind.GRUNT) -> Battle.Enemy:
+	var enemy: Battle.Enemy = Battle.Enemy.new()
+	enemy.kind = kind
+	enemy.position = battle.players[0].position + offset
+	enemy.health = 1000.0
+	battle.enemies.append(enemy)
+	return enemy
 
 
 func _test_combo_table() -> void:
@@ -57,7 +134,7 @@ func _test_swap_combo() -> void:
 	var battle: Battle = _battle_with_one_enemy()
 	_check(battle.attack() == 1, "attack hits an enemy in range")
 	_check(battle.swap(1), "swap to a living fighter")
-	battle.attack_wait = 0.0
+	battle.players[0].attack_wait = 0.0
 	battle.attack()
 	_check(battle.last_combo == "Steam Veil", "Ember then Tide gives Steam Veil")
 	_check(battle.veil_time > 0.0, "Steam Veil is active")
@@ -66,16 +143,964 @@ func _test_swap_combo() -> void:
 func _test_same_fighter_no_combo() -> void:
 	var battle: Battle = _battle_with_one_enemy()
 	battle.attack()
-	battle.attack_wait = 0.0
+	battle.players[0].attack_wait = 0.0
 	battle.attack()
 	_check(battle.last_combo == "", "one affinity never combos with itself")
 
 
-func _test_defeat_and_next_room() -> void:
+func _test_fallen_fighter() -> void:
 	var battle: Battle = _battle_with_one_enemy()
-	battle.damage_active(Battle.MAX_HEALTH)
-	_check(battle.active == 1, "a fallen fighter hands over to the next one")
+	battle.damage_player(battle.players[0], Battle.MAX_HEALTH)
+	_check(battle.players[0].active == 1, "a fallen fighter hands over to the next one")
 	_check(not battle.swap(0), "cannot swap to a fallen fighter")
-	battle.enemies[0].health = 1.0
+
+
+func _test_attack_reach() -> void:
+	for spot: Array in [
+		[Vector2(80, 0), 1, "in front"],
+		[Vector2(-80, 0), 0, "behind"],
+		[Vector2(150, 0), 0, "too far"],
+		[Vector2(60, 60), 0, "at another depth"],
+	]:
+		var battle: Battle = Battle.new()
+		_add_enemy(battle, spot[0])
+		_check(battle.attack() == spot[1], "attack reach: " + str(spot[2]))
+	var turned: Battle = Battle.new()
+	_add_enemy(turned, Vector2(-80, 0))
+	_step(turned, 1.0 / 60.0, Vector2.LEFT)
+	_check(turned.attack() == 1, "turning round points the attack the other way")
+
+
+func _test_attack_string() -> void:
+	var battle: Battle = _battle_with_one_enemy()
+	for hit: int in 3:
+		_check(not battle.enemies[0].is_airborne(), "the first two hits leave the enemy standing")
+		battle.players[0].attack_wait = 0.0
+		battle.attack()
+	_check(battle.enemies[0].is_airborne(), "the third hit throws the enemy")
+	var slow: Battle = _battle_with_one_enemy()
+	slow.enemies[0].attack_wait = 99.0
+	for hit: int in 3:
+		slow.attack()
+		_run(slow, Battle.STRING_WINDOW + 0.1)
+	_check(slow.players[0].string_step == 1, "waiting too long starts the three hits again")
+
+
+func _test_heavy() -> void:
+	var battle: Battle = _battle_with_one_enemy()
+	battle.enemies[0].attack_wait = 99.0
+	_check(battle.heavy() and battle.enemies[0].health == 1000.0, "a heavy hit is slow to start")
+	_check(battle.attack() == 0, "no light attack during a heavy one")
+	_run(battle, Battle.HEAVY_STARTUP + 0.1)
+	_check(battle.enemies[0].health < 1000.0 and battle.enemies[0].is_airborne(), "then it throws the enemy up")
+	var hurt: Battle = _battle_with_one_enemy()
+	hurt.enemies[0].attack_wait = 99.0
+	hurt.heavy()
+	hurt.damage_player(hurt.players[0], 1.0)
+	_run(hurt, Battle.HEAVY_STARTUP + 0.1)
+	_check(hurt.enemies[0].health == 1000.0, "getting hit cancels a heavy attack")
+
+
+func _test_juggle() -> void:
+	var battle: Battle = _battle_with_one_enemy()
+	var enemy: Battle.Enemy = battle.enemies[0]
+	enemy.height = 40.0
+	enemy.rise = -100.0
 	battle.attack()
-	_check(battle.room == 2 and not battle.enemies.is_empty(), "clearing a room starts the next")
+	_check(enemy.rise > 0.0, "hitting a falling enemy keeps it up")
+	enemy.juggles = Battle.JUGGLE_LIMIT
+	enemy.rise = -100.0
+	battle.players[0].attack_wait = 0.0
+	battle.attack()
+	_check(enemy.rise < 0.0, "but not for ever")
+
+
+func _test_knocked_down() -> void:
+	var battle: Battle = _battle_with_one_enemy()
+	var enemy: Battle.Enemy = battle.enemies[0]
+	enemy.height = 1.0
+	enemy.rise = -100.0
+	_step(battle, 1.0 / 60.0, Vector2.ZERO)
+	_check(enemy.down_time > 0.0 and battle.attack() == 0, "an enemy on its back cannot be hit")
+	_run(battle, Battle.DOWN_TIME + 0.1)
+	_check(enemy.can_be_hit(), "then it gets up")
+
+
+func _test_brute_shrugs_off_heavy() -> void:
+	var battle: Battle = Battle.new()
+	var brute: Battle.Enemy = _add_enemy(battle, Vector2(60, 0), Battle.Kind.BRUTE)
+	brute.windup_time = 0.4
+	battle.heavy()
+	_run(battle, Battle.HEAVY_STARTUP + 0.05)
+	_check(brute.health < 1000.0 and not brute.is_airborne(), "a heavy hit hurts a brute but does not throw it")
+	_check(brute.windup_time > 0.0, "and does not stop its attack")
+	battle.swap(1)
+	battle.players[0].attack_wait = 0.0
+	battle.attack()
+	_check(brute.windup_time == 0.0, "a combo does")
+
+
+func _test_jump() -> void:
+	var battle: Battle = _battle_with_one_enemy()
+	battle.enemies[0].attack_wait = 99.0
+	_check(battle.jump() and not battle.jump(), "no second jump in the air")
+	_run(battle, 0.3)
+	_check(battle.players[0].height > Battle.JUMP_CLEARS, "jumping leaves the ground")
+	_check(not battle.dodge() and not battle.heavy(), "no dodge or heavy attack in the air")
+	_check(battle.attack() == 1, "a light attack works in the air")
+	_run(battle, 0.8)
+	_check(battle.players[0].height == 0.0 and battle.jump(), "landing makes the next jump possible")
+
+
+func _test_jump_beats_lunge() -> void:
+	var battle: Battle = _battle_with_attacker()
+	_run(battle, Battle.ENEMY_WINDUP - 0.15)
+	battle.jump()
+	_run(battle, 0.4)
+	_check(battle.health[0] == Battle.MAX_HEALTH, "a timed jump clears the lunge")
+
+
+func _test_hurt_invulnerable() -> void:
+	var battle: Battle = _battle_with_one_enemy()
+	battle.damage_player(battle.players[0], 1.0)
+	_check(battle.players[0].invulnerable_time > 0.0, "a moment of safety after getting hit")
+
+
+func _walk_to_gang(battle: Battle) -> void:
+	for i: int in 1200:
+		if not battle.enemies.is_empty():
+			return
+		_step(battle, 1.0 / 60.0, Vector2.RIGHT)
+	_check(false, "walking right leads to the next gang")
+
+
+func _beat_gang(battle: Battle) -> void:
+	for enemy: Battle.Enemy in battle.enemies:
+		enemy.health = 0.0
+	_step(battle, 1.0 / 60.0, Vector2.ZERO)
+
+
+func _test_gang_locks_screen() -> void:
+	var battle: Battle = Battle.new()
+	_check(battle.can_go_on(), "the stage starts with a walk")
+	_walk_to_gang(battle)
+	var locked: float = battle.camera_x
+	_check(locked == Battle.GANGS[0]["at"] and not battle.can_go_on(), "a gang stops the screen")
+	for enemy: Battle.Enemy in battle.enemies:
+		enemy.attack_wait = 99.0
+	_run(battle, 3.0, Vector2.RIGHT)
+	_check(battle.camera_x == locked, "the screen stays put during the fight")
+	_check(battle.players[0].position.x <= locked + Battle.VIEW_WIDTH, "the player cannot leave either")
+	_beat_gang(battle)
+	_check(battle.can_go_on(), "beating the gang opens the way")
+	_walk_to_gang(battle)
+	_check(battle.gang == 2 and battle.camera_x > locked, "the next gang is further along")
+	_beat_gang(battle)
+	battle.players[0].position.x = battle.camera_x + Battle.VIEW_WIDTH
+	var last: float = battle.camera_x
+	_step(battle, 1.0 / 60.0, Vector2.RIGHT)
+	_check(battle.camera_x - last < 10.0, "the screen slides after a fight, it never jumps")
+	_run(battle, 1.0)
+	last = battle.camera_x
+	_run(battle, 1.5, Vector2.LEFT)
+	_check(battle.camera_x >= last, "the screen never scrolls back")
+
+
+func _test_gangs_walk_in() -> void:
+	var battle: Battle = Battle.new()
+	_walk_to_gang(battle)
+	for enemy: Battle.Enemy in battle.enemies:
+		var x: float = enemy.position.x - battle.camera_x
+		_check(x < 0.0 or x > Battle.VIEW_WIDTH, "a gang starts off screen")
+	_check(battle.enemies[0].position.x != battle.enemies[1].position.x, "and not in one straight line")
+	_run(battle, 2.0)
+	for enemy: Battle.Enemy in battle.enemies:
+		var x: float = enemy.position.x - battle.camera_x
+		_check(x > 0.0 and x < Battle.VIEW_WIDTH, "and walks in")
+
+
+func _test_enemies_stay_on_screen() -> void:
+	var battle: Battle = Battle.new()
+	var enemy: Battle.Enemy = _add_enemy(battle, Vector2(-60, 0))
+	_step(battle, 1.0 / 60.0, Vector2.LEFT)
+	battle.heavy()
+	enemy.knockback = Vector2(-2000, 0)
+	_run(battle, 0.5)
+	_check(enemy.position.x >= battle.camera_x + Battle.EDGE, "an enemy cannot be knocked off the screen")
+
+
+func _test_far_enemies_run() -> void:
+	var battle: Battle = Battle.new()
+	var near: Battle.Enemy = _add_enemy(battle, Vector2(200, 0))
+	var far: Battle.Enemy = _add_enemy(battle, Vector2(600, 0))
+	_step(battle, 0.1, Vector2.ZERO)
+	_check(battle.players[0].position.x + 600 - far.position.x > 2.0 * (battle.players[0].position.x + 200 - near.position.x), "enemies far away run")
+
+
+func _test_stage_clears() -> void:
+	var battle: Battle = Battle.new()
+	for i: int in Battle.GANGS.size():
+		_check(not battle.cleared, "the stage is not over yet")
+		_walk_to_gang(battle)
+		_beat_gang(battle)
+	_check(battle.cleared and battle.gang == Battle.GANGS.size(), "beating the last gang clears the stage")
+	_run(battle, 1.0, Vector2.RIGHT)
+	_check(battle.enemies.is_empty(), "nobody else turns up")
+
+
+func _test_attackers_take_turns() -> void:
+	var battle: Battle = Battle.new()
+	for i: int in 5:
+		_add_enemy(battle, Vector2(60 if i % 2 == 0 else -60, 0)).attack_wait = 0.0
+	_step(battle, 1.0 / 60.0, Vector2.ZERO)
+	var attacking: int = 0
+	for enemy: Battle.Enemy in battle.enemies:
+		attacking += int(enemy.windup_time > 0.0)
+	_check(attacking == Battle.MAX_ATTACKERS, "only two enemies attack at once")
+
+
+func _test_enemies_spread_out() -> void:
+	var battle: Battle = Battle.new()
+	for i: int in 2:
+		_add_enemy(battle, Vector2(300, 0)).attack_wait = 99.0
+	_run(battle, 1.0)
+	_check(absf(battle.enemies[0].position.y - battle.enemies[1].position.y) > 10.0, "enemies do not stand on one spot")
+
+
+func _test_pickups() -> void:
+	var battle: Battle = Battle.new()
+	_add_enemy(battle, Vector2(200, 0)).health = 0.0
+	_add_enemy(battle, Vector2(500, 0)).attack_wait = 99.0
+	_step(battle, 1.0 / 60.0, Vector2.ZERO)
+	_check(battle.pickups.size() == 1 and battle.coins == 0, "a beaten enemy drops a coin")
+	battle.players[0].position = battle.pickups[0].position
+	_step(battle, 1.0 / 60.0, Vector2.ZERO)
+	_check(battle.coins == 1 and battle.pickups.is_empty(), "walking over it picks it up")
+	battle.health[0] = 50.0
+	_add_enemy(battle, Vector2.ZERO, Battle.Kind.BRUTE).health = 0.0
+	_run(battle, 0.1)
+	_check(battle.health[0] == 50.0 + Battle.FOOD_HEAL, "a brute drops food, which heals")
+
+
+## One enemy beside the player, ready to attack.
+func _battle_with_attacker() -> Battle:
+	var battle: Battle = _battle_with_one_enemy()
+	battle.enemies[0].position = battle.players[0].position + Vector2(60, 0)
+	battle.enemies[0].attack_wait = 0.0
+	return battle
+
+
+func _step(battle: Battle, delta: float, move: Vector2) -> void:
+	battle.players[0].move = move
+	battle.update(delta)
+
+
+func _dodge(battle: Battle, move: Vector2) -> bool:
+	battle.players[0].move = move
+	return battle.dodge()
+
+
+func _run(battle: Battle, seconds: float, move: Vector2 = Vector2.ZERO) -> void:
+	for i: int in roundi(seconds * 60.0):
+		_step(battle, 1.0 / 60.0, move)
+
+
+func _run_until_lunge(battle: Battle) -> void:
+	for i: int in 60:
+		if battle.enemies[0].lunge_time > 0.0:
+			return
+		_step(battle, 1.0 / 60.0, Vector2.ZERO)
+	_check(false, "a nearby enemy lunges within a second")
+
+
+func _test_dodge() -> void:
+	var battle: Battle = _battle_with_one_enemy()
+	battle.enemies[0].position = battle.players[0].position + Vector2(600, 0)
+	var start: Vector2 = battle.players[0].position
+	_check(_dodge(battle, Vector2.RIGHT), "dodge starts")
+	_check(not battle.dodge(), "dodge has a cooldown")
+	_check(battle.attack() == 0 and battle.players[0].attack_wait == 0.0, "no attack during the dash")
+	_run(battle, 0.3)
+	var expected: float = Battle.DODGE_SPEED * Battle.DODGE_TIME
+	_check(absf(battle.players[0].position.x - start.x - expected) < 1.0, "dodge covers its full distance")
+	_check(battle.players[0].invulnerable_time == 0.0, "invulnerability ends")
+	_run(battle, Battle.DODGE_COOLDOWN)
+	_check(battle.dodge(), "dodge comes back")
+
+
+func _test_enemy_warns_before_hitting() -> void:
+	var battle: Battle = _battle_with_attacker()
+	_run(battle, Battle.ENEMY_WINDUP - 0.1)
+	_check(battle.enemies[0].windup_time > 0.0, "enemy winds up first")
+	_check(battle.health[0] == Battle.MAX_HEALTH, "no damage during the wind-up")
+	_run(battle, 0.4)
+	_check(battle.health[0] == Battle.MAX_HEALTH - Battle.ENEMY_DAMAGE, "standing still gets hit once")
+
+
+func _test_dodge_beats_lunge() -> void:
+	var battle: Battle = _battle_with_attacker()
+	_run_until_lunge(battle)
+	# Straight through the enemy, so only invulnerability can save the player.
+	_dodge(battle, Vector2.RIGHT)
+	_run(battle, 0.4)
+	_check(battle.health[0] == Battle.MAX_HEALTH, "a timed dodge avoids the lunge")
+
+
+func _test_sidestep_beats_lunge() -> void:
+	var battle: Battle = _battle_with_attacker()
+	_run_until_lunge(battle)
+	battle.players[0].position += Vector2(0, 60)
+	_run(battle, 0.3)
+	_check(battle.health[0] == Battle.MAX_HEALTH, "the lunge does not follow the player")
+
+
+func _test_only_combos_interrupt() -> void:
+	var battle: Battle = _battle_with_attacker()
+	_run(battle, 0.1)
+	battle.attack()
+	_check(battle.enemies[0].windup_time > 0.0, "a plain hit does not stop a wind-up")
+	battle.swap(1)
+	battle.players[0].attack_wait = 0.0
+	battle.attack()
+	_check(battle.enemies[0].windup_time == 0.0, "a combo stops a wind-up")
+	_run(battle, 0.4)
+	_check(battle.health[1] == Battle.MAX_HEALTH, "the stopped attack never lands")
+	var thrown: Battle = _battle_with_attacker()
+	_run(thrown, 0.1)
+	thrown.heavy()
+	_run(thrown, 0.6)
+	_check(thrown.health[0] == Battle.MAX_HEALTH, "a heavy hit stops a small enemy too")
+
+
+func _test_knockback() -> void:
+	var battle: Battle = _battle_with_attacker()
+	battle.enemies[0].attack_wait = 5.0
+	var start: float = battle.enemies[0].position.x
+	battle.attack()
+	_run(battle, 0.12)
+	var plain: float = battle.enemies[0].position.x - start
+	_check(plain > 0.0, "a hit pushes the enemy away")
+	start = battle.enemies[0].position.x
+	battle.swap(1)
+	battle.players[0].attack_wait = 0.0
+	battle.attack()
+	_run(battle, 0.3)
+	_check(battle.enemies[0].position.x - start > plain * 3.0, "a combo pushes much further")
+
+
+func _test_hit_freeze() -> void:
+	var battle: Battle = _battle_with_one_enemy()
+	battle.attack()
+	var start: Vector2 = battle.players[0].position
+	_step(battle, 1.0 / 60.0, Vector2.RIGHT)
+	_check(battle.players[0].position == start, "a landed hit freezes the fight")
+	_run(battle, 0.1, Vector2.RIGHT)
+	_check(battle.players[0].position.x > start.x, "the freeze ends")
+
+
+func _test_popups() -> void:
+	var battle: Battle = _battle_with_one_enemy()
+	battle.attack()
+	_check(battle.popups.size() == 1 and battle.popups[0].text == "12", "a hit shows its damage")
+	battle.players[0].attack_wait = 0.0
+	battle.attack()
+	_check(absf(battle.popups[1].position.y - battle.popups[0].position.y) >= 18.0, "numbers do not overlap")
+	_run(battle, Battle.POPUP_TIME + 0.1)
+	_check(battle.popups.is_empty(), "damage numbers disappear")
+
+
+func _intro() -> Battle:
+	return Battle.new([Rules.Affinity.EMBER], true)
+
+
+## Defeats the first intro enemy, which wakes the other two.
+func _intro_second_wave() -> Battle:
+	var battle: Battle = _intro()
+	battle.enemies[0].health = 1.0
+	battle.players[0].position = battle.enemies[0].position
+	battle.attack()
+	# It has to land before it counts as beaten.
+	_run(battle, 0.6)
+	return battle
+
+
+func _test_intro_attack_lesson() -> void:
+	var battle: Battle = _intro()
+	_check(battle.team.size() == 1 and battle.enemies.size() == 3, "intro is one fighter against three enemies")
+	_check(battle.lesson == Battle.Lesson.ATTACK, "attacking is taught first")
+	battle.players[0].position = battle.enemies[1].position
+	_check(battle.attack() == 0, "an enemy still rising cannot be hit")
+	battle.players[0].position = battle.enemies[0].position + Vector2(50, 0)
+	_run(battle, 4.0)
+	_check(battle.health[0] == Battle.MAX_HEALTH, "nothing attacks during the first lesson")
+
+
+func _test_intro_dodge_lesson() -> void:
+	var battle: Battle = _intro_second_wave()
+	_check(battle.enemies.size() == 2 and not battle.enemies[0].waiting, "the other two wake up")
+	_check(battle.lesson == Battle.Lesson.DODGE, "dodging is taught second")
+	battle.dodge()
+	_check(battle.lesson == Battle.Lesson.DODGE, "a dodge with nothing to avoid does not count")
+	battle.players[0].dodge_wait = 0.0
+	battle.enemies[0].windup_time = 0.1
+	battle.dodge()
+	_check(battle.lesson == Battle.Lesson.NONE, "dodging an attack finishes the lesson")
+
+
+func _test_intro_clears() -> void:
+	var battle: Battle = _intro_second_wave()
+	for enemy: Battle.Enemy in battle.enemies:
+		enemy.health = 0.0
+	_run(battle, 0.2)
+	_check(battle.cleared and battle.enemies.is_empty(), "the intro ends and nobody else turns up")
+
+
+func _test_swap_cooldown() -> void:
+	var battle: Battle = _battle_with_one_enemy()
+	battle.enemies[0].position = battle.players[0].position + Vector2(600, 0)
+	battle.swap(1)
+	_check(not battle.swap(2), "swapping has a cooldown")
+	_run(battle, Battle.SWAP_COOLDOWN + 0.1)
+	_check(battle.players[0].active == 1, "a swap pressed far too early is ignored")
+	battle.swap(2)
+	_run(battle, Battle.SWAP_COOLDOWN - Battle.SWAP_BUFFER + 0.1)
+	battle.swap(3)
+	_check(battle.players[0].active == 2, "a slightly early swap waits")
+	_run(battle, Battle.SWAP_BUFFER)
+	_check(battle.players[0].active == 3, "a slightly early swap then happens")
+
+
+func _test_combo_cooldown() -> void:
+	var battle: Battle = _battle_with_one_enemy()
+	for fighter: int in [0, 1, 0, 1]:
+		battle.last_combo = ""
+		battle.players[0].swap_wait = 0.0
+		battle.swap(fighter)
+		battle.players[0].attack_wait = 0.0
+		battle.attack()
+	_check(battle.last_combo == "", "the same combo cannot repeat until it recharges")
+
+
+func _test_gangs_get_tougher() -> void:
+	var battle: Battle = Battle.new()
+	_walk_to_gang(battle)
+	var first: float = battle.enemies[0].max_health
+	_beat_gang(battle)
+	_walk_to_gang(battle)
+	_check(battle.enemies[0].max_health > first, "every gang is tougher than the last")
+
+
+func _battle_with_players(count: int) -> Battle:
+	var battle: Battle = Battle.new()
+	for i: int in count - 1:
+		battle.join()
+	return battle
+
+
+func _test_join() -> void:
+	var battle: Battle = _battle_with_players(4)
+	var fighters: Dictionary = {}
+	for player: Battle.Player in battle.players:
+		fighters[player.active] = true
+	_check(battle.players.size() == 4 and fighters.size() == 4, "four players, each with their own fighter")
+	_check(not battle.join(), "no room for a fifth")
+	battle.jump(2)
+	_check(battle.players[2].rise > 0.0 and battle.players[0].rise == 0.0, "buttons only move their own player")
+
+
+func _test_join_intro() -> void:
+	var battle: Battle = _intro()
+	_check(battle.join() and battle.team.size() == 2, "joining the intro brings another fighter")
+	_check(battle.health.size() == 2 and battle.players[1].active == 1, "and the new player gets it")
+
+
+func _test_shared_combo() -> void:
+	var battle: Battle = _battle_with_players(2)
+	_add_enemy(battle, Vector2(40, 0))
+	battle.players[1].position = battle.players[0].position
+	battle.attack(0)
+	battle.attack(1)
+	_check(battle.last_combo == "Steam Veil", "two players make a combo together")
+
+
+func _test_fighters_are_not_shared() -> void:
+	var battle: Battle = _battle_with_players(2)
+	_check(not battle.swap(1, 0), "cannot swap to a friend's fighter")
+	_check(battle.swap_next(1, 0) and battle.players[0].active == 2, "the next free fighter skips it")
+	_check(not _battle_with_players(4).swap_next(1, 0), "four players have nobody to swap to")
+
+
+func _test_revive() -> void:
+	var battle: Battle = _battle_with_players(4)
+	var fallen: Battle.Player = battle.players[1]
+	battle.damage_player(fallen, Battle.MAX_HEALTH)
+	_check(fallen.down and not battle.is_over(), "out of fighters, but the others play on")
+	_check(battle.attack(1) == 0 and not battle.jump(1), "a fallen player cannot act")
+	for player: Battle.Player in battle.players:
+		player.position = Vector2(500, 320)
+	fallen.position = Vector2(200, 400)
+	_run(battle, Battle.REVIVE_TIME + 0.5)
+	_check(fallen.down, "nobody near means no help")
+	battle.players[0].position = fallen.position + Vector2(30, 0)
+	_run(battle, Battle.REVIVE_TIME - 0.5)
+	_check(fallen.down and fallen.revive_time > 0.0, "helping takes a while")
+	_run(battle, 0.6)
+	_check(not fallen.down and battle.health[fallen.active] == Battle.REVIVE_HEALTH, "a friend gets them up again")
+
+
+func _test_everybody_down() -> void:
+	var battle: Battle = _battle_with_players(2)
+	battle.damage_player(battle.players[0], Battle.MAX_HEALTH)
+	_check(not battle.players[0].down and battle.players[0].active == 2, "a spare fighter steps in first")
+	for i: int in 3:
+		for player: Battle.Player in battle.players:
+			if not player.down:
+				battle.damage_player(player, Battle.MAX_HEALTH)
+	_check(battle.is_over(), "the fight is lost when everybody is down")
+
+
+func _test_more_players_more_enemies() -> void:
+	var alone: Battle = Battle.new()
+	var group: Battle = _battle_with_players(3)
+	_walk_to_gang(alone)
+	_walk_to_gang(group)
+	_check(group.enemies.size() == alone.enemies.size() * 2, "three players meet twice as many enemies")
+
+
+func _test_enemies_pick_nearest() -> void:
+	var battle: Battle = _battle_with_players(2)
+	battle.players[0].position = Vector2(100, 400)
+	battle.players[1].position = Vector2(800, 400)
+	var enemy: Battle.Enemy = _add_enemy(battle, Vector2(500, 0))
+	battle.update(0.1)
+	_check(enemy.position.x > 600.0, "an enemy goes for the nearest player")
+	battle.players[1].down = true
+	var start: float = enemy.position.x
+	battle.update(0.1)
+	_check(enemy.position.x < start, "and leaves fallen players alone")
+
+
+func _test_camera_follows_group() -> void:
+	var battle: Battle = _battle_with_players(4)
+	# Only the first player walks. The others get pulled along, so nobody can block the way.
+	_walk_to_gang(battle)
+	_check(battle.camera_x == Battle.GANGS[0]["at"], "one player can lead the group on")
+	for player: Battle.Player in battle.players:
+		_check(player.position.x >= battle.camera_x + Battle.EDGE, "everybody stays on the screen")
+
+
+func _pad_press(main: Main, pad: int, button: JoyButton) -> void:
+	var event: InputEventJoypadButton = InputEventJoypadButton.new()
+	event.device = pad
+	event.button_index = button
+	event.pressed = true
+	main._unhandled_input(event)
+
+
+func _key_press(main: Main, key: Key) -> void:
+	var event: InputEventKey = InputEventKey.new()
+	event.physical_keycode = key
+	event.pressed = true
+	main._unhandled_input(event)
+
+
+func _test_who_is_playing() -> void:
+	var main: Main = Main.new()
+	_pad_press(main, 0, JOY_BUTTON_A)
+	_check(main.devices == [0] and main.battle.players[0].rise > 0.0, "a controller pressed first is player one")
+	_pad_press(main, 1, JOY_BUTTON_A)
+	_check(main.devices == [0], "other buttons do not join")
+	_pad_press(main, 1, JOY_BUTTON_START)
+	_key_press(main, KEY_ENTER)
+	_key_press(main, KEY_ENTER)
+	_check(main.devices == [0, 1, Main.KEYS_LEFT, Main.KEYS_RIGHT], "Start and Enter join")
+	_key_press(main, KEY_SLASH)
+	_check(main.battle.players[3].rise > 0.0 and main.battle.players[2].rise == 0.0, "two players can share a keyboard")
+	_key_press(main, KEY_TAB)
+	_check(main.in_menu, "Tab goes to the map")
+	main.start_level("street")
+	_check(not main.battle.intro and main.battle.players.size() == 4, "everybody stays in for the next level")
+	main.warning.free()
+	main.free()
+
+
+func _story(text: String) -> Story:
+	var scene: StoryScript = StoryScript.new(text)
+	_check(scene.problems.is_empty(), "the scene is written correctly: " + ", ".join(scene.problems))
+	return Story.new(scene.steps)
+
+
+func _watch(story: Story, seconds: float, move: Vector2 = Vector2.ZERO, run: bool = false) -> void:
+	for i: int in roundi(seconds * 60.0):
+		story.update(1.0 / 60.0, move, run)
+
+
+const ONE_ACTOR: String = "actor a ANNA #ffffff 30x40 100 400\n"
+
+
+func _test_scene_problems() -> void:
+	for line: String in ["dance a", "move a 1", "move nobody 1 2", "bark sneeze ANNA: Hi.", "bark hit Hi", "walk a 5 | only a prompt"]:
+		_check(StoryScript.new(ONE_ACTOR + line).problems.size() == 1, "a mistake is reported: " + line)
+	_check(StoryScript.new("# a comment\n\n" + ONE_ACTOR).problems.is_empty(), "comments and empty lines are fine")
+
+
+func _test_speech() -> void:
+	var story: Story = _story(ONE_ACTOR + "ANNA (softly): Hello there.\n* She waves.")
+	_check(story.mode == Story.Mode.SAY and story.speaker == "ANNA" and story.how == "softly", "somebody speaks")
+	_check(story.is_typing(), "words appear letter by letter")
+	story.press()
+	_check(story.mode == Story.Mode.SAY and not story.is_typing(), "the first press finishes the line")
+	story.press()
+	_check(story.mode == Story.Mode.DIRECTION and story.text == "She waves.", "the second one goes on")
+	_watch(story, 2.0)
+	_check(story.mode == Story.Mode.DIRECTION, "a line waits for the player")
+	story.press()
+	_check(story.mode == Story.Mode.DONE, "the scene ends")
+
+
+func _test_choice() -> void:
+	var story: Story = _story("choice pronoun He | She\nANNA: I saw {him/her}. {HE/SHE} ran.")
+	_check(story.mode == Story.Mode.CHOICE and story.options.size() == 2, "the player gets a choice")
+	_watch(story, 0.1)
+	_watch(story, 0.5, Vector2.DOWN)
+	_check(story.selected == 1, "holding the stick moves one step")
+	story.press()
+	_check(story.text == "I saw her. SHE ran.", "the choice changes the words")
+
+
+func _test_actors_move() -> void:
+	var story: Story = _story(ONE_ACTOR + "move a 50 400 100\nhop a\nwait 1\nhide a\nANNA: Hi.")
+	_watch(story, 0.1)
+	_check(story.actor("a").face == -1.0 and story.actor("a").height > 0.0, "an actor turns, and hops")
+	_watch(story, 1.0)
+	_check(story.actor("a").position.x == 50.0 and story.actor("a").height == 0.0, "and arrives")
+	_check(story.mode == Story.Mode.SAY and story.actor_named("ANNA") == null, "then the scene goes on")
+
+
+func _test_walk() -> void:
+	var story: Story = _story(ONE_ACTOR + "walk a 300 | HOLD TO RUN | She sneezes.\nANNA: Done.")
+	_watch(story, 0.5)
+	_check(story.walker.position.x == 100.0, "the player has to walk")
+	_watch(story, 0.1, Vector2.RIGHT, true)
+	_check(story.walker.position.x == 100.0 and story.gag_time > 0.0, "holding run is a joke")
+	_watch(story, 4.0, Vector2.RIGHT)
+	_check(story.mode == Story.Mode.SAY and story.actor("a").position.x == 300.0, "arriving goes on")
+	var fast: Story = _story(ONE_ACTOR + "walk a 900 | HOLD TO RUN | sprint")
+	_watch(fast, 0.5, Vector2.RIGHT, true)
+	_check(fast.walker.position.x > 100.0 + Story.WALK_SPEED * 0.6, "unless the scene says it really runs")
+
+
+func _test_crumble() -> void:
+	var story: Story = _story(ONE_ACTOR + "prop p1 - #000000 40x20 200 420\nprop p2 - #000000 40x20 400 420\ncrumble p a\nwalk a 300")
+	_watch(story, 2.0, Vector2.RIGHT)
+	_check(story.actor("p1").falling and not story.actor("p2").falling, "only what is behind the actor falls")
+
+
+func _test_pictures() -> void:
+	var story: Story = _story("picture sunny | A field.\nANNA: Hi.\npicture off\nANNA: Bye.")
+	_check(story.picture == "sunny" and story.picture_note == "A field.", "a still stays up while people talk")
+	_check(StoryView._picture("there_is_no_such_picture") == null, "missing art is not an error")
+	story.press()
+	story.press()
+	_check(story.picture == "", "then it goes away")
+
+
+func _test_scene_fight() -> void:
+	var story: Story = _story("bark hit ANNA: One.\nbark lunge ANNA: Two.\nbark lunge ANNA: Three.\nfight GANG\nANNA: Over.")
+	_check(story.mode == Story.Mode.FIGHT and story.battle == null, "the scene asks for a fight")
+	var battle: Battle = _intro()
+	story.battle = battle
+	_watch(story, 0.1)
+	_check(story.bark.is_empty(), "nobody shouts before something happens")
+	battle.hits_landed = 1
+	_watch(story, 0.1)
+	_check(story.bark["text"] == "One.", "the first hit gets a line")
+	battle.windups_started = 1
+	_watch(story, Story.BARK_TIME)
+	_check(story.bark["text"] == "Two.", "the next lines wait their turn, in order")
+	battle.cleared = true
+	_watch(story, Story.VICTORY_WAIT + 0.1)
+	_check(story.mode == Story.Mode.SAY and story.text == "Over.", "winning goes on with the scene")
+
+
+func _test_scene_in_game() -> void:
+	var main: Main = Main.new()
+	main.start_story("ANNA: Hi.\nfight GANG")
+	_key_press(main, KEY_J)
+	_key_press(main, KEY_J)
+	_check(main.story.mode == Story.Mode.FIGHT, "buttons move the scene along")
+	main._process(1.0 / 60.0)
+	_check(main.battle.intro and main.story.battle == main.battle, "the game starts the fight")
+	_key_press(main, KEY_R)
+	_check(main.story.battle == main.battle, "restarting a fight stays in the scene")
+	_key_press(main, KEY_TAB)
+	_check(main.story == null and main.in_menu and main.progress.beaten.has("scene1"), "Tab skips the scene")
+	main.warning.free()
+	main.free()
+
+
+func _test_first_scene() -> void:
+	var scene: StoryScript = StoryScript.new(FileAccess.get_file_as_string(Main.FIRST_SCENE))
+	_check(scene.problems.is_empty() and not scene.steps.is_empty(), "the first scene is written correctly: " + ", ".join(scene.problems))
+
+
+func _test_crowns() -> void:
+	var progress: Progress = Progress.new()
+	_check(progress.bank(10) == 10 and progress.bank(10, 2) == 40 and progress.crowns == 50, "harder fights pay more")
+	progress.gain("crown")
+	_check(progress.bank(10) == 20, "a charm can double the crowns")
+
+
+func _test_drops() -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 1
+	var progress: Progress = Progress.new()
+	var counts: Array[Array] = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
+	for tier: int in 3:
+		for i: int in 2000:
+			counts[tier][Progress.CHARMS[progress.roll(rng, tier)]["rarity"]] += 1
+	_check(counts[0][0] > counts[0][1] and counts[0][1] > counts[0][2] and counts[0][2] > counts[0][3], "better charms are rarer")
+	_check(counts[0][3] > 0 and counts[2][3] > counts[0][3] * 3, "harder bosses drop better charms")
+
+
+func _test_charms() -> void:
+	var progress: Progress = Progress.new()
+	_check(not progress.buy("fork"), "no crowns, no charm")
+	progress.crowns = 1000
+	_check(progress.buy("fork") and progress.crowns == 960 and progress.worn == ["fork"], "buying puts the first charms on")
+	var first: float = progress.stat("damage")
+	_check(progress.price("fork") == 80, "the next level costs more")
+	progress.gain("fork")
+	_check(progress.stat("damage") > first and progress.worn.size() == 1, "a second copy makes it stronger")
+	progress.gain("fork")
+	var before: int = progress.crowns
+	progress.gain("fork")
+	_check(progress.owned["fork"] == 3 and progress.crowns > before, "spare copies turn into crowns")
+	_check(progress.price("fork") == 0 and not progress.buy("fork"), "the best level is not for sale")
+	_check(not progress.buy("crown"), "legendary charms only come from bosses")
+	for id: String in ["cape", "crust", "button"]:
+		progress.gain(id)
+	_check(progress.worn.size() == 3 and not progress.wear("button"), "only three at once")
+	_check(progress.wear("fork") and progress.stat("damage") == 0.0 and progress.wear("button"), "one comes off, another goes on")
+
+
+func _test_save() -> void:
+	var progress: Progress = Progress.new()
+	progress.crowns = 77
+	progress.gain("cape")
+	progress.finish("street", 1)
+	var copy: Progress = Progress.new()
+	copy.read_text(progress.to_text())
+	_check(copy.to_text() == progress.to_text() and copy.owned["cape"] == 1, "a save comes back the same")
+	for broken: String in ["", "[]", "nonsense", '{"crowns":"x","owned":{"dragon":9,"fork":99},"worn":["cape"],"beaten":3}']:
+		var fresh: Progress = Progress.new()
+		fresh.read_text(broken)
+		_check(fresh.crowns == 0 and fresh.worn.is_empty() and int(fresh.owned.get("fork", 0)) <= 3, "a damaged save does no harm")
+
+
+func _push(menu: Menu, move: Vector2) -> void:
+	menu.steer(Vector2.ZERO)
+	menu.steer(move)
+
+
+func _test_menu() -> void:
+	var menu: Menu = Menu.new(Progress.new())
+	_check(menu.press() == "scene1", "the story is open from the start")
+	_push(menu, Vector2.DOWN)
+	menu.steer(Vector2.DOWN)
+	_check(menu.selected == 1, "holding the stick moves one row")
+	_check(menu.press() == "" and menu.message != "", "the next level is locked")
+	menu.progress.finish("scene1")
+	_check(menu.press() == "street", "finishing the story opens it")
+	_push(menu, Vector2.RIGHT)
+	_check(menu.tier == 0, "harder ones are locked at first")
+	menu.progress.finish("street")
+	_push(menu, Vector2.RIGHT)
+	_check(menu.tier == 1, "beating a level opens the next difficulty")
+	_push(menu, Vector2.DOWN)
+	_check(menu.tier == 0 and menu.press() == "boss", "and the boss")
+
+
+func _test_shop_page() -> void:
+	var menu: Menu = Menu.new(Progress.new())
+	menu.progress.finish("scene1")
+	menu.progress.crowns = 50
+	_push(menu, Vector2.UP)
+	_check(menu.press() == "" and menu.page == Menu.Page.SHOP, "the shop opens")
+	menu.press()
+	_check(menu.progress.owned.has(menu.charm()) and menu.progress.crowns == 10, "pressing buys")
+	menu.wear()
+	_check(menu.progress.worn.is_empty(), "and the other button takes it off")
+	menu.back()
+	_check(menu.page == Menu.Page.MAP, "back goes to the map")
+
+
+func _test_perks() -> void:
+	var battle: Battle = Battle.new()
+	battle.prepare(Battle.Mode.STREET, 0, {"damage": 0.5, "health": 20.0, "guard": 0.5, "healing": 10.0, "speed": 0.5})
+	_check(battle.health[0] == 120.0, "more health")
+	battle.damage_player(battle.players[0], 20.0)
+	_check(battle.health[0] == 110.0, "less damage taken")
+	_run(battle, 0.5)
+	_check(absf(battle.health[0] - 115.0) < 0.2, "healing over time")
+	var start: float = battle.players[0].position.x
+	_run(battle, 0.5, Vector2.RIGHT)
+	_check(absf(battle.players[0].position.x - start - Battle.MOVE_SPEED * 0.75) < 1.0, "more speed")
+	_add_enemy(battle, Vector2.ZERO)
+	battle.attack()
+	_check(battle.enemies[0].health == 1000.0 - Battle.ATTACK_DAMAGE * 1.5, "more damage")
+
+
+func _test_tiers() -> void:
+	var easy: Battle = Battle.new()
+	var hard: Battle = Battle.new()
+	hard.prepare(Battle.Mode.STREET, 2)
+	_walk_to_gang(easy)
+	_walk_to_gang(hard)
+	_check(hard.enemies[0].health == easy.enemies[0].health * 3.0, "harder levels have tougher enemies")
+
+
+func _battle_with_boss() -> Battle:
+	var battle: Battle = Battle.new()
+	battle.prepare(Battle.Mode.BOSS)
+	var boss: Battle.Enemy = _add_enemy(battle, Vector2(120, 0), Battle.Kind.BOSS)
+	boss.max_health = 1000.0
+	boss.attack_wait = 0.0
+	return battle
+
+
+func _test_boss_slam() -> void:
+	var still: Battle = _battle_with_boss()
+	_run(still, Battle.SLAM_WINDUP - 0.1)
+	_check(still.health[0] == Battle.MAX_HEALTH and still.boss().slams, "a slam gives plenty of warning")
+	_run(still, 0.3)
+	_check(still.health[0] == Battle.MAX_HEALTH - Battle.BOSS_DAMAGE, "then it hits whoever stands near")
+	var jumper: Battle = _battle_with_boss()
+	_run(jumper, Battle.SLAM_WINDUP - 0.2)
+	jumper.jump()
+	_run(jumper, 0.4)
+	_check(jumper.health[0] == Battle.MAX_HEALTH, "jumping beats it")
+	var stubborn: Battle = _battle_with_boss()
+	_run(stubborn, 0.2)
+	stubborn.boss().position = stubborn.players[0].position + Vector2(60, 0)
+	stubborn.attack()
+	stubborn.swap(1)
+	stubborn.players[0].attack_wait = 0.0
+	stubborn.attack()
+	_check(stubborn.last_combo != "" and stubborn.boss().windup_time > 0.0, "not even a combo stops a slam")
+	_run(jumper, 2.5)
+	_check(not jumper.boss().slams, "the next attack is a charge")
+
+
+func _test_boss_calls_help() -> void:
+	var battle: Battle = _battle_with_boss()
+	battle.boss().health = 400.0
+	battle.update(1.0 / 60.0)
+	_check(battle.enemies.size() == 4, "a boss calls for help at half health")
+	battle.update(1.0 / 60.0)
+	_check(battle.enemies.size() == 4, "but only once")
+	var full: Battle = Battle.new()
+	full.prepare(Battle.Mode.BOSS)
+	_walk_to_gang(full)
+	_beat_gang(full)
+	_walk_to_gang(full)
+	_check(full.boss() != null and full.gang == full.gangs().size(), "the boss comes last")
+	_beat_gang(full)
+	_check(full.cleared and full.coins >= Battle.BOSS_COINS and full.pickups.is_empty(), "winning picks up everything that is left")
+
+
+func _arena(count: int) -> Battle:
+	var battle: Battle = Battle.new()
+	battle.prepare(Battle.Mode.ARENA)
+	for i: int in count - 1:
+		battle.join()
+	return battle
+
+
+func _test_arena_hits() -> void:
+	var battle: Battle = _arena(2)
+	_run(battle, Battle.REVIVE_INVULNERABLE + 0.1)
+	battle.players[1].position = battle.players[0].position + Vector2(60, 0)
+	_check(battle.attack(0) == 1 and battle.health[1] < Battle.MAX_HEALTH, "players can hit each other")
+	_check(not battle.jump(1), "a hit stuns for a moment")
+	_check(not battle.swap(2, 0), "no swapping in the arena")
+	_run(battle, 0.15)
+	battle.players[0].string_step = 2
+	battle.players[0].string_time = 0.5
+	battle.players[0].attack_wait = 0.0
+	battle.players[1].position = battle.players[0].position + Vector2(60, 0)
+	battle.attack(0)
+	_check(battle.players[1].rise > 0.0 and battle.players[1].invulnerable_time > 0.5, "a throw ends the chain")
+	var friends: Battle = _battle_with_players(2)
+	friends.players[1].invulnerable_time = 0.0
+	friends.players[1].position = friends.players[0].position + Vector2(60, 0)
+	_check(friends.attack(0) == 0, "friends cannot hurt each other anywhere else")
+
+
+func _test_arena_rounds() -> void:
+	var battle: Battle = _arena(3)
+	battle.damage_player(battle.players[2], 999.0)
+	_run(battle, 0.1)
+	_check(battle.players[2].down and battle.arena_wait == 0.0, "the round goes on while two are standing")
+	battle.damage_player(battle.players[1], 999.0)
+	_run(battle, 0.1)
+	_check(battle.players[0].wins == 1 and not battle.cleared, "the last one standing wins the round")
+	_run(battle, Battle.ARENA_PAUSE)
+	_check(not battle.players[1].down and battle.health[1] == battle.max_health, "everybody is back for the next round")
+	for i: int in 2:
+		battle.damage_player(battle.players[1], 999.0)
+		battle.damage_player(battle.players[2], 999.0)
+		_run(battle, Battle.ARENA_PAUSE + 0.1)
+	_check(battle.champion == 0 and battle.cleared, "three rounds win the match")
+
+
+func _test_farming() -> void:
+	var main: Main = Main.new()
+	main.progress.finish("scene1")
+	main.start_level("boss")
+	main.battle.coins = 12
+	main.battle.cleared = true
+	main._process(1.0 / 60.0)
+	main._process(1.0 / 60.0)
+	_check(main.progress.crowns == 12 and main.progress.owned.size() == 1, "a boss pays once, and drops a charm")
+	_key_press(main, KEY_J)
+	_check(not main.in_menu, "the result stays up for a moment")
+	main.result_time = Main.RESULT_WAIT
+	_key_press(main, KEY_J)
+	_check(main.in_menu and main.progress.crowns == 12, "then back to the map")
+	main.start_level("boss", 1)
+	_check(main.battle.tier == 1 and main.battle.perks == main.progress.perks(), "it can be played again, with charms on")
+	main.battle.coins = 5
+	_key_press(main, KEY_TAB)
+	_check(main.progress.crowns > 12 and not main.progress.is_open(2, "boss"), "leaving early keeps the crowns, but is not a win")
+	main.warning.free()
+	main.free()
+
+
+func _test_story_pays_once() -> void:
+	var main: Main = Main.new()
+	main.start_level("scene1")
+	main.start_story("fight GANG\nANNA: Done.")
+	main._process(1.0 / 60.0)
+	main.battle.coins = 3
+	_key_press(main, KEY_TAB)
+	_check(main.progress.crowns == 3, "crowns from a fight in the story count")
+	main.start_level("scene1")
+	_key_press(main, KEY_TAB)
+	_check(main.progress.crowns == 3 and main.progress.owned.is_empty(), "skipping it again pays nothing")
+	main.warning.free()
+	main.free()
+
+
+func _test_arena_needs_a_friend() -> void:
+	var main: Main = Main.new()
+	main.progress.finish("scene1")
+	main.open_map()
+	main.menu.selected = 3
+	_key_press(main, KEY_J)
+	_check(main.in_menu and main.menu.message != "", "nobody can fight alone in the arena")
+	_key_press(main, KEY_ENTER)
+	_key_press(main, KEY_J)
+	_check(main.battle.mode == Battle.Mode.ARENA and main.battle.players.size() == 2, "joining works on the map")
+	main.warning.free()
+	main.free()

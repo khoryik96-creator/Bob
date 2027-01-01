@@ -1,0 +1,202 @@
+extends RefCounted
+## Placeholder drawing for a scene: coloured squares, speech bubbles and cards.
+
+const Story = preload("res://scripts/story.gd")
+
+## Put "name.png" here and it replaces the placeholder for "picture name".
+const PICTURES: String = "res://story/pictures/%s.png"
+const PAPER: Color = Color(0.95, 0.91, 0.82)
+const INK: Color = Color(0.15, 0.13, 0.16)
+const SIZE: int = 20
+const LINE: float = 26.0
+const BUBBLE_WIDTH: float = 380.0
+
+static var _loaded: Dictionary = {}
+
+
+static func draw_world(on: Node2D, story: Story) -> void:
+	on.draw_rect(Rect2(-10, -10, 980, 560), Color(0.36, 0.44, 0.52))
+	for i: int in range(-1, 8):
+		var spacing: float = 190.0
+		var shift: float = fmod(story.camera_x * 0.3, spacing)
+		var number: int = i + int(story.camera_x * 0.3 / spacing)
+		var tall: float = 90.0 + 30.0 * (posmod(number, 3) - 1)
+		on.draw_rect(Rect2(i * spacing - shift, 270.0 - tall, spacing * 0.9, tall), Color(0.3, 0.38, 0.42))
+	on.draw_rect(Rect2(-10, 262, 980, 290), Color(0.33, 0.42, 0.3))
+	for water: Vector2 in story.waters:
+		on.draw_rect(Rect2(water.x - story.camera_x, 262, water.y - water.x, 290), Color(0.2, 0.36, 0.5))
+	var by_depth: Array[Story.Actor] = story.actors.duplicate()
+	by_depth.sort_custom(func(a: Story.Actor, b: Story.Actor) -> bool:
+		return a.position.y < b.position.y if a.is_prop == b.is_prop else a.is_prop)
+	for who: Story.Actor in by_depth:
+		if not who.hidden:
+			_draw_actor(on, who, story.camera_x)
+
+
+static func _draw_actor(on: Node2D, who: Story.Actor, camera_x: float) -> void:
+	var size: Vector2 = Vector2(who.size.y, who.size.x * 0.7) if who.lying else who.size
+	var ground: Vector2 = who.position - Vector2(camera_x, 0)
+	var feet: Vector2 = ground - Vector2(0, who.height)
+	if not who.is_prop:
+		on.draw_rect(Rect2(ground - Vector2(size.x * 0.5, 4), Vector2(size.x, 8)), Color(0, 0, 0, 0.3))
+	on.draw_rect(Rect2(feet - Vector2(size.x * 0.5, size.y), size), who.color)
+	if who.is_prop:
+		return
+	if not who.lying:
+		var eye: Vector2 = feet + Vector2(who.face * size.x * 0.25 - 4.0, -size.y * 0.8)
+		on.draw_rect(Rect2(eye, Vector2(8, 8)), INK)
+	_centred(on, feet + Vector2(0, 20), who.name, 13, Color(1, 1, 1, 0.8))
+
+
+## A still that fills the space without being stretched. Until the art exists, a frame says what goes there.
+static func _draw_picture(on: Node2D, story: Story, space: Rect2) -> void:
+	var texture: Texture2D = _picture(story.picture)
+	if texture != null:
+		var size: Vector2 = texture.get_size()
+		var part: Vector2 = space.size / maxf(space.size.x / size.x, space.size.y / size.y)
+		on.draw_texture_rect_region(texture, space, Rect2((size - part) * 0.5, part))
+		return
+	on.draw_rect(space, Color(0.24, 0.27, 0.36))
+	on.draw_rect(space.grow(-12), Color(1, 1, 1, 0.25), false, 2.0)
+	var lines: PackedStringArray = split_lines(story.picture_note, space.size.x - 160.0, 22)
+	var middle: Vector2 = space.get_center()
+	_centred(on, middle - Vector2(0, lines.size() * 15.0 + 20.0), "PICTURE: " + story.picture, 15, Color(1, 0.8, 0.4))
+	for i: int in lines.size():
+		_centred(on, middle + Vector2(0, (i - lines.size() * 0.5) * 30.0 + 22.0), lines[i], 22, Color.WHITE)
+
+
+static func _picture(name: String) -> Texture2D:
+	if not _loaded.has(name):
+		_loaded[name] = null
+		if FileAccess.file_exists(PICTURES % name):
+			var image: Image = Image.load_from_file(ProjectSettings.globalize_path(PICTURES % name))
+			if image != null:
+				_loaded[name] = ImageTexture.create_from_image(image)
+	return _loaded[name]
+
+
+static func draw_words(on: Node2D, story: Story) -> void:
+	if story.picture != "" and not story.book:
+		_draw_picture(on, story, Rect2(0, 0, 960, 540))
+	match story.mode:
+		Story.Mode.SAY:
+			if story.book:
+				_draw_page(on, story)
+			else:
+				_draw_speech(on, story, story.speaker, story.how, story.text, int(story.letters))
+		Story.Mode.DIRECTION:
+			if story.book:
+				_draw_page(on, story)
+			else:
+				_draw_caption(on, story.text, int(story.letters))
+		Story.Mode.CARD:
+			_draw_card(on, story.card, -1)
+		Story.Mode.CHOICE:
+			_draw_card(on, story.options, story.selected)
+		Story.Mode.WALK:
+			_draw_walk(on, story)
+		Story.Mode.FIGHT:
+			if not story.bark.is_empty():
+				_draw_speech(on, story, story.bark["who"], "", story.fill_in(story.bark["text"]), 999)
+
+
+static func _draw_walk(on: Node2D, story: Story) -> void:
+	if story.gag_time > 0.0:
+		_draw_caption(on, story.gag, 999)
+	elif story.prompt != "":
+		_centred(on, Vector2(480, 130), story.prompt + "  (Shift or B)", 26, Color.WHITE)
+	var arrow: String = ">" if story.walk_goal > story.walker.position.x else "<"
+	_centred(on, Vector2(480, 170), "Walk " + arrow, 20, Color(1, 1, 1, 0.7))
+
+
+static func _draw_page(on: Node2D, story: Story) -> void:
+	on.draw_rect(Rect2(0, 0, 960, 540), Color(0.3, 0.2, 0.16))
+	on.draw_rect(Rect2(90, 50, 780, 440), PAPER)
+	var size: int = 26 if story.picture == "" else 21
+	var lines: PackedStringArray = split_lines(story.text, 680.0, size)
+	var at: Vector2 = Vector2(140, 270 - lines.size() * 17.0)
+	if story.picture != "":
+		_draw_picture(on, story, Rect2(120, 75, 720, 290))
+		at.y = 402
+	_draw_lines(on, at, lines, int(story.letters), size, size * 1.4, INK if story.speaker != "" else Color(0.5, 0.42, 0.4))
+
+
+## A bubble over whoever is talking, or along the bottom if they aren't on the screen.
+static func _draw_speech(on: Node2D, story: Story, who: String, how: String, text: String, letters: int) -> void:
+	var lines: PackedStringArray = split_lines(text, BUBBLE_WIDTH, SIZE)
+	var wide: float = 120.0
+	for line: String in lines:
+		wide = maxf(wide, _width(line, SIZE))
+	var title: String = who + ("  (%s)" % how if how != "" else "")
+	wide = maxf(wide, _width(title, 15))
+	var box: Vector2 = Vector2(wide + 32.0, lines.size() * LINE + 40.0)
+	var at: Vector2 = Vector2(480 - box.x * 0.5, 520 - box.y)
+	var actor: Story.Actor = story.actor_named(who)
+	if actor != null and story.picture == "":
+		var head: Vector2 = actor.position - Vector2(story.camera_x, actor.size.y + actor.height)
+		if head.x > 0.0 and head.x < 960.0:
+			at = Vector2(clampf(head.x - box.x * 0.5, 12, 948 - box.x), maxf(70.0, head.y - box.y - 24.0))
+			var tip: PackedVector2Array = [head - Vector2(0, 8), Vector2(head.x - 9, at.y + box.y - 1), Vector2(head.x + 9, at.y + box.y - 1)]
+			on.draw_colored_polygon(tip, PAPER)
+	on.draw_rect(Rect2(at, box), PAPER)
+	_say(on, at + Vector2(16, 22), title, 15, Color(0.55, 0.3, 0.25))
+	_draw_lines(on, at + Vector2(16, 48), lines, letters, SIZE, LINE, INK)
+
+
+static func _draw_caption(on: Node2D, text: String, letters: int) -> void:
+	var lines: PackedStringArray = split_lines(text, 860.0, 18)
+	var tall: float = lines.size() * 24.0 + 18.0
+	on.draw_rect(Rect2(0, 540 - tall, 960, tall), Color(0, 0, 0, 0.72))
+	_draw_lines(on, Vector2(50, 540 - tall + 25), lines, letters, 18, 24.0, Color(0.85, 0.87, 0.92))
+
+
+## The first line is the title. With a selection, every line is an option instead.
+static func _draw_card(on: Node2D, lines: PackedStringArray, selected: int) -> void:
+	var rows: PackedStringArray = PackedStringArray()
+	for i: int in lines.size():
+		rows.append_array(split_lines(lines[i], 500.0, 30 if i == 0 and selected < 0 else 22))
+	var tall: float = rows.size() * 42.0 + 44.0
+	var top: float = 250.0 - tall * 0.5
+	on.draw_rect(Rect2(0, 0, 960, 540), Color(0, 0, 0, 0.45))
+	on.draw_rect(Rect2(200, top, 560, tall), PAPER)
+	for i: int in rows.size():
+		var y: float = top + 54.0 + i * 42.0
+		if i == selected:
+			on.draw_rect(Rect2(260, y - 30, 440, 40), Color(0.95, 0.7, 0.35))
+		_centred(on, Vector2(480, y), rows[i], 30 if i == 0 and selected < 0 else 22, INK)
+
+
+static func split_lines(text: String, width: float, size: int) -> PackedStringArray:
+	var lines: PackedStringArray = PackedStringArray()
+	var line: String = ""
+	for word: String in text.split(" "):
+		var longer: String = word if line == "" else line + " " + word
+		if line != "" and _width(longer, size) > width:
+			lines.append(line)
+			line = word
+		else:
+			line = longer
+	lines.append(line)
+	return lines
+
+
+static func _draw_lines(
+	on: Node2D, at: Vector2, lines: PackedStringArray, letters: int, size: int, step: float, color: Color
+) -> void:
+	for i: int in lines.size():
+		if letters <= 0:
+			return
+		_say(on, at + Vector2(0, i * step), lines[i].left(letters), size, color)
+		letters -= lines[i].length() + 1
+
+
+static func _width(text: String, size: int) -> float:
+	return ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+
+
+static func _centred(on: Node2D, at: Vector2, text: String, size: int, color: Color) -> void:
+	_say(on, at - Vector2(_width(text, size) * 0.5, 0), text, size, color)
+
+
+static func _say(on: Node2D, at: Vector2, text: String, size: int, color: Color) -> void:
+	on.draw_string(ThemeDB.fallback_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)

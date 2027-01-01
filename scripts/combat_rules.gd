@@ -3,7 +3,7 @@ extends RefCounted
 
 enum Affinity { EMBER, TIDE, BLOOM, GALE }
 
-const COMBO_COOLDOWN: float = 2.0
+const COMBO_COOLDOWN: float = 6.0
 const MARK_DURATION: float = 3.0
 
 const NAMES: Array[String] = ["Ember", "Tide", "Bloom", "Gale"]
