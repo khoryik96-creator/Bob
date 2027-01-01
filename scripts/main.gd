@@ -18,6 +18,7 @@ const SAVE_FILE: String = "user://save.json"
 const RESULT_WAIT: float = 1.2
 ## Between the two halves of a boss.
 const NEXT_WAIT: float = 1.5
+const RESULT_WIDTH: float = 580.0
 ## Losing a fight in the story makes the next try this much easier, as a share of the damage taken.
 const MERCY: float = 0.12
 const MAX_MERCY: int = 4
@@ -114,7 +115,8 @@ func _settle() -> void:
 			result += "  " + progress.gain(progress.roll(battle.rng, tier, int(level.get_slice("_", 1))))
 	if battle.is_over():
 		progress.fights_lost += 1
-		mercy = mini(mercy + 1, MAX_MERCY)
+		if story != null:
+			mercy = mini(mercy + 1, MAX_MERCY)
 	_save()
 
 
@@ -411,7 +413,8 @@ func _choose() -> void:
 
 
 func _is_result_read() -> bool:
-	return result_time >= RESULT_WAIT and (battle.cleared or battle.is_over())
+	var is_won: bool = battle.cleared and fight_number == fights.size() - 1
+	return result_time >= RESULT_WAIT and (is_won or battle.is_over())
 
 
 ## On to the map, or another try if the story can't go on without winning.
@@ -513,13 +516,15 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO)
 		StoryView.draw_town(self, story)
 		StoryView.draw_words(self, story)
-		if story.holding == "" and not story.mode in [Story.Mode.HOLD, Story.Mode.RELEASE, Story.Mode.WALK]:
+		if story.can_press():
 			_text(Vector2(790, 24), "Next: J, Space or A", 13)
 	else:
 		BattleView.draw(self, battle, story)
 		if story != null:
 			StoryView.draw_words(self, story)
-		_text(Vector2(20, 530), _controls_text(), 16)
+		# A line along the bottom goes where the controls are.
+		if story == null or story.bark.is_empty() or StoryView.fighter_head(story, story.bark["who"]) != Vector2.INF:
+			_text(Vector2(20, 530), _controls_text(), 16)
 		if battle.players.size() < Battle.MAX_PLAYERS and not battle.is_over():
 			_text(Vector2(20, 82), "Join in: Start on a controller, or Enter", 14)
 		if battle.champion >= 0:
@@ -543,10 +548,13 @@ func _draw_paused() -> void:
 
 
 func _draw_result(title: String) -> void:
-	draw_rect(Rect2(130, 190, 700, 150), Color(0, 0, 0, 0.75))
+	var lines: PackedStringArray = StoryView.split_lines(story.lose_line if story != null else result, RESULT_WIDTH, 20)
+	var more: float = 26.0 * (lines.size() - 1)
+	draw_rect(Rect2(130, 190, 700, 150 + more), Color(0, 0, 0, 0.75))
 	_text(Vector2(190, 236), title, 32)
-	_text(Vector2(190, 274), story.lose_line if story != null else result, 20)
-	_text(Vector2(190, 316), "Try again: J or A" if story != null else "Map: J or A     Again: R or Back", 18)
+	for i: int in lines.size():
+		_text(Vector2(190, 274 + 26.0 * i), lines[i], 20)
+	_text(Vector2(190, 316 + more), "Try again: J or A" if story != null else "Map: J or A     Again: R or Back", 18)
 
 
 func _controls_text() -> String:

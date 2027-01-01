@@ -88,6 +88,6 @@ VOW: Don’t start without me.
 CINNABAR: Start without him.
 join KIKI
 card Rainsong Kiki joins you. | Rare · Tide | She remembers: a raised glove, a big crowd, “hold that note”. She held it beautifully.
-bark trick CINNABAR: You did this.
+bark song CINNABAR: You did this.
 bark lose CINNABAR: You’ll do better next time. It would be hard not to.
 fight saltmere EMPTY KNIGHTS

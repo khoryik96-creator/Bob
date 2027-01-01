@@ -27,7 +27,7 @@ static func draw(on: Node2D, battle: Battle, story: Story) -> void:
 		StoryView.draw_world(on, story)
 	else:
 		_draw_street(on, battle)
-		if story != null and not battle.names.has("CINNABAR") and not battle.names.has("SIR_ALDRIC"):
+		if story != null and StoryView.is_cat_watching(battle):
 			_draw_cat(on)
 	on.draw_set_transform(shake - Vector2(battle.camera_x, 0))
 	for thing: Battle.Thing in battle.things:

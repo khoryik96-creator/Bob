@@ -120,6 +120,7 @@ var _dodge_taught: bool = false
 var _words: Dictionary = {}
 var _heard_falls: int = 0
 var _heard_tricks: int = 0
+var _heard_sentences: int = 0
 
 
 ## "told" is what the scene may know from before: choices, and words to fill in, such as {time}.
@@ -149,6 +150,11 @@ func is_typing() -> bool:
 
 
 ## The player pressed a button: finish the line first, then go on.
+## Whether the next button would do something, apart from in fights and walks.
+func can_press() -> bool:
+	return holding == "" and mode in [Mode.SAY, Mode.DIRECTION, Mode.CARD, Mode.CHOICE, Mode.PRESS]
+
+
 func press() -> void:
 	match mode:
 		Mode.SAY, Mode.DIRECTION:
@@ -533,10 +539,11 @@ func _update_fight(delta: float) -> void:
 	while _heard_tricks < battle.tricks_done:
 		_heard_tricks += 1
 		_shout("trick", true)
-	var big: Battle.Enemy = battle.boss()
-	if big != null and big.health <= big.max_health * 0.5:
+	if battle.songs > 0:
+		_shout("song")
+	if battle.left() <= 0.5:
 		_shout("half")
-	if big != null and big.health <= big.max_health * 0.2:
+	if battle.left() <= 0.2:
 		_shout("low")
 	if battle.windups_started > 0:
 		_shout("lunge")
@@ -544,6 +551,14 @@ func _update_fight(delta: float) -> void:
 		_dodge_taught = true
 	elif (_dodge_taught or not battle.intro and battle.dodges > 0) and not battle.cleared:
 		_shout("dodge")
+	# Nobody can lose to the last boss. It only starts again, so this is where its line goes.
+	_heard_sentences = mini(_heard_sentences, battle.sentences)
+	if _heard_sentences < battle.sentences:
+		_heard_sentences = battle.sentences
+		for spoken: Dictionary in _barks:
+			if spoken["on"] == "lose":
+				bark = spoken
+				bark_time = BARK_TIME
 	if bark_time <= 0.0:
 		bark = {}
 		if not _bark_queue.is_empty():
@@ -555,6 +570,7 @@ func _update_fight(delta: float) -> void:
 			battle = null
 			_heard_falls = 0
 			_heard_tricks = 0
+			_heard_sentences = 0
 			bark = {}
 			_barks.clear()
 			_bark_queue.clear()

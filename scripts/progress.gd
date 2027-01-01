@@ -19,6 +19,8 @@ const MAX_WORN: int = 3
 const MAX_TEAM: int = 4
 ## For seeing a scene for the first time.
 const SCENE_CROWNS: int = 25
+## What levels were called in older saves.
+const OLD_LEVELS: Dictionary = {"scene1": "1_1", "street": "street_1", "boss": "boss_1"}
 ## How often a boss drops its own charm instead, for each difficulty.
 const OWN_ODDS: Array[float] = [0.15, 0.25, 0.4]
 const MAX_LEVEL: int = 3
@@ -218,7 +220,8 @@ func read_text(text: String) -> void:
 	if data.get("beaten") is Dictionary:
 		for level: Variant in data["beaten"]:
 			if data["beaten"][level] is float:
-				beaten[str(level)] = clampi(int(data["beaten"][level]), 0, TIER_NAMES.size())
+				var id: String = OLD_LEVELS.get(str(level), str(level))
+				beaten[id] = clampi(int(data["beaten"][level]), int(beaten.get(id, 0)), TIER_NAMES.size())
 	if data.get("creatures") is Array:
 		for id: Variant in data["creatures"]:
 			if Creatures.ALL.has(id) and not creatures.has(id):

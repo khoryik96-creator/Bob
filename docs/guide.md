@@ -87,15 +87,15 @@ The numbers are in `scripts/creatures.gd`. With more players than creatures, two
 | `coin` | Press the button three times, then hit it while it picks up the coin. |
 | `still` | Let go of everything while it reaches for you. |
 | `honk` | A heavy attack pushes it back. |
-| `shame` | Every hit does the same small damage. |
-| `interrupt` | Hit it before it finishes its sentence. One hit more each time. |
+| `shame` | Every hit does the same small damage, and none of them stops its attack. |
+| `interrupt` | Hit it before it finishes its sentence. One hit more each time. It can't hurt you, but if it finishes, the fight starts again. Harder difficulties take more hits and give less time. |
 
 Every fight is a few lines in `scripts/fights.gd`.
 
 ## The arena
 
 - The last one standing wins the round. The first to three rounds wins.
-- No charms, no swapping and no helping each other up.
+- No charms, no team bonus, no swapping and no helping each other up.
 - Light hits chain, and a throw ends the chain.
 
 ## Fighting
@@ -163,7 +163,7 @@ Scenes are in `story/`, as `chapter_scene.txt`. Their names and order are in `sc
 | `water x1 x2`, `camera x`, `cut x`, `wait seconds` | The stage and the camera. |
 | `walk id x \| PROMPT \| what happens` | The player walks there. Holding run shows the last part, or really runs if it says `sprint`. |
 | `crumble prefix id` | Props whose id starts with `prefix` fall once that actor has passed. |
-| `bark hit NAME: text` | A line during the next fight, on the first `start`, `hit`, `lunge`, `dodge`, `swap`, `combo`, `fall`, `half`, `low` or `trick`. `lose` is for losing. |
+| `bark hit NAME: text` | A line during the next fight, on the first `start`, `hit`, `lunge`, `dodge`, `swap`, `combo`, `fall`, `half`, `low`, `trick` or `song`. Without a boss, `half` and `low` count the enemies that are left. `lose` is for losing. The line points at the cat, the boss or a fighter, and runs along the bottom for anybody else. |
 | `fight id NAME` | A fight from `scripts/fights.gd`. The scene goes on once it is won. |
 
 Press Tab twice to skip a scene.

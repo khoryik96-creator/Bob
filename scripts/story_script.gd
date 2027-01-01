@@ -9,7 +9,7 @@ const COMMANDS: Dictionary = {
 	"town": 3, "cast": 1, "press": 1, "hold": 2, "holding": 1, "release": 1, "join": 1, "tune": 0, "sound": 1,
 	"shake": 1, "fade": 1, "if": 2, "else": 0, "end": 0, "label": 1, "goto": 1,
 }
-const BARK_EVENTS: Array[String] = ["start", "hit", "lunge", "dodge", "swap", "combo", "fall", "half", "low", "trick", "lose"]
+const BARK_EVENTS: Array[String] = ["start", "hit", "lunge", "dodge", "swap", "combo", "fall", "half", "low", "trick", "song", "lose"]
 
 var steps: Array[Dictionary] = []
 ## What is wrong with the text, with line numbers. Empty when all is well.

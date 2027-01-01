@@ -1,6 +1,7 @@
 extends RefCounted
 ## Placeholder drawing for a scene: coloured squares, speech bubbles and cards.
 
+const Battle = preload("res://scripts/battle.gd")
 const Story = preload("res://scripts/story.gd")
 
 ## Put "name.png" here and it replaces the placeholder for "picture name".
@@ -10,6 +11,10 @@ const INK: Color = Color(0.15, 0.13, 0.16)
 const SIZE: int = 20
 const LINE: float = 26.0
 const BUBBLE_WIDTH: float = 380.0
+## Wider and lower during a fight, so that bubbles hide less of it.
+const BARK_WIDTH: float = 470.0
+## The top of the cat's head, on the chair where it watches the fights.
+const CAT_HEAD: Vector2 = Vector2(908, 222)
 
 static var _loaded: Dictionary = {}
 
@@ -83,7 +88,8 @@ static func draw_words(on: Node2D, story: Story) -> void:
 			if story.book:
 				_draw_page(on, story)
 			else:
-				_draw_speech(on, story, story.speaker, story.how, story.text, int(story.letters))
+				var head: Vector2 = actor_head(story, story.speaker) if story.picture == "" else Vector2.INF
+				_draw_speech(on, head, BUBBLE_WIDTH, story.speaker, story.how, story.text, int(story.letters))
 		Story.Mode.DIRECTION:
 			if story.book:
 				_draw_page(on, story)
@@ -99,7 +105,7 @@ static func draw_words(on: Node2D, story: Story) -> void:
 			_draw_prompt(on, story)
 		Story.Mode.FIGHT:
 			if not story.bark.is_empty():
-				_draw_speech(on, story, story.bark["who"], story.fill_in(story.bark["how"]), story.fill_in(story.bark["text"]), 999)
+				_draw_bark(on, story)
 
 
 static func draw_town(on: Node2D, story: Story) -> void:
@@ -147,9 +153,56 @@ static func _draw_page(on: Node2D, story: Story) -> void:
 	_draw_lines(on, at, lines, int(story.letters), size, size * 1.4, INK if story.speaker != "" else Color(0.5, 0.42, 0.4))
 
 
-## A bubble over whoever is talking, or along the bottom if they aren't on the screen.
-static func _draw_speech(on: Node2D, story: Story, who: String, how: String, text: String, letters: int) -> void:
-	var lines: PackedStringArray = split_lines(text, BUBBLE_WIDTH, SIZE)
+## The top of somebody's head on the screen, or INF if they can't be seen.
+static func actor_head(story: Story, who: String) -> Vector2:
+	var actor: Story.Actor = story.actor_named(who)
+	if actor == null:
+		return Vector2.INF
+	return _on_screen(actor.position - Vector2(story.camera_x, actor.size.y + actor.height))
+
+
+## The same during a fight, where only the fighters, the boss and the cat are drawn.
+static func fighter_head(story: Story, who: String) -> Vector2:
+	var battle: Battle = story.battle
+	if battle == null:
+		return Vector2.INF
+	if battle.intro:
+		return actor_head(story, who)
+	var boss: Battle.Enemy = battle.boss()
+	if boss != null and who == story.enemy_name:
+		return _on_screen(boss.position - Vector2(battle.camera_x, 150.0 + boss.height))
+	if who == "CINNABAR" and is_cat_watching(battle):
+		return CAT_HEAD
+	for player: Battle.Player in battle.players:
+		var id: String = battle.names[player.active] if player.active < battle.names.size() else ""
+		if id == who or id == "SIR_ALDRIC" and who == "CINNABAR":
+			return _on_screen(player.position - Vector2(battle.camera_x, 60.0 + player.height))
+	return Vector2.INF
+
+
+## Unless it is fighting, or sitting inside the armour.
+static func is_cat_watching(battle: Battle) -> bool:
+	return not battle.names.has("CINNABAR") and not battle.names.has("SIR_ALDRIC")
+
+
+static func _on_screen(head: Vector2) -> Vector2:
+	return head if head.x > 0.0 and head.x < 960.0 else Vector2.INF
+
+
+static func _draw_bark(on: Node2D, story: Story) -> void:
+	var who: String = story.bark["who"]
+	var how: String = story.fill_in(story.bark["how"])
+	var text: String = story.fill_in(story.bark["text"])
+	var head: Vector2 = fighter_head(story, who)
+	if head == Vector2.INF:
+		_draw_caption(on, who + (" (%s)" % how if how != "" else "") + ": " + text, 999)
+	else:
+		_draw_speech(on, head, BARK_WIDTH, who, how, text, 999)
+
+
+## A bubble over the head of whoever is talking, or along the bottom if that is INF.
+static func _draw_speech(on: Node2D, head: Vector2, width: float, who: String, how: String, text: String, letters: int) -> void:
+	var lines: PackedStringArray = split_lines(text, width, SIZE)
 	var wide: float = 120.0
 	for line: String in lines:
 		wide = maxf(wide, _width(line, SIZE))
@@ -157,13 +210,10 @@ static func _draw_speech(on: Node2D, story: Story, who: String, how: String, tex
 	wide = maxf(wide, _width(title, 15))
 	var box: Vector2 = Vector2(wide + 32.0, lines.size() * LINE + 40.0)
 	var at: Vector2 = Vector2(480 - box.x * 0.5, 520 - box.y)
-	var actor: Story.Actor = story.actor_named(who)
-	if actor != null and story.picture == "":
-		var head: Vector2 = actor.position - Vector2(story.camera_x, actor.size.y + actor.height)
-		if head.x > 0.0 and head.x < 960.0:
-			at = Vector2(clampf(head.x - box.x * 0.5, 12, 948 - box.x), maxf(70.0, head.y - box.y - 24.0))
-			var tip: PackedVector2Array = [head - Vector2(0, 8), Vector2(head.x - 9, at.y + box.y - 1), Vector2(head.x + 9, at.y + box.y - 1)]
-			on.draw_colored_polygon(tip, PAPER)
+	if head != Vector2.INF:
+		at = Vector2(clampf(head.x - box.x * 0.5, 12, 948 - box.x), maxf(70.0, head.y - box.y - 24.0))
+		var tip: PackedVector2Array = [head - Vector2(0, 8), Vector2(head.x - 9, at.y + box.y - 1), Vector2(head.x + 9, at.y + box.y - 1)]
+		on.draw_colored_polygon(tip, PAPER)
 	on.draw_rect(Rect2(at, box), PAPER)
 	_say(on, at + Vector2(16, 22), title, 15, Color(0.55, 0.3, 0.25))
 	_draw_lines(on, at + Vector2(16, 48), lines, letters, SIZE, LINE, INK)

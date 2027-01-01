@@ -75,6 +75,7 @@ func _initialize() -> void:
 	_test_drops()
 	_test_charms()
 	_test_save()
+	_test_old_save()
 	_test_menu()
 	_test_shop_page()
 	_test_team_page()
@@ -90,6 +91,8 @@ func _initialize() -> void:
 	_test_scenes_follow_each_other()
 	_test_boss_in_two_halves()
 	_test_losing_in_the_story()
+	_test_losing_on_the_map()
+	_test_arena_is_fair()
 	_test_cast()
 	_test_prompts()
 	_test_holding()
@@ -113,6 +116,10 @@ func _initialize() -> void:
 	_test_honk()
 	_test_shame()
 	_test_interrupt()
+	_test_line_after_a_sentence()
+	_test_lines_in_gangs()
+	_test_who_says_it()
+	_test_next_hint()
 	_test_growth()
 	_test_boss_charms()
 	_test_nobody_hides()
@@ -928,7 +935,7 @@ func _test_save() -> void:
 	var progress: Progress = Progress.new()
 	progress.crowns = 77
 	progress.gain("cape")
-	progress.finish("street", 1)
+	progress.finish("street_1", 1)
 	var copy: Progress = Progress.new()
 	copy.read_text(progress.to_text())
 	_check(copy.to_text() == progress.to_text() and copy.owned["cape"] == 1, "a save comes back the same")
@@ -941,6 +948,12 @@ func _test_save() -> void:
 func _push(menu: Menu, move: Vector2) -> void:
 	menu.steer(Vector2.ZERO)
 	menu.steer(move)
+
+
+func _test_old_save() -> void:
+	var progress: Progress = Progress.new()
+	progress.read_text('{"beaten": {"scene1": 1, "street": 3, "boss": 2}}')
+	_check(progress.beaten == {"1_1": 1, "street_1": 3, "boss_1": 2}, "older saves keep their levels")
 
 
 func _test_menu() -> void:
@@ -1202,7 +1215,10 @@ func _test_boss_in_two_halves() -> void:
 	main.battle.coins = 7
 	main.battle.health[0] = 10.0
 	main.battle.cleared = true
-	_run_main(main, Main.NEXT_WAIT + 0.1)
+	_run_main(main, (Main.RESULT_WAIT + Main.NEXT_WAIT) * 0.5)
+	_key_press(main, KEY_J)
+	_check(not main.in_menu and main.fight_number == 0, "a button between the halves doesn't end the fight")
+	_run_main(main, 0.3)
 	_check(main.fight_number == 1 and not main.battle.cleared, "the second half starts by itself")
 	_check(main.battle.coins == 7 and main.battle.health[0] == 50.0, "crowns stay, and health gets a little better")
 	_check(not main.progress.beaten.has("boss_1"), "half a boss is not a win")
@@ -1232,6 +1248,87 @@ func _test_losing_in_the_story() -> void:
 	_check(main.battle.perks["guard"] > 0.0, "and it is a little easier")
 	main.sounds.free()
 	main.free()
+
+
+func _test_losing_on_the_map() -> void:
+	var main: Main = Main.new()
+	main.start_level("boss_1", 2)
+	main.battle.damage_player(main.battle.players[0], 999.0)
+	_run_main(main, 0.1)
+	main._restart()
+	_check(main.progress.fights_lost == 1 and main.mercy == 0, "only the story gets easier after losing")
+	main.sounds.free()
+	main.free()
+
+
+func _test_arena_is_fair() -> void:
+	var lost: Array[float] = []
+	for attacker: int in 2:
+		var battle: Battle = Battle.new()
+		battle.prepare(Battle.Mode.ARENA)
+		battle.set_team(["MOCHI", "BISCUIT", "AH_FOOK", "MABEL"])
+		battle.join()
+		battle.players[0].position = Vector2(400, 400)
+		battle.players[1].position = Vector2(450, 400)
+		battle.players[0].face = 1.0
+		battle.players[1].face = -1.0
+		battle.players[1].invulnerable_time = 0.0
+		battle._strike(battle.players[attacker], 1.0, 0.0)
+		var rival: int = battle.players[1 - attacker].active
+		lost.append(battle.health_of(rival) - battle.health[rival])
+	_check(lost[0] > 0.0 and is_equal_approx(lost[0], lost[1]), "everybody hits equally hard in the arena")
+
+
+## Without a boss, the gangs that are left count.
+func _test_lines_in_gangs() -> void:
+	var story: Story = Story.new(StoryScript.new("bark low ANNA: Not today.\nbark song ANNA: Lovely.\nfight saltmere GANG\nANNA: Done.").steps)
+	story.battle = _fight("saltmere", ["KIKI"])
+	story.battle.beaten = story.battle._gang_total() / 2
+	story.update(0.1, Vector2.ZERO, false, false)
+	_check(story.bark.is_empty() and story.battle.left() <= 0.5, "half a gang is not enough")
+	story.battle.beaten = story.battle._gang_total() - 1
+	story.update(0.1, Vector2.ZERO, false, false)
+	_check(story.bark.get("text") == "Not today.", "a gang can be nearly beaten, too")
+	story.battle.heavy()
+	_run(story.battle, Battle.HEAVY_STARTUP + 0.1)
+	story.update(0.1, Vector2.ZERO, false, false)
+	story.update(Story.BARK_TIME, Vector2.ZERO, false, false)
+	_check(story.battle.songs == 1 and story.bark.get("text") == "Lovely.", "somebody can talk about a song")
+
+
+## Whether this line could ever be heard in its fight.
+func _can_happen(event: String, fight_id: String) -> bool:
+	var fight: Dictionary = Battle.Fights.ALL.get(fight_id, {})
+	var is_own_team: bool = fight_id != "intro" and not fight.has("team")
+	match event:
+		"trick":
+			return fight.get("boss", {}).has("trick")
+		"swap", "combo", "song":
+			return is_own_team
+		"half", "low":
+			return fight_id != "intro"
+	return true
+
+
+func _test_who_says_it() -> void:
+	var story: Story = Story.new(StoryScript.new("fight together1 GREAT VOW\nANNA: Done.").steps)
+	story.battle = _boss_fight("together1")
+	_check(StoryView.fighter_head(story, "CINNABAR") == StoryView.CAT_HEAD, "the cat talks from its chair")
+	var boss: Vector2 = StoryView.fighter_head(story, "GREAT VOW")
+	_check(boss.x == story.battle.boss().position.x - story.battle.camera_x, "the boss talks from where it stands")
+	var dog: Vector2 = StoryView.fighter_head(story, "BISCUIT")
+	_check(dog.x == story.battle.players[0].position.x - story.battle.camera_x, "so does a fighter")
+	_check(StoryView.fighter_head(story, "MRS PIKE") == Vector2.INF, "anybody else talks along the bottom")
+	story.battle = _boss_fight("chase", ["SIR_ALDRIC"])
+	_check(not StoryView.is_cat_watching(story.battle) and StoryView.fighter_head(story, "CINNABAR").x < 800.0, "the cat is inside the armour")
+
+
+func _test_next_hint() -> void:
+	var story: Story = Story.new(StoryScript.new("ANNA: Hello.\nwait 2\nANNA: Done.").steps)
+	_check(story.can_press(), "a line waits for a button")
+	story.press()
+	story.press()
+	_check(story.mode == Story.Mode.WAIT and not story.can_press(), "a silence doesn't")
 
 
 func _test_arena_needs_a_friend() -> void:
@@ -1329,9 +1426,15 @@ func _test_every_scene_plays() -> void:
 				continue
 			var scene: StoryScript = StoryScript.new(FileAccess.get_file_as_string(Main.Levels.SCENE_FILE % row["id"]))
 			_check(scene.problems.is_empty() and scene.steps.size() > 20, "the scene is written correctly: %s %s" % [row["id"], scene.problems])
+			var events: Array[String] = []
 			for step: Dictionary in scene.steps:
-				if step["op"] == "fight":
+				if step["op"] == "bark":
+					events.append(step["on"])
+				elif step["op"] == "fight":
 					_check(step["id"] == "intro" or Battle.Fights.ALL.has(step["id"]), "the fight is there: " + step["id"])
+					for event: String in events:
+						_check(_can_happen(event, step["id"]), "the line can be heard: %s in %s" % [event, step["id"]])
+					events.clear()
 				elif step["op"] == "picture" and step["name"] != "off":
 					_check(not pictures.has(step["name"]), "no two pictures share a name: " + step["name"])
 					pictures[step["name"]] = true
@@ -1584,6 +1687,11 @@ func _test_still() -> void:
 	var restless: Battle = _boss_fight("hug2")
 	_run(restless, Battle.BOSS_WINDUP + 0.1, Vector2.UP)
 	_check(restless.health[0] < 100.0 and restless.boss().open_time == 0.0, "whoever moves gets a hug")
+	var busy: Battle = _boss_fight("hug2")
+	_run(busy, Battle.BOSS_WINDUP - 0.1)
+	busy.heavy()
+	_run(busy, 0.2)
+	_check(busy.health[0] < 100.0 and busy.boss().open_time == 0.0, "a heavy attack isn't sitting still")
 
 
 func _test_honk() -> void:
@@ -1602,6 +1710,10 @@ func _test_shame() -> void:
 	_run(battle, 0.1)
 	_add_popupless_hit(battle)
 	_check(battle.boss().health == 1000.0 - 80.0, "however fast they come")
+	battle.boss().trick_wait = 0.0
+	battle.boss().windup_time = 0.5
+	_add_popupless_hit(battle)
+	_check(battle.boss().health == 1000.0 - 160.0 and battle.boss().windup_time == 0.5, "but hits don't stop its attack")
 
 
 func _test_interrupt() -> void:
@@ -1613,8 +1725,26 @@ func _test_interrupt() -> void:
 	_check(battle.boss().health < 1000.0 and battle.boss().windup_time == 0.0, "three hits shut it up")
 	battle.boss().attack_wait = 0.0
 	_run(battle, 0.5)
-	_run(battle, Battle.SPEAK_TIME)
-	_check(battle.boss().health == 1000.0, "if it finishes, that didn't happen, and it starts again")
+	_run(battle, Battle.SPEAK_TIME[0])
+	_check(battle.boss().health == 1000.0 and battle.sentences == 1, "if it finishes, that didn't happen, and it starts again")
+	var hard: Battle = Battle.new()
+	hard.prepare(Battle.Mode.STREET, 2)
+	hard.set_team(["MOCHI"])
+	hard.load_fight("truth")
+	_walk_to_gang(hard)
+	_check(hard.boss().nerve == Battle.NERVE + 2, "harder difficulties take more hits")
+	hard.boss().move = "speak"
+	_check(hard.windup_of(hard.boss()) < Battle.SPEAK_TIME[0], "and give less time")
+
+
+func _test_line_after_a_sentence() -> void:
+	var story: Story = Story.new(StoryScript.new("bark lose CINNABAR: That didn’t happen.\nfight truth LAST VOW\nANNA: Done.").steps)
+	story.battle = _boss_fight("truth")
+	story.update(0.1, Vector2.ZERO, false, false)
+	_check(story.bark.is_empty(), "nothing has gone wrong yet")
+	story.battle.sentences = 1
+	story.update(0.1, Vector2.ZERO, false, false)
+	_check(story.bark.get("text") == "That didn’t happen.", "the line for losing comes when the last boss finishes a sentence")
 
 
 func _test_growth() -> void:

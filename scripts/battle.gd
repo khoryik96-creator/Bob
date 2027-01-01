@@ -57,7 +57,10 @@ const SLAM_TIME: float = 0.25
 const BOSS_PLAN: Dictionary = {"health": BOSS_HEALTH, "moves": ["slam", "charge"], "help": 3}
 ## The wind-up of every move that isn't a slam or a charge.
 const BOSS_WINDUP: float = 1.1
-const SPEAK_TIME: float = 4.5
+## How long the last boss takes to finish a sentence, for each difficulty.
+const SPEAK_TIME: Array[float] = [4.5, 4.0, 3.7]
+## Hits that stop its first sentence. Harder difficulties take one more each.
+const NERVE: int = 3
 ## A stunned boss takes this much more damage.
 const OPEN_POWER: float = 1.5
 const OPEN_TIME: float = 3.0
@@ -217,7 +220,7 @@ class Enemy:
 	var trick_wait: float = 0.0
 	## Hits since it started to speak, and how many it takes to shut it up.
 	var heard: int = 0
-	var nerve: int = 3
+	var nerve: int = NERVE
 	## Has walked on to the screen, and can't be knocked off it again.
 	var arrived: bool = false
 
@@ -316,6 +319,9 @@ var shout: String = ""
 var shout_time: float = 0.0
 ## For the story, which has something to say about all of these.
 var tricks_done: int = 0
+## Songs that healed the team, and sentences that a boss got to finish.
+var songs: int = 0
+var sentences: int = 0
 var beaten: int = 0
 var swaps: int = 0
 var dodges: int = 0
@@ -521,6 +527,7 @@ func _walk_in(kinds: Array[Kind]) -> void:
 				enemy.max_health = SHIELD_HEALTH
 			Kind.BOSS:
 				enemy.plan = fight.get("boss", BOSS_PLAN)
+				enemy.nerve = NERVE + tier
 				enemy.max_health = float(enemy.plan["health"]) * (1.0 + BOSS_PER_PLAYER * (players.size() - 1))
 		enemy.max_health += ENEMY_HEALTH_PER_GANG * (gang - 1)
 		enemy.max_health *= TIER_HEALTH[tier]
@@ -741,12 +748,17 @@ func _land(danger: Danger) -> void:
 
 ## The trick worked: the boss is hurt, and stunned for a while.
 func _trick(enemy: Enemy, text: String, share: float = TRICK_SHARE, stun: float = OPEN_TIME) -> void:
-	tricks_done += 1
-	enemy.health -= enemy.max_health * share
+	_chip(enemy, text, share)
 	enemy.windup_time = 0.0
 	enemy.lunge_time = 0.0
 	enemy.open_time = stun
 	enemy.trick_wait = TRICK_WAIT
+
+
+## Takes health off without stopping the attack.
+func _chip(enemy: Enemy, text: String, share: float) -> void:
+	tricks_done += 1
+	enemy.health -= enemy.max_health * share
 	enemy.flash_time = FLASH_TIME
 	freeze_time = maxf(freeze_time, COMBO_FREEZE)
 	_add_popup(enemy.position - Vector2(0, 120), text)
@@ -863,6 +875,7 @@ func heavy(who: int = 0) -> bool:
 	player.heavy_time = HEAVY_STARTUP
 	player.attack_wait = HEAVY_COOLDOWN
 	player.string_time = 0.0
+	player.still_time = 0.0
 	return true
 
 
@@ -913,8 +926,9 @@ func _use_prompt(player: Player) -> bool:
 func _strike(player: Player, power: float, lift: float) -> int:
 	player.swing_time = FLASH_TIME
 	var affinity: int = team[player.active]
-	var attack_power: Array = bonus["attack_power"]
-	var damage: float = ATTACK_DAMAGE * power * float(attack_power[affinity]) * (1.0 + _more(player.active, "damage"))
+	# Friends share the team's bonus, but rivals have to be equal.
+	var bonus_power: float = 1.0 if mode == Mode.ARENA else float(bonus["attack_power"][affinity])
+	var damage: float = ATTACK_DAMAGE * power * bonus_power * (1.0 + _more(player.active, "damage"))
 	damage *= 1.0 + _gift(player.active, "fee") * mini(player.streak, MAX_FEE)
 	var is_heavy: bool = lift >= HEAVY_LIFT
 	if is_heavy:
@@ -944,8 +958,12 @@ func _strike(player: Player, power: float, lift: float) -> int:
 
 
 func _sing(player: Player) -> void:
+	var song: float = _gift(player.active, "song")
+	if song <= 0.0:
+		return
+	songs += 1
 	for i: int in team.size():
-		_heal(i, _gift(player.active, "song"))
+		_heal(i, song)
 
 
 func _hit_heavily(enemy: Enemy, player: Player) -> void:
@@ -1053,7 +1071,7 @@ func _hit(enemy: Enemy, by: Player, damage: float, lift: float) -> void:
 	hits_landed += 1
 	var trick: String = enemy.plan.get("trick", "")
 	if trick == "shame" and enemy.trick_wait <= 0.0:
-		_trick(enemy, "CRACK", SHAME_SHARE, 0.0)
+		_chip(enemy, "CRACK", SHAME_SHARE)
 		enemy.trick_wait = SHAME_WAIT
 	elif trick == "interrupt" and enemy.windup_time > 0.0:
 		_interrupt(enemy)
@@ -1297,7 +1315,7 @@ func windup_of(enemy: Enemy) -> float:
 		return SLAM_WINDUP
 	if enemy.kind != Kind.BOSS or enemy.move == "charge":
 		return ENEMY_WINDUP
-	return SPEAK_TIME if enemy.move == "speak" else BOSS_WINDUP
+	return SPEAK_TIME[tier] if enemy.move == "speak" else BOSS_WINDUP
 
 
 func _next_move(enemy: Enemy) -> String:
@@ -1312,7 +1330,7 @@ func _choose_move(enemy: Enemy) -> void:
 	var lines: Array = enemy.plan.get("say", [])
 	if not lines.is_empty():
 		shout = lines[enemy.moves_made % lines.size()]
-		shout_time = SPEAK_TIME if enemy.move == "speak" else SHOUT_TIME
+		shout_time = SPEAK_TIME[tier] if enemy.move == "speak" else SHOUT_TIME
 	enemy.moves_made += 1
 
 
@@ -1338,11 +1356,12 @@ func _finish_move(enemy: Enemy, target: Player) -> void:
 			if restless.is_empty():
 				_trick(enemy, "SAFE.", TRICK_SHARE * 1.5, 2.0)
 		"speak":
-			# It got to the end. That didn't happen.
+			# It got to the end, so the whole fight starts again.
+			sentences += 1
 			enemy.health = enemy.max_health
-			enemy.nerve = 3
+			enemy.nerve = NERVE + tier
 			enemy.moves_made = 0
-			_add_popup(enemy.position - Vector2(0, 120), "That didn’t happen.")
+			_add_popup(enemy.position - Vector2(0, 120), "It starts again")
 
 
 func _fetch_coin(enemy: Enemy, delta: float) -> void:
@@ -1467,10 +1486,24 @@ func _clear_defeated() -> void:
 func _grow() -> void:
 	if not fight.has("grows"):
 		return
+	growth = clampi(1 + 98 * beaten / maxi(1, _gang_total()), 1, 99)
+
+
+func _gang_total() -> int:
 	var total: int = 0
 	for plan: Dictionary in gangs():
 		total += int(plan["grunts"]) + int(plan["brutes"]) + int(plan["shields"]) + int(plan["throwers"])
-	growth = clampi(1 + 98 * beaten / maxi(1, total), 1, 99)
+	return total
+
+
+## How much of the fight is left, from 1 to 0. If there is a boss, nobody else counts.
+func left() -> float:
+	var big: Enemy = boss()
+	if big != null:
+		return big.health / big.max_health
+	if intro or fight.has("boss"):
+		return 1.0
+	return maxf(0.0, 1.0 - float(beaten) / maxi(1, _gang_total()))
 
 
 ## Winning ends the level, so nobody has to run around for the last coins first.
