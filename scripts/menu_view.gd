@@ -76,8 +76,9 @@ static func _draw_charm(on: Node2D, menu: Menu, i: int, box: Rect2) -> void:
 	var level: int = menu.progress.owned.get(id, 0)
 	on.draw_rect(Rect2(box.position + Vector2(12, 8), Vector2(18, 18)), Progress.RARITY_COLORS[charm["rarity"]])
 	_say(on, box.position + Vector2(42, 24), charm["name"], 18, Color.WHITE if level > 0 else Color(1, 1, 1, 0.6))
-	_say(on, box.position + Vector2(290, 24), Progress.RARITY_NAMES[charm["rarity"]], 15, Progress.RARITY_COLORS[charm["rarity"]])
-	_say(on, box.position + Vector2(385, 24), charm["text"] + ", " + _effect(menu.progress, id), 15, Color(1, 1, 1, 0.75))
+	_say(on, box.position + Vector2(258, 24), Progress.RARITY_NAMES[charm["rarity"]], 15, Progress.RARITY_COLORS[charm["rarity"]])
+	_say(on, box.position + Vector2(342, 15), charm["text"], 13, Color(1, 1, 1, 0.8))
+	_say(on, box.position + Vector2(342, 31), effect(menu.progress, id), 13, Color(GOLD, 0.8))
 	if level > 0:
 		var worn: String = "  (on)" if menu.progress.worn.has(id) else ""
 		_say(on, box.position + Vector2(645, 24), "Level %d%s" % [level, worn], 15, Color.WHITE)
@@ -104,16 +105,10 @@ static func _draw_creature(on: Node2D, menu: Menu, i: int, box: Rect2) -> void:
 		_say(on, box.position + Vector2(800, 24), "In team", 15, CHOSEN)
 
 
-static func _effect(progress: Progress, id: String) -> String:
+## A share is written as a percentage.
+static func effect(progress: Progress, id: String) -> String:
 	var amount: float = progress.amount(id)
-	match Progress.CHARMS[id]["stat"]:
-		"health":
-			return "+%d" % roundi(amount)
-		"healing":
-			return "%.1f a second" % amount
-		"guard":
-			return "-%d%%" % roundi(amount * 100.0)
-	return "+%d%%" % roundi(amount * 100.0)
+	return Progress.CHARMS[id]["effect"] % roundi(amount * 100.0 if amount < 1.0 else amount)
 
 
 static func _say(on: Node2D, at: Vector2, text: String, size: int, color: Color) -> void:

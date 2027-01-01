@@ -25,32 +25,84 @@ const OLD_LEVELS: Dictionary = {"scene1": "1_1", "street": "street_1", "boss": "
 ## How often a boss drops its own charm instead, for each difficulty.
 const OWN_ODDS: Array[float] = [0.15, 0.25, 0.4]
 const MAX_LEVEL: int = 3
-## Each level above the first adds this share of the charm's effect.
-const LEVEL_BONUS: float = 0.5
 ## Crowns for a charm that can't get any better.
 const SPARE_CROWNS: Array[int] = [10, 30, 100, 300]
 
-## "stat" is one of: damage, speed, guard, crowns (shares), health (points) or healing (points a second).
+## What each of them does is in battle.gd, under the name in "does". There is one amount for each level.
 const CHARMS: Dictionary = {
-	"fork": {"name": "Bent Fork", "rarity": Rarity.COMMON, "stat": "damage", "amount": 0.1, "text": "Hits harder"},
-	"cape": {"name": "Tea Towel Cape", "rarity": Rarity.COMMON, "stat": "speed", "amount": 0.08, "text": "Walks faster"},
-	"crust": {"name": "Stale Crust", "rarity": Rarity.COMMON, "stat": "health", "amount": 15.0, "text": "More health"},
-	"button": {"name": "Shirt Button", "rarity": Rarity.RARE, "stat": "crowns", "amount": 0.25, "text": "More crowns"},
-	"umbrella": {"name": "Guard’s Umbrella", "rarity": Rarity.RARE, "stat": "guard", "amount": 0.12, "text": "Hurts less"},
-	"ropes": {"name": "Two Equal Ropes", "rarity": Rarity.EPIC, "stat": "damage", "amount": 0.25, "text": "Hits much harder"},
-	"teacup": {"name": "Bottomless Teacup", "rarity": Rarity.LEGENDARY, "stat": "healing", "amount": 1.5, "text": "Heals all the time"},
-	"crown": {"name": "Somebody Else’s Crown", "rarity": Rarity.LEGENDARY, "stat": "crowns", "amount": 1.0, "text": "Double crowns"},
+	"fork": {
+		"name": "Bent Fork", "rarity": Rarity.COMMON, "does": "poke", "amounts": [15.0, 22.0, 30.0],
+		"text": "Every eighth hit is a poke in the bottom.", "effect": "They jump, and it hurts: %d damage",
+	},
+	"cape": {
+		"name": "Tea Towel Cape", "rarity": Rarity.COMMON, "does": "landing", "amounts": [10.0, 15.0, 20.0],
+		"text": "You land like a hero. The others just land.", "effect": "Jump, and they fall over: %d damage",
+	},
+	"crust": {
+		"name": "Stale Crust", "rarity": Rarity.COMMON, "does": "crust", "amounts": [14.0, 11.0, 8.0],
+		"text": "Too hard to eat. Too hard to break.", "effect": "Stops one hit every %d seconds",
+	},
+	"button": {
+		"name": "Shirt Button", "rarity": Rarity.RARE, "does": "bonk", "amounts": [10.0, 8.0, 6.0],
+		"text": "Two of them think it’s a crown. Bonk.", "effect": "They bump heads every %d seconds",
+	},
+	"umbrella": {
+		"name": "Guard’s Umbrella", "rarity": Rarity.RARE, "does": "umbrella", "amounts": [6.0, 5.0, 4.0],
+		"text": "If it falls on you, it lands on somebody else.", "effect": "Opens again after %d seconds",
+	},
+	"ropes": {
+		"name": "Two Equal Ropes", "rarity": Rarity.EPIC, "does": "tied", "amounts": [0.3, 0.45, 0.6],
+		"text": "They’re tied together. Hit one, hurt two.", "effect": "The other one feels %d%% of it",
+	},
+	"teacup": {
+		"name": "Bottomless Teacup", "rarity": Rarity.LEGENDARY, "does": "spill", "amounts": [12.0, 18.0, 24.0],
+		"text": "It’s never empty, so it spills. They slip.", "effect": "Dodge to spill some: %d damage",
+	},
+	"crown": {
+		"name": "Somebody Else’s Crown", "rarity": Rarity.LEGENDARY, "does": "tax", "amounts": [2.0, 3.0, 4.0],
+		"text": "Everybody bows first. Then come the taxes.", "effect": "Extra crowns when one falls: %d",
+	},
 	# One for each chapter. Only that boss has it.
-	"shovel": {"name": "The Mayor’s Shovel", "rarity": Rarity.EPIC, "stat": "damage", "amount": 0.3, "text": "Hits much harder", "chapter": 1},
-	"hat": {"name": "Harbour Master’s Hat", "rarity": Rarity.EPIC, "stat": "crowns", "amount": 0.5, "text": "More crowns", "chapter": 2},
-	"spoon": {"name": "Silver Spoon", "rarity": Rarity.EPIC, "stat": "health", "amount": 40.0, "text": "More health", "chapter": 3},
-	"sandwich": {"name": "Half a Sandwich", "rarity": Rarity.EPIC, "stat": "healing", "amount": 1.0, "text": "Heals all the time", "chapter": 4},
-	"tall_hat": {"name": "A Very Tall Hat", "rarity": Rarity.EPIC, "stat": "speed", "amount": 0.25, "text": "Walks much faster", "chapter": 5},
-	"tomato": {"name": "The Last Tomato", "rarity": Rarity.EPIC, "stat": "damage", "amount": 0.35, "text": "Hits much harder", "chapter": 6},
-	"susan": {"name": "Susan", "rarity": Rarity.LEGENDARY, "stat": "crowns", "amount": 1.5, "text": "She knows other coins", "chapter": 7},
-	"scissors": {"name": "Running Scissors", "rarity": Rarity.LEGENDARY, "stat": "damage", "amount": 0.5, "text": "I’M ALIVE", "chapter": 8},
-	"jumper": {"name": "A Very Small Jumper", "rarity": Rarity.LEGENDARY, "stat": "guard", "amount": 0.3, "text": "Somebody made it for you", "chapter": 9},
-	"tea": {"name": "The Second Cup", "rarity": Rarity.LEGENDARY, "stat": "healing", "amount": 2.5, "text": "Still warm", "chapter": 10},
+	"shovel": {
+		"name": "The Mayor’s Shovel", "rarity": Rarity.EPIC, "does": "plant", "amounts": [2.0, 3.0, 4.0], "chapter": 1,
+		"text": "Heavy attacks plant them. Head first.", "effect": "They’re stuck for %d seconds",
+	},
+	"hat": {
+		"name": "Harbour Master’s Hat", "rarity": Rarity.EPIC, "does": "fine", "amounts": [1.0, 2.0, 3.0], "chapter": 2,
+		"text": "Hitting you isn’t free.", "effect": "Crowns they owe you for each hit: %d",
+	},
+	"spoon": {
+		"name": "Silver Spoon", "rarity": Rarity.EPIC, "does": "soup", "amounts": [6.0, 5.0, 4.0], "chapter": 3,
+		"text": "They all bring soup. Nobody knows why.", "effect": "One in %d leaves food behind",
+	},
+	"sandwich": {
+		"name": "Half a Sandwich", "rarity": Rarity.EPIC, "does": "lunch", "amounts": [20.0, 15.0, 10.0], "chapter": 4,
+		"text": "Somebody takes it, and goes home.", "effect": "One of them leaves every %d seconds",
+	},
+	"tall_hat": {
+		"name": "A Very Tall Hat", "rarity": Rarity.EPIC, "does": "decoy", "amounts": [0.2, 0.3, 0.4], "chapter": 5,
+		"text": "They’re aiming for the hat.", "effect": "%d%% of their attacks miss you",
+	},
+	"tomato": {
+		"name": "The Last Tomato", "rarity": Rarity.EPIC, "does": "tomato", "amounts": [6.0, 5.0, 4.0], "chapter": 6,
+		"text": "It’s never the last one.", "effect": "Hits whoever is biggest every %d seconds",
+	},
+	"susan": {
+		"name": "Susan", "rarity": Rarity.LEGENDARY, "does": "susan", "amounts": [10.0, 8.0, 6.0], "chapter": 7,
+		"text": "She came back. She brought friends.", "effect": "Rolls right through them every %d seconds",
+	},
+	"scissors": {
+		"name": "Running Scissors", "rarity": Rarity.LEGENDARY, "does": "cut", "amounts": [20.0, 30.0, 40.0], "chapter": 8,
+		"text": "I’M ALIVE", "effect": "Dodge through them: %d damage",
+	},
+	"jumper": {
+		"name": "A Very Small Jumper", "rarity": Rarity.LEGENDARY, "does": "bounce", "amounts": [0.3, 0.4, 0.5], "chapter": 9,
+		"text": "So soft that they bounce off you.", "effect": "Hits hurt %d%% less",
+	},
+	"tea": {
+		"name": "The Second Cup", "rarity": Rarity.LEGENDARY, "does": "rest", "amounts": [12.0, 18.0, 24.0], "chapter": 10,
+		"text": "Still warm. Take your time.", "effect": "Standing still heals %d a second",
+	},
 }
 
 var crowns: int = 0
@@ -85,9 +137,9 @@ func _join_after_the_end() -> void:
 			join(id)
 
 
-## Crowns picked up in a fight, after the difficulty and charms. Returns what was added.
+## Crowns picked up in a fight, after the difficulty. Returns what was added.
 func bank(coins: int, tier: int = 0) -> int:
-	var earned: int = roundi(coins * TIER_CROWNS[tier] * (1.0 + stat("crowns")))
+	var earned: int = coins * TIER_CROWNS[tier]
 	crowns += earned
 	return earned
 
@@ -183,22 +235,16 @@ func wear(id: String) -> bool:
 	return true
 
 
+## At the level it has now, or at the first one if it isn't owned.
 func amount(id: String) -> float:
-	return float(CHARMS[id]["amount"]) * (1.0 + LEVEL_BONUS * (maxi(int(owned.get(id, 1)), 1) - 1))
+	return CHARMS[id]["amounts"][clampi(int(owned.get(id, 1)), 1, MAX_LEVEL) - 1]
 
 
-func stat(name: String) -> float:
-	var total: float = 0.0
-	for id: String in worn:
-		if CHARMS[id]["stat"] == name:
-			total += amount(id)
-	return total
-
-
+## What the charms that are on do, and how much of it.
 func perks() -> Dictionary:
 	var all: Dictionary = {}
-	for name: String in ["damage", "speed", "health", "guard", "healing"]:
-		all[name] = stat(name)
+	for id: String in worn:
+		all[CHARMS[id]["does"]] = amount(id)
 	return all
 
 
