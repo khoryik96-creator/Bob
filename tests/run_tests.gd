@@ -1116,6 +1116,10 @@ func _test_moving_charms() -> void:
 	_check(near.health == 990.0 and far.health == 1000.0 and _has_popup(cape, "Ta-da!"), "a landing knocks over everybody near")
 	cape._land_like_a_hero(cape.players[0])
 	_check(near.health == 990.0, "but not all the time")
+	cape.charm_waits.clear()
+	near.health = 0.0
+	cape._land_like_a_hero(cape.players[0])
+	_check(float(cape.charm_waits.get("landing", 0.0)) == 0.0, "and not for somebody who is beaten already")
 	var scissors: Battle = _wearing("cut", 20.0)
 	var cut: Battle.Enemy = _small(scissors, Vector2(70, 0))
 	scissors.players[0].move = Vector2.RIGHT
@@ -1174,6 +1178,11 @@ func _test_safe_charms() -> void:
 	_check(fine.coins == 0 and fine.enemies[0].owes == 3, "hitting you isn't free, but nobody pays just for that")
 	fine.damage_player(fine.players[0], 10.0)
 	_check(fine.enemies[0].owes == 3, "and nobody pays for your own mistakes")
+	for i: int in 20:
+		fine.health[0] = 100.0
+		fine.damage_player(fine.players[0], 1.0, fine.enemies[0])
+	_check(fine.enemies[0].owes == Battle.MAX_OWED[0], "nobody owes more than they can carry")
+	fine.enemies[0].owes = 3
 	fine.enemies[0].health = 0.0
 	fine._clear_defeated()
 	_check(fine.coins + fine.pickups.size() == 4, "it pays when it is beaten")
@@ -1186,6 +1195,12 @@ func _test_safe_charms() -> void:
 		umbrella._land(umbrella.dangers[-1])
 		_check(umbrella.health[0] == [100.0, 90.0][i], "the umbrella stops what falls, and then it has to open again")
 	_check(unlucky.health == 975.0 and thrower.health == 1000.0, "it lands on whoever is nearest")
+	umbrella.set_team(["PIP"])
+	umbrella.charm_waits.clear()
+	umbrella.players[0].invulnerable_time = 0.0
+	umbrella._add_danger(thrower, umbrella.players[0].position, 10.0)
+	umbrella._land(umbrella.dangers[-1])
+	_check(thrower.health < 1000.0 and not umbrella.charm_waits.has("umbrella"), "Pip doesn't need an umbrella")
 
 
 func _test_charms_by_themselves() -> void:
@@ -1198,6 +1213,11 @@ func _test_charms_by_themselves() -> void:
 	_check(one.health == 985.0 and two.health == 985.0 and one.knockback.x > 0.0 and two.knockback.x < 0.0, "bonk")
 	_run(button, 0.5)
 	_check(absf(one.position.x - two.position.x) < 60.0, "in the middle")
+	var deep: Battle = _wearing("bonk", 10.0)
+	var back: Battle.Enemy = _small(deep, Vector2(200, -80))
+	var front: Battle.Enemy = _small(deep, Vector2(200, 80))
+	_run(deep, 0.5)
+	_check(back.position.distance_to(front.position) < 60.0, "also from the back and the front of the street")
 	_check(one.health == 985.0, "not all the time")
 	var crown: Battle = _wearing("tax", 2.0)
 	var bowing: Battle.Enemy = _small(crown, Vector2(200, 0))
@@ -1223,14 +1243,13 @@ func _test_charms_by_themselves() -> void:
 	_check(rolled.health == 980.0 and aside.health == 1000.0 and rolled.owes == 1 and aside.owes == 0, "Susan rolls over everybody in her way")
 	_check(susan.susan == Vector2.INF, "and leaves")
 	var spoon: Battle = _wearing("soup", 6.0)
-	spoon.beaten = 4
-	for i: int in 2:
-		var full: int = spoon.pickups.filter(func(pickup: Battle.Pickup) -> bool: return pickup.loot == Battle.Loot.FOOD).size()
-		_check(full == 0, "no soup yet")
+	spoon.rng.seed = 4
+	_small(spoon, Vector2(300, 0))
+	for i: int in 300:
 		_small(spoon, Vector2(300, 0)).health = 0.0
-		_small(spoon, Vector2(300, 0))
-		spoon._clear_defeated()
-	_check(spoon.pickups.any(func(pickup: Battle.Pickup) -> bool: return pickup.loot == Battle.Loot.FOOD), "every sixth one brings soup")
+	spoon._clear_defeated()
+	var bowls: int = spoon.pickups.filter(func(pickup: Battle.Pickup) -> bool: return pickup.loot == Battle.Loot.FOOD).size()
+	_check(bowls > 30 and bowls < 75, "about one in six brings soup, from the first one on")
 
 
 func _test_where_charms_work() -> void:

@@ -124,6 +124,8 @@ const REST_AFTER: float = 0.6
 const REST_HURT_WAIT: float = 2.0
 ## How often each kind of enemy can be robbed.
 const POCKETS: Array[int] = [1, 3, 8, 1, 1]
+## The most that each kind can owe, so that nobody gets rich from one enemy.
+const MAX_OWED: Array[int] = [6, 10, 30, 6, 6]
 const HONK_KNOCKBACK: float = 620.0
 const MAX_FEE: int = 12
 const LEVEL_SPEED: float = 0.006
@@ -897,7 +899,7 @@ func _update_charms(delta: float) -> void:
 	for enemy: Enemy in enemies:
 		if charm("tax") > 0.0 and enemy.arrived and not enemy.has_bowed and enemy.kind != Kind.BOSS:
 			enemy.has_bowed = true
-			enemy.owes += int(charm("tax"))
+			_owe(enemy, int(charm("tax")))
 			_stop_still(enemy, BOW_TIME, "Your Majesty!")
 	var small: Array[Enemy] = enemies.filter(_can_be_scared)
 	if not small.is_empty() and _use_charm("lunch", charm("lunch")):
@@ -923,9 +925,9 @@ func _bump_heads() -> void:
 	var middle: Vector2 = (pair[0].position + pair[1].position) * 0.5
 	_remark(middle - Vector2(0, 50), "Ooh, a crown! Bonk.")
 	for enemy: Enemy in pair:
-		var side: float = signf(middle.x - enemy.position.x)
+		_fling(enemy, 0.0, 0.0, FINISHER_LIFT)
 		# Just fast enough to meet in the middle.
-		_fling(enemy, side, sqrt(2.0 * KNOCKBACK_FRICTION * absf(middle.x - enemy.position.x)), FINISHER_LIFT)
+		enemy.knockback = enemy.position.direction_to(middle) * sqrt(2.0 * KNOCKBACK_FRICTION * enemy.position.distance_to(middle))
 		_damage_enemy(enemy, BONK_DAMAGE, -1)
 
 
@@ -958,7 +960,7 @@ func _update_susan(delta: float) -> void:
 		if met_susan.has(enemy) or not _is_here(enemy) or gap.x > SUSAN_REACH.x or gap.y > SUSAN_REACH.y:
 			continue
 		met_susan.append(enemy)
-		enemy.owes += 1
+		_owe(enemy, 1)
 		_damage_enemy(enemy, SUSAN_DAMAGE, -1)
 		if not _is_big(enemy):
 			_fling(enemy, 1.0, COMBO_KNOCKBACK, FINISHER_LIFT)
@@ -1012,11 +1014,11 @@ func _land_like_a_hero(player: Player) -> void:
 	_knock_over(near, player, charm("landing"))
 
 
-## Close to the player, on both sides.
+## Still standing, and close to the player, on both sides.
 func _around(player: Player) -> Array[Enemy]:
 	return enemies.filter(func(enemy: Enemy) -> bool:
 		var gap: Vector2 = (enemy.position - player.position).abs()
-		return not enemy.waiting and enemy.can_be_hit() and gap.x <= MORNING_RANGE.x and gap.y <= MORNING_RANGE.y)
+		return enemy.health > 0.0 and not enemy.waiting and enemy.can_be_hit() and gap.x <= MORNING_RANGE.x and gap.y <= MORNING_RANGE.y)
 
 
 ## Small ones fall over, and big ones are only hurt.
@@ -1025,6 +1027,10 @@ func _knock_over(near: Array[Enemy], player: Player, damage: float) -> void:
 		_damage_enemy(enemy, damage, team[player.active])
 		if not _is_big(enemy):
 			_throw(enemy, player, FINISHER_LIFT)
+
+
+func _owe(enemy: Enemy, crowns: int) -> void:
+	enemy.owes = mini(enemy.owes + crowns, MAX_OWED[enemy.kind])
 
 
 ## Still standing, and where everybody can see it.
@@ -1100,18 +1106,18 @@ func _land(danger: Danger) -> void:
 			continue
 		if player.height > JUMP_CLEARS or player.invulnerable_time > 0.0:
 			continue
+		var returned: float = _gift(player.active, "returns")
+		if returned > 0.0 and enemies.has(danger.source):
+			_add_popup(player.position, "Returned")
+			_damage_enemy(danger.source, returned, team[player.active])
+			player.invulnerable_time = HURT_INVULNERABLE
+			continue
 		if _use_charm("umbrella", charm("umbrella")):
 			_remark(player.position - Vector2(0, 40), "Not on me")
 			player.invulnerable_time = HURT_INVULNERABLE
 			var unlucky: Enemy = _nearest_enemy(player.position)
 			if unlucky != null:
 				_damage_enemy(unlucky, UMBRELLA_DAMAGE, -1)
-			continue
-		var returned: float = _gift(player.active, "returns")
-		if returned > 0.0 and enemies.has(danger.source):
-			_add_popup(player.position, "Returned")
-			_damage_enemy(danger.source, returned, team[player.active])
-			player.invulnerable_time = HURT_INVULNERABLE
 			continue
 		if damage_player(player, danger.damage, danger.source) and danger.ties and not player.down:
 			player.tied_time = TIED_TIME
@@ -1479,7 +1485,7 @@ func damage_player(player: Player, amount: float, source: Enemy = null) -> bool:
 	player.streak = 0
 	if source != null and enemies.has(source):
 		if charm("fine") > 0.0:
-			source.owes += int(charm("fine"))
+			_owe(source, int(charm("fine")))
 			_remark(player.position - Vector2(0, 80), "You’ll pay for that")
 		if charm("bounce") > 0.0 and not _is_big(source) and source.position.distance_to(player.position) < BOUNCE_RANGE:
 			_throw(source, player, FINISHER_LIFT)
@@ -1981,7 +1987,7 @@ func _clear_defeated() -> void:
 			enemies.remove_at(i)
 			_scare_the_next(enemy)
 			beaten += 1
-			if charm("soup") > 0.0 and beaten % int(charm("soup")) == 0:
+			if charm("soup") > 0.0 and rng.randf() < 1.0 / charm("soup"):
 				_add_pickup(enemy.position, Loot.FOOD)
 				_remark(enemy.position, "Soup!")
 			_grow()

@@ -71,6 +71,7 @@ The numbers are in `scripts/creatures.gd`. With more players than creatures, two
 - You can wear three at once. They work for everybody in the team, but not in the arena, in the first lesson, or in the fights that Sir Aldric has in the story. Playing his bosses from the map is fine.
 - Common, rare and epic charms are for sale. Legendary ones only come from bosses.
 - Every boss also has one charm of its own, which nobody else drops.
+- Some charms make enemies owe you crowns, which they leave behind when beaten. A small enemy never owes more than 6, a big one 10, and a boss 30.
 - A second copy makes a charm stronger, up to level 3. Spare copies turn into crowns.
 - The list, prices, amounts and odds are at the top of `scripts/progress.gd`.
 
