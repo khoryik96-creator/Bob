@@ -24,7 +24,7 @@ prop plank4 - #7a5a3a 96x26 1050 425
 prop plank5 - #7a5a3a 96x26 1150 425
 prop plank6 - #7a5a3a 96x26 1250 425
 prop tree - #3f6b3a 46x190 90 320
-actor cat CINNABAR #ffb02e 32x42 245 415
+actor cat CINNABAR #ffb02e 36x44 245 415
 actor guard GUARD #6d7fa8 36x50 360 400
 actor guard2 SECOND_GUARD #56668c 36x50 130 395
 actor aldric ALDRIC #e8ecf5 40x56 1500 400
@@ -34,7 +34,7 @@ actor tobin TOBIN #9a8f7a 30x42 985 405
 actor mule MULE #8a7f74 62x50 905 405
 prop cart - #a5763f 70x40 845 400
 actor crowd1 BOY #7ba05b 26x34 420 345
-actor pup PUPPY #8a5a3c 28x22 1420 410
+actor pup PUPPY #8a5a3c 29x33 1420 410
 
 # ---------- 1. The poster ----------
 book closed

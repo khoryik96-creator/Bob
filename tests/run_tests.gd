@@ -1,9 +1,12 @@
 extends SceneTree
 ## Run with: godot --headless --path . --script res://tests/run_tests.gd
 
+const Art = preload("res://scripts/art.gd")
 const Battle = preload("res://scripts/battle.gd")
+const BattleView = preload("res://scripts/battle_view.gd")
 const Bot = preload("res://tests/bot.gd")
 const Rules = preload("res://scripts/combat_rules.gd")
+const Cast = preload("res://scripts/cast.gd")
 const Main = preload("res://scripts/main.gd")
 const Menu = preload("res://scripts/menu.gd")
 const MenuView = preload("res://scripts/menu_view.gd")
@@ -85,6 +88,7 @@ func _initialize() -> void:
 	_test_safe_charms()
 	_test_charms_by_themselves()
 	_test_where_charms_work()
+	_test_character_art()
 	_test_tiers()
 	_test_boss_slam()
 	_test_boss_calls_help()
@@ -864,7 +868,7 @@ func _test_crumble() -> void:
 func _test_pictures() -> void:
 	var story: Story = _story("picture sunny | A field.\nANNA: Hi.\npicture off\nANNA: Bye.")
 	_check(story.picture == "sunny" and story.picture_note == "A field.", "a still stays up while people talk")
-	_check(StoryView._picture("there_is_no_such_picture") == null, "missing art is not an error")
+	_check(Art.texture(StoryView.PICTURES % "there_is_no_such_picture") == null, "missing art is not an error")
 	story.press()
 	story.press()
 	_check(story.picture == "", "then it goes away")
@@ -1293,6 +1297,32 @@ func _test_where_charms_work() -> void:
 	for i: int in 2:
 		words._add_popup(Vector2(100, 0), "+2 crowns")
 	_check(words.popups.size() == 5, "but crowns are always counted")
+
+
+func _test_character_art() -> void:
+	for id: String in Cast.PICTURES:
+		var info: Dictionary = Cast.PICTURES[id]
+		var picture: Texture2D = Art.texture(Art.FILE % info["file"])
+		_check(picture != null, "there is a picture of " + id)
+		if picture == null:
+			continue
+		var frames: int = int(info.get("steps", 0)) + 1
+		_check(picture.get_width() % frames == 0, "every step is as wide as the others: " + id)
+		if Cast.PEOPLE.has(id):
+			var size: Vector2 = Cast.size(id)
+			var shape: float = float(picture.get_width()) / frames / picture.get_height()
+			_check(absf(shape - size.x / size.y) < 0.08, "the picture has the shape that the game expects: " + id)
+	for name: String in Cast.SAME_AS:
+		_check(Cast.picture(name) == Cast.SAME_AS[name], "a name can borrow a picture: " + name)
+	_check(Cast.picture("GREAT VOW") == "KNIGHT" and Cast.picture("MRS PIKE") == "", "and the rest have none yet")
+	_check(BattleView.picture_of("CINNABAR") == "CINNABAR_DISGUISE", "the cat fights in disguise")
+	_check(BattleView.picture_of("CINNABAR", true) == "CINNABAR" and Cast.picture("CINNABAR") == "CINNABAR", "but not in the story")
+	_check(Cast.zoomed(Vector2(30, 40)).y == 40.0 * Cast.ZOOM and Cast.zoomed(Vector2(150, 220)).y == 220.0, "giants don't grow any more")
+	var who: Battle.Player = Battle.Player.new()
+	_check(Art.walked(who, Vector2(50, 50)) < 0.0, "whoever doesn't move isn't walking")
+	_check(Art.walked(who, Vector2(40, 50)) == 10.0 and Art.walked(who, Vector2(30, 50)) == 20.0, "walking to the left is walking, too")
+	_check(is_equal_approx(Art.walked(who, Vector2(33, 46)), 25.0), "and so is every diagonal")
+	_check(Cast.zoomed(Cast.size("ALL_THE_VOWS")).y > Cast.zoomed(Cast.size("THE_VOWS")).y, "all of them are bigger than some of them")
 
 
 func _test_tiers() -> void:

@@ -1,6 +1,8 @@
 extends RefCounted
 ## Placeholder drawing for the map, the shop and the team page.
 
+const Art = preload("res://scripts/art.gd")
+const BattleView = preload("res://scripts/battle_view.gd")
 const Creatures = preload("res://scripts/creatures.gd")
 const Cast = preload("res://scripts/cast.gd")
 const Levels = preload("res://scripts/levels.gd")
@@ -93,7 +95,11 @@ static func _draw_creature(on: Node2D, menu: Menu, i: int, box: Rect2) -> void:
 	var id: String = menu.progress.creatures[i]
 	var info: Dictionary = Creatures.info(id)
 	var in_team: bool = menu.progress.team.has(id)
-	on.draw_rect(Rect2(box.position + Vector2(12, 8), Vector2(18, 18)), Cast.color(id))
+	var picture: String = BattleView.picture_of(id)
+	if picture != "":
+		Art.draw(on, picture, box.position + Vector2(21, 33), 31.0, 1.0)
+	else:
+		on.draw_rect(Rect2(box.position + Vector2(12, 8), Vector2(18, 18)), Cast.color(id))
 	_say(on, box.position + Vector2(42, 24), info["name"], 18, Color.WHITE if in_team else Color(1, 1, 1, 0.55))
 	_say(on, box.position + Vector2(245, 24), Rules.NAMES[info["affinity"]], 15, Rules.COLORS[info["affinity"]].lightened(0.2))
 	_say(on, box.position + Vector2(310, 15), info["text"], 13, Color(1, 1, 1, 0.8))

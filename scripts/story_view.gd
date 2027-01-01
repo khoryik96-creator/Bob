@@ -1,7 +1,9 @@
 extends RefCounted
-## Placeholder drawing for a scene: coloured squares, speech bubbles and cards.
+## Drawing for a scene: the people in it, speech bubbles and cards.
 
+const Art = preload("res://scripts/art.gd")
 const Battle = preload("res://scripts/battle.gd")
+const Cast = preload("res://scripts/cast.gd")
 const Story = preload("res://scripts/story.gd")
 
 ## Put "name.png" here and it replaces the placeholder for "picture name".
@@ -14,9 +16,7 @@ const BUBBLE_WIDTH: float = 380.0
 ## Wider and lower during a fight, so that bubbles hide less of it.
 const BARK_WIDTH: float = 470.0
 ## The top of the cat's head, on the chair where it watches the fights.
-const CAT_HEAD: Vector2 = Vector2(908, 222)
-
-static var _loaded: Dictionary = {}
+const CAT_HEAD: Vector2 = Vector2(906, 178)
 
 
 static func draw_world(on: Node2D, story: Story) -> void:
@@ -39,11 +39,18 @@ static func draw_world(on: Node2D, story: Story) -> void:
 
 
 static func _draw_actor(on: Node2D, who: Story.Actor, camera_x: float) -> void:
-	var size: Vector2 = Vector2(who.size.y, who.size.x * 0.7) if who.lying else who.size
+	var full: Vector2 = who.size if who.is_prop else Cast.zoomed(who.size)
+	var size: Vector2 = Vector2(full.y, full.x * 0.7) if who.lying else full
 	var ground: Vector2 = who.position - Vector2(camera_x, 0)
 	var feet: Vector2 = ground - Vector2(0, who.height)
 	if not who.is_prop:
-		on.draw_rect(Rect2(ground - Vector2(size.x * 0.5, 4), Vector2(size.x, 8)), Color(0, 0, 0, 0.3))
+		Art.draw_oval(on, ground, Vector2(size.x, 10), Color(0, 0, 0, 0.3))
+	var picture: String = "" if who.is_prop else Cast.picture(who.name)
+	if picture != "":
+		var walked: float = Art.walked(who, who.position)
+		Art.draw(on, picture, feet, full.y, who.face, Color.WHITE, PI * 0.5 if who.lying else 0.0, walked)
+		_centred(on, feet + Vector2(0, 20), who.name, 13, Color(1, 1, 1, 0.8))
+		return
 	on.draw_rect(Rect2(feet - Vector2(size.x * 0.5, size.y), size), who.color)
 	if who.is_prop:
 		return
@@ -55,7 +62,7 @@ static func _draw_actor(on: Node2D, who: Story.Actor, camera_x: float) -> void:
 
 ## A still that fills the space without being stretched. Until the art exists, a frame says what goes there.
 static func _draw_picture(on: Node2D, story: Story, space: Rect2) -> void:
-	var texture: Texture2D = _picture(story.picture)
+	var texture: Texture2D = Art.texture(PICTURES % story.picture)
 	if texture != null:
 		var size: Vector2 = texture.get_size()
 		var part: Vector2 = space.size / maxf(space.size.x / size.x, space.size.y / size.y)
@@ -68,16 +75,6 @@ static func _draw_picture(on: Node2D, story: Story, space: Rect2) -> void:
 	_centred(on, middle - Vector2(0, lines.size() * 15.0 + 20.0), "PICTURE: " + story.picture, 15, Color(1, 0.8, 0.4))
 	for i: int in lines.size():
 		_centred(on, middle + Vector2(0, (i - lines.size() * 0.5) * 30.0 + 22.0), lines[i], 22, Color.WHITE)
-
-
-static func _picture(name: String) -> Texture2D:
-	if not _loaded.has(name):
-		_loaded[name] = null
-		if FileAccess.file_exists(PICTURES % name):
-			var image: Image = Image.load_from_file(ProjectSettings.globalize_path(PICTURES % name))
-			if image != null:
-				_loaded[name] = ImageTexture.create_from_image(image)
-	return _loaded[name]
 
 
 ## Under the fade and the words.
@@ -162,7 +159,7 @@ static func actor_head(story: Story, who: String) -> Vector2:
 	var actor: Story.Actor = story.actor_named(who)
 	if actor == null:
 		return Vector2.INF
-	return _on_screen(actor.position - Vector2(story.camera_x, actor.size.y + actor.height))
+	return _on_screen(actor.position - Vector2(story.camera_x, Cast.zoomed(actor.size).y + actor.height))
 
 
 ## The same during a fight, where only the fighters, the boss and the cat are drawn.
@@ -174,14 +171,19 @@ static func fighter_head(story: Story, who: String) -> Vector2:
 		return actor_head(story, who)
 	var boss: Battle.Enemy = battle.boss()
 	if boss != null and who == story.enemy_name:
-		return _on_screen(boss.position - Vector2(battle.camera_x, 150.0 + boss.height))
+		return _on_screen(boss.position - Vector2(battle.camera_x, boss_size(boss).y + boss.height))
 	if who == "CINNABAR" and is_cat_watching(battle):
 		return CAT_HEAD
 	for player: Battle.Player in battle.players:
 		var id: String = battle.names[player.active] if player.active < battle.names.size() else ""
 		if id == who or id == "SIR_ALDRIC" and who == "CINNABAR":
-			return _on_screen(player.position - Vector2(battle.camera_x, 60.0 + player.height))
+			return _on_screen(player.position - Vector2(battle.camera_x, Cast.zoomed(Cast.size(id)).y + 6.0 + player.height))
 	return Vector2.INF
+
+
+## A giant suit of armour, or whoever it pretends to be.
+static func boss_size(boss: Battle.Enemy) -> Vector2:
+	return Cast.size(boss.plan["looks"]) * 3.0 if boss.plan.has("looks") else Vector2(157, 220)
 
 
 ## Unless it is fighting, or sitting inside the armour.

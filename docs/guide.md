@@ -1,6 +1,6 @@
 # Guide
 
-A side-on 2D brawler prototype in Godot 4.8 (GDScript). Characters are coloured squares for now.
+A side-on 2D brawler prototype in Godot 4.8 (GDScript). Whoever has no picture yet is a coloured square.
 
 ## Play
 
@@ -195,6 +195,15 @@ Scenes are in `story/`, as `chapter_scene.txt`. Their names and order are in `sc
 | `fight id NAME` | A fight from `scripts/fights.gd`. The scene goes on once it is won. |
 
 Press Tab twice to skip a scene.
+
+## Pictures of characters
+
+- They go in `art/`, as PNGs without a background, cut off right at the feet.
+- `PICTURES` in `scripts/cast.gd` says who has one. Everybody else is a coloured square, in the colour and size given there.
+- With `"steps": 6`, the file is one row of seven equal frames: standing, then six steps. Without it, one picture rocks from side to side while walking.
+- Pictures look to the right. If one looks to the left, add `"faces": -1.0`.
+- The empty knights all share one picture, in different sizes and colours. So do the Vows.
+- Cinnabar wears a fake moustache in the team, but not in the story.
 
 ## Test
 

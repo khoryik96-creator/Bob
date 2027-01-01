@@ -1,6 +1,7 @@
 extends RefCounted
-## Placeholder drawing for a fight: every character is a coloured square for now.
+## Drawing for a fight. Whoever has no picture yet is a coloured square.
 
+const Art = preload("res://scripts/art.gd")
 const Battle = preload("res://scripts/battle.gd")
 const Cast = preload("res://scripts/cast.gd")
 const Rules = preload("res://scripts/combat_rules.gd")
@@ -15,7 +16,10 @@ const GROUND: Color = Color(0.25, 0.26, 0.28)
 const PAPER: Color = Color(0.95, 0.91, 0.82)
 const INK: Color = Color(0.15, 0.13, 0.16)
 ## Small, big, boss, thrower and shield.
-const SIZES: Array[Vector2] = [Vector2(32, 40), Vector2(60, 72), Vector2(110, 150), Vector2(28, 46), Vector2(36, 42)]
+const SIZES: Array[Vector2] = [Vector2(64, 90), Vector2(103, 145), Vector2(157, 220), Vector2(64, 90), Vector2(64, 90)]
+const CAT_HEIGHT: float = 84.0
+## The same armour, but easy to tell apart.
+const TINTS: Array[Color] = [Color.WHITE, Color(0.85, 0.85, 1.0), Color.WHITE, Color(1.0, 0.82, 0.62), Color(0.75, 0.9, 1.1)]
 
 
 static func draw(on: Node2D, battle: Battle, story: Story) -> void:
@@ -85,15 +89,14 @@ static func _draw_street(on: Node2D, battle: Battle) -> void:
 
 ## The cat watches every fight from a chair, and never helps.
 static func _draw_cat(on: Node2D) -> void:
-	on.draw_rect(Rect2(884, 232, 48, 52), Color(0.4, 0.27, 0.2))
-	on.draw_rect(Rect2(892, 222, 32, 42), Cast.color("CINNABAR"))
-	on.draw_rect(Rect2(896, 231, 7, 4), INK)
-	on.draw_rect(Rect2(880, 246, 10, 8), Color.WHITE)
+	on.draw_rect(Rect2(874, 222, 64, 62), Color(0.4, 0.27, 0.2))
+	on.draw_rect(Rect2(868, 258, 76, 12), Color(0.48, 0.33, 0.24))
+	Art.draw(on, "CINNABAR", Vector2(906, 262), CAT_HEIGHT, -1.0)
 
 
 static func _draw_shadow(on: Node2D, at: Vector2, width: float, height: float) -> void:
 	var size: float = width * (1.0 - minf(height, 200.0) / 400.0)
-	on.draw_rect(Rect2(at - Vector2(size * 0.5, 4), Vector2(size, 8)), Color(0, 0, 0, 0.35))
+	Art.draw_oval(on, at, Vector2(size, maxf(8.0, size * 0.2)), Color(0, 0, 0, 0.35))
 
 
 static func _draw_thing(on: Node2D, thing: Battle.Thing) -> void:
@@ -122,27 +125,41 @@ static func _draw_pickup(on: Node2D, pickup: Battle.Pickup) -> void:
 
 static func _draw_player(on: Node2D, battle: Battle, player: Battle.Player) -> void:
 	var color: Color = Rules.COLORS[battle.team[player.active]]
-	var size: Vector2 = Vector2(36, 44)
+	var size: Vector2 = Cast.zoomed(Vector2(36, 44))
+	var picture: String = ""
 	if player.active < battle.names.size():
 		var id: String = battle.names[player.active]
-		size = Cast.size(id).max(Vector2(26, 26))
+		size = Cast.zoomed(Cast.size(id).max(Vector2(26, 26)))
 		color = Cast.color(id)
+		picture = picture_of(id, battle.fight.has("team"))
 	var ring: Color = Rules.COLORS[battle.team[player.active]]
 	var feet: Vector2 = player.position - Vector2(0, player.height)
 	_draw_shadow(on, player.position, size.x + 4.0, player.height)
+	if picture != "":
+		# The colour of the affinity, and whose turn it is.
+		Art.draw_oval(on, player.position, Vector2(size.x + 16.0, 20), ring, 3.0)
 	if player.down:
-		on.draw_rect(Rect2(feet - Vector2(22, 18), Vector2(44, 18)), color.darkened(0.5))
-		_centred(on, feet - Vector2(0, 30), "Help!", 18, Color.WHITE)
-		on.draw_rect(Rect2(feet - Vector2(22, 26), Vector2(44.0 * player.revive_time / Battle.REVIVE_TIME, 5)), Color.WHITE)
+		var flat: float = 18.0
+		if picture != "":
+			flat = size.x
+			Art.draw(on, picture, feet, size.y, player.face, Color(0.55, 0.55, 0.6), PI * 0.5)
+		else:
+			on.draw_rect(Rect2(feet - Vector2(22, 18), Vector2(44, 18)), color.darkened(0.5))
+		_centred(on, feet - Vector2(0, flat + 12.0), "Help!", 18, Color.WHITE)
+		on.draw_rect(Rect2(feet - Vector2(22, flat + 8.0), Vector2(44.0 * player.revive_time / Battle.REVIVE_TIME, 5)), Color.WHITE)
 		return
 	if battle.lantern_time > 0.0:
 		# Whoever holds the lantern shines.
 		on.draw_circle(feet - Vector2(0, size.y * 0.5), 62.0, Color(1.0, 0.85, 0.4, 0.3))
 	if player.dodge_time > 0.0:
 		for i: int in range(1, 4):
-			_draw_body(on, feet - player.facing * 22.0 * i, size, player.face, Color(color, 0.4 / i), Color(ring, 0.4 / i))
+			var behind: Vector2 = feet - player.facing * 22.0 * i
+			if picture != "":
+				Art.draw(on, picture, behind, size.y, player.face, Color(1, 1, 1, 0.4 / i), 0.2)
+			else:
+				_draw_body(on, behind, size, player.face, Color(color, 0.4 / i), Color(ring, 0.4 / i))
 	if player.swing_time > 0.0:
-		var middle: Vector2 = feet - Vector2(0, 22)
+		var middle: Vector2 = feet - Vector2(0, size.y * 0.45)
 		var turn: float = 0.0 if player.face > 0.0 else PI
 		var wide: float = PI if player.swing.x > Battle.ATTACK_BEHIND else 0.8
 		on.draw_arc(middle, player.swing.y - 14.0, turn - wide, turn + wide, 32, Color(ring.lightened(0.5), 0.9), 14.0)
@@ -150,13 +167,42 @@ static func _draw_player(on: Node2D, battle: Battle, player: Battle.Player) -> v
 	if player.heavy_time > 0.0:
 		body = body.lerp(Color.WHITE, 0.6)
 		feet.x -= player.face * 8.0
-	_draw_body(on, feet, size, player.face, Color(body, 0.5 if player.invulnerable_time > 0.0 else 1.0), ring)
+	var alpha: float = 0.5 if player.invulnerable_time > 0.0 else 1.0
+	if picture != "":
+		_draw_fighter_art(on, player, picture, feet, size.y, alpha)
+	else:
+		_draw_body(on, feet, size, player.face, Color(body, alpha), ring)
 	if player.tied_time > 0.0:
 		for i: int in 3:
 			on.draw_rect(Rect2(feet - Vector2(size.x * 0.5 + 4.0, 10.0 + i * 10.0), Vector2(size.x + 8.0, 4)), Color(0.8, 0.65, 0.4))
 		_centred(on, feet - Vector2(0, size.y + 24.0), "Hit J!", 18, Color.WHITE)
 	elif battle.players.size() > 1:
 		_centred(on, feet - Vector2(0, size.y + 8.0), "P%d" % (battle.players.find(player) + 1), 16, Color.WHITE)
+
+
+## Everybody fights in a cheap moustache, except in the story.
+static func picture_of(id: String, is_story_team: bool = false) -> String:
+	return "CINNABAR_DISGUISE" if id == "CINNABAR" and not is_story_team else Cast.picture(id)
+
+
+## With one picture for everything, leaning has to say what is going on.
+static func _draw_fighter_art(on: Node2D, player: Battle.Player, picture: String, feet: Vector2, tall: float, alpha: float) -> void:
+	var color: Color = Color.WHITE
+	var lean: float = 0.0
+	var walked: float = Art.walked(player, player.position)
+	if player.hurt_time > 0.0:
+		color = Color(2.0, 0.5, 0.5)
+		lean = -0.25
+	elif player.heavy_time > 0.0:
+		color = Color(1.5, 1.5, 1.5)
+		lean = -0.35
+	elif player.swing_time > 0.0:
+		lean = 0.45
+		feet.x += player.face * 10.0
+	elif player.is_airborne():
+		lean = clampf(-player.rise / Battle.JUMP_SPEED, -1.0, 1.0) * 0.25
+		walked = 0.0
+	Art.draw(on, picture, feet, tall, player.face, Color(color, alpha), lean, walked)
 
 
 static func _draw_body(on: Node2D, feet: Vector2, size: Vector2, face: float, color: Color, ring: Color) -> void:
@@ -171,7 +217,7 @@ static func _draw_popups(on: Node2D, battle: Battle) -> void:
 	for popup: Battle.FloatingText in battle.popups:
 		var age: float = 1.0 - popup.time / popup.total
 		var color: Color = Color.WHITE if popup.affinity < 0 else Rules.COLORS[popup.affinity].lightened(0.3)
-		var at: Vector2 = popup.position + Vector2(-10, -56 - 30.0 * age)
+		var at: Vector2 = popup.position + Vector2(-10, -82 - 30.0 * age)
 		var size: int = 20 if popup.affinity >= 0 else 26
 		at.x = clampf(at.x, battle.camera_x + 10.0, battle.camera_x + 950.0 - _width(popup.text, size))
 		_say(on, at, popup.text, size, Color(color, 1.0 - age * age))
@@ -179,38 +225,46 @@ static func _draw_popups(on: Node2D, battle: Battle) -> void:
 
 static func _draw_enemy(on: Node2D, battle: Battle, enemy: Battle.Enemy) -> void:
 	var size: Vector2 = SIZES[enemy.kind]
-	var fill: Color = ENEMY_COLOR
+	var fill: Color = TINTS[enemy.kind]
 	var is_boss: bool = enemy.kind == Battle.Kind.BOSS
 	if is_boss:
 		_draw_slam(on, enemy)
-		fill = Color(0.6, 0.64, 0.76)
-		if enemy.plan.has("looks"):
-			size = Cast.size(enemy.plan["looks"]) * 1.6
-			fill = Cast.color(enemy.plan["looks"])
+		size = StoryView.boss_size(enemy)
 	_draw_shadow(on, enemy.position, size.x, enemy.height)
 	if enemy.waiting:
-		on.draw_rect(Rect2(enemy.position - Vector2(16, 8), Vector2(32, 8)), Color(ENEMY_COLOR, 0.6))
+		Art.draw_oval(on, enemy.position, Vector2(44, 14), Color(ENEMY_COLOR, 0.6))
 		return
+	var tall: float = size.y
+	var lean: float = 0.0
 	if enemy.down_time > 0.0 or enemy.is_airborne():
-		size = Vector2(size.y, size.x * 0.7)
+		size = Vector2(size.y, size.x)
+		# Flat on its back, or on the way there.
+		lean = -PI * 0.5 if enemy.down_time > 0.0 else -PI * 0.5 * minf(1.0, enemy.height / 40.0 + 0.3)
 	elif enemy.is_planted:
 		size.y *= 0.5
 	var feet: Vector2 = enemy.position - Vector2(0, enemy.height)
 	var body: Rect2 = Rect2(feet - Vector2(size.x * 0.5, size.y), size)
-	if enemy.frozen_time > 0.0:
-		fill = Color(0.6, 0.8, 1.0)
+	if enemy.frozen_time > 0.0 and not enemy.is_planted:
+		fill = Color(0.55, 0.85, 1.5)
 	elif enemy.open_time > 0.0:
-		fill = fill.darkened(0.4)
+		fill = Color(0.55, 0.55, 0.6)
 	if enemy.windup_time > 0.0:
 		# The warning circle closes in and the body heats up until the enemy attacks.
 		var left: float = enemy.windup_time / battle.windup_of(enemy)
-		fill = fill.lerp(WARNING_COLOR, 1.0 - left)
+		fill = fill.lerp(Color(1.8, 1.3, 0.3), 1.0 - left)
+		lean = -0.25 * (1.0 - left)
 		on.draw_arc(body.get_center(), size.y * 0.6 + 30.0 * left, 0.0, TAU, 32, WARNING_COLOR, 3.0)
 	elif enemy.lunge_time > 0.0:
-		fill = Color(1.0, 0.3, 0.15)
+		fill = Color(2.0, 0.6, 0.4)
+		lean = 0.45
 	if enemy.flash_time > 0.0:
-		fill = Color.WHITE
-	on.draw_rect(body, fill)
+		fill = Color(4, 4, 4)
+	if enemy.mark_time > 0.0 and enemy.mark >= 0:
+		# The affinity that the next combo starts with.
+		Art.draw_oval(on, enemy.position, Vector2(size.x + 18.0, 22), Rules.COLORS[enemy.mark], 4.0)
+	var walked: float = Art.walked(enemy, enemy.position) if lean == 0.0 else -1.0
+	var looks: String = Cast.picture(enemy.plan.get("looks", "KNIGHT"))
+	Art.draw(on, looks, feet, tall, enemy.face, fill, lean, walked, enemy.is_planted and not enemy.is_airborne())
 	if enemy.kind == Battle.Kind.SHIELD and not enemy.is_airborne() and enemy.down_time <= 0.0:
 		var side: float = feet.x + enemy.face * (size.x * 0.5 + 4.0)
 		on.draw_rect(Rect2(side - 5.0, feet.y - size.y, 10, size.y), Color(0.75, 0.78, 0.85))
@@ -219,7 +273,7 @@ static func _draw_enemy(on: Node2D, battle: Battle, enemy: Battle.Enemy) -> void
 	if enemy.open_time > 0.0:
 		_centred(on, body.position + Vector2(size.x * 0.5, -22), "* * *", 24, WARNING_COLOR)
 	if enemy.mark_time > 0.0 and enemy.mark >= 0:
-		on.draw_rect(body.grow(4), Rules.COLORS[enemy.mark], false, 3.0)
+		on.draw_rect(Rect2(body.position + Vector2(size.x * 0.5 - 6.0, -28), Vector2(12, 12)), Rules.COLORS[enemy.mark])
 	if not is_boss:
 		var width: float = body.size.x * clampf(enemy.health / enemy.max_health, 0.0, 1.0)
 		on.draw_rect(Rect2(body.position - Vector2(0, 12), Vector2(width, 4)), Color(0.9, 0.3, 0.3))
@@ -234,12 +288,18 @@ static func _draw_slam(on: Node2D, enemy: Battle.Enemy) -> void:
 		var ready: float = 1.0 - enemy.windup_time / Battle.SLAM_WINDUP
 		on.draw_rect(Rect2(enemy.position - Battle.SLAM_RANGE * ready, area.size * ready), Color(DANGER_COLOR, 0.35))
 		on.draw_rect(area, DANGER_COLOR, false, 3.0)
-		_centred(on, enemy.position + Vector2(0, -170), "JUMP!", 28, Color.WHITE)
 
 
 static func _draw_shout(on: Node2D, battle: Battle) -> void:
 	var boss: Battle.Enemy = battle.boss()
-	if boss == null or battle.shout_time <= 0.0:
+	if boss == null:
+		return
+	if boss.slams and boss.windup_time > 0.0:
+		# On top of everything, and below what it shouts.
+		var middle: float = clampf(boss.position.x, battle.camera_x + 72.0, battle.camera_x + 888.0)
+		on.draw_rect(Rect2(middle - 60.0, 164, 120, 38), DANGER_COLOR)
+		_centred(on, Vector2(middle, 193), "JUMP!", 28, Color.WHITE)
+	if battle.shout_time <= 0.0:
 		return
 	var wide: float = _width(battle.shout, 20) + 28.0
 	var left: float = clampf(boss.position.x - wide * 0.5, battle.camera_x + 12.0, battle.camera_x + 948.0 - wide)
@@ -269,7 +329,7 @@ static func _draw_hud(on: Node2D, battle: Battle, story: Story) -> void:
 		on.draw_rect(Rect2(230, 96, 500, 16), Color(0, 0, 0, 0.5))
 		on.draw_rect(Rect2(230, 96, 500.0 * clampf(boss.health / boss.max_health, 0.0, 1.0), 16), Color(0.9, 0.3, 0.3))
 	if battle.can_go_on() and not battle.intro and Time.get_ticks_msec() % 800 < 500:
-		_say(on, Vector2(850, 200), "GO >", 36, Color.WHITE)
+		_say(on, Vector2(850, 150), "GO >", 36, Color.WHITE)
 	if battle.combo_message_time > 0.0:
 		_centred(on, Vector2(480, 190), battle.last_combo + "!", 28, Color.WHITE)
 	if battle.lesson == Battle.Lesson.ATTACK:
