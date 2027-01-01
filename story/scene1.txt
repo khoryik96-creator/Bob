@@ -1,0 +1,351 @@
+# ---------- The picture book ----------
+book open
+picture 01_cat_and_knight | An old picture book drawing. An enormous orange monster cat on one side. A shining knight on the other.
+NARRATOR: Once upon a time, there was a terrible cat, and a wonderful knight.
+* A drawing of an enormous orange monster. A drawing of a shining knight.
+picture 02_hungry_winter | The knight carries hungry people through the snow. In the corner, a man in black carries a heavy sack the other way.
+NARRATOR: One winter, the cat did something so wicked that a whole town nearly starved. The knight carried everybody to safety. His name was Sir Aldric.
+* In the corner of the drawing, a man in black is carrying a very heavy sack the other way.
+picture 03_waving_goodbye | The knight rides away, waving. A whole town waves back. So does the next town, and the next.
+NARRATOR: That was twelve years ago. Ever since, Sir Aldric has gone from town to town, and made everybody a promise. He means every word.
+* The knight waves goodbye to a town. Then to another one. Then to another one. They’re all still waving.
+NARRATOR: He just never goes back.
+* The page turns.
+picture 04_cinnabar | Cinnabar, an elegant orange cat, looks straight at you over a cup of tea.
+NARRATOR: The cat is called Cinnabar. This is the cat’s story. I’m sorry about that.
+
+picture off
+# ---------- The stage ----------
+water 700 1300
+prop plank1 - #7a5a3a 96x26 750 425
+prop plank2 - #7a5a3a 96x26 850 425
+prop plank3 - #7a5a3a 96x26 950 425
+prop plank4 - #7a5a3a 96x26 1050 425
+prop plank5 - #7a5a3a 96x26 1150 425
+prop plank6 - #7a5a3a 96x26 1250 425
+prop tree - #3f6b3a 46x190 90 320
+actor cat CINNABAR #ffb02e 32x42 245 415
+actor guard GUARD #6d7fa8 36x50 360 400
+actor guard2 SECOND_GUARD #56668c 36x50 130 395
+actor aldric ALDRIC #e8ecf5 40x56 1500 400
+hide aldric
+actor marta MARTA #c96f8a 34x46 800 405
+actor tobin TOBIN #9a8f7a 30x42 985 405
+actor mule MULE #8a7f74 62x50 905 405
+prop cart - #a5763f 70x40 845 400
+actor crowd1 BOY #7ba05b 26x34 420 345
+actor pup PUPPY #8a5a3c 28x22 1420 410
+
+# ---------- 1. The poster ----------
+book closed
+card WANTED | A drawing of a slavering monster. | A pencil gives it one more fang.
+GUARD: Could you look a bit more wicked?
+picture 05_posing_in_the_rain | Cinnabar poses in the rain with a cup of tea. A guard draws a poster. Lightning splits the tree behind.
+* CINNABAR, an elegant orange cat, is posing in the rain with a cup of tea. Cinnabar takes a sip, and lightning splits the tree behind.
+GUARD: Lovely. Hold that.
+picture off
+drop tree
+wait 0.9
+* The tree falls over.
+GUARD: Distinguishing features?
+CINNABAR: All of them.
+GUARD: Last seen?
+CINNABAR: Now.
+* The guard writes LAST SEEN: NOW.
+GUARD: And is it “he” or “she”?
+choice pronoun He | She
+* The second guard, soaked, holds an umbrella over Cinnabar.
+SECOND GUARD: Shouldn’t we be arresting {him/her}?
+GUARD: Who’d hold the umbrella?
+
+# ---------- 2. The bet ----------
+camera 330
+move cat 480 430
+move guard 400 410
+wait 1.4
+* On a sinking bridge, a bread cart is stuck behind a sitting mule. MARTA, a baker, clings to one end, and OLD TOBIN to the other.
+place aldric 640 395
+show aldric
+face aldric right
+face cat right
+face tobin left
+picture 06_the_hero_arrives | Sir Aldric, in shining armour, draws back his arm with one rope. The crowd throws its hats in the air. Marta and Tobin hang on to the sinking bridge.
+* On the near bank stands SIR ALDRIC, shining, with one rope. A silly little trumpet tune plays.
+hop crowd1
+* He draws back his arm, and the crowd throws its hats in the air.
+* He lowers it. The hats come down, and everybody finds their own.
+* The end of the rope is trembling. It’s a windy day.
+face marta left
+picture off
+MARTA: Throw it to Tobin! He’s eighty!
+TOBIN: Throw it to Marta! She’s got children!
+ALDRIC: If I choose one, I tell the other they are worth less.
+TOBIN: I don’t mind!
+ALDRIC (moved): And I’m to leave a man like that?
+MARTA: I mind a bit!
+ALDRIC (torn): And who could blame her?
+CINNABAR: Take your time.
+face aldric left
+ALDRIC (touched): Thank you. Everyone else just shouts.
+MARTA: HELP!
+ALDRIC: You see?
+* Cinnabar holds up a betting slate: HOW LONG TILL THEY’RE SAVED?
+choice bet 1 minute | 2 minutes | 3 minutes
+card HOW LONG TILL THEY’RE SAVED? | 4 minutes | (Cinnabar wrote 4 anyway.)
+MARTA: My whole bakery on one minute! I believe in him!
+TOBIN: Two crowns on ten!
+MARTA: We’ll be under by then!
+TOBIN: I’ll hold my breath!
+move crowd1 590 360
+wait 0.8
+hop crowd1
+* A boy runs up with a second rope. Every hat goes up.
+MARTA: One each! Throw them!
+* Cinnabar stirs the tea.
+CINNABAR: Which one’s longer?
+hop marta
+MARTA: DON’T LOOK!
+* Aldric looks.
+ALDRIC: Whoever got the short one would always know.
+* He takes out a little knife and trims the longer rope. Now it’s the shorter rope.
+ALDRIC: Ah.
+* He trims the other one.
+GUARD: One minute!
+* Cinnabar writes MINE next to BAKERY.
+picture 07_equal_ropes | Aldric proudly holds up two tiny ropes, each as long as a carrot. Marta and Tobin stare at them.
+* At last, Aldric holds up two perfectly equal ropes, each as long as a carrot.
+face aldric right
+ALDRIC: There! Nobody gets the better one!
+picture off
+* One hat goes up, out of loyalty. The mule looks at Aldric.
+ALDRIC (stricken): I’ve left out the mule.
+* Out comes the knife.
+GUARD: Three and a half minutes!
+* Cinnabar gets up.
+
+# ---------- 3. The mule ----------
+walk cat 740 | HOLD TO RUN | Cinnabar stops, and washes a paw.
+* Cinnabar strolls out to the mule. They look at each other.
+face mule left
+CINNABAR: Move.
+* The mule remembers something urgent on the near bank.
+move mule 430 440 520
+move cart 490 440 520
+move marta 540 450 520
+move tobin 590 455 520
+wait 1.1
+picture 08_the_mule_runs | The mule gallops for its life. The cart, Marta and Tobin fly behind it. Cinnabar calmly sips tea.
+* It gallops there, with the cart, Marta and Tobin flying behind.
+picture off
+GUARD: Four minutes exactly!
+hop tobin
+TOBIN: Put us back! I had ten!
+move cat 690 425
+* Cinnabar goes round the crowd with a fallen hat. It fills with coins.
+MARTA: You bet on yourself!
+CINNABAR: Who did you bet on?
+face aldric left
+ALDRIC: Has anybody got a longer rope?
+* Marta looks at him for some time.
+MARTA: ...So you own my bakery now. What time do I start work?
+CINNABAR: Early.
+ALDRIC (patting the mule): It found its courage. I merely gave it time.
+CINNABAR: What would they do without you?
+ALDRIC: I dread to think.
+CINNABAR: They’d have rope.
+
+# ---------- 4. The walk ----------
+camera 560
+wait 0.8
+hop pup
+* At the far end of the bridge, a muddy PUPPY barks.
+face aldric right
+* Aldric breaks his last crust in two. One shining glove throws half of it clean across the river, to the puppy’s paws.
+TOBIN: He can throw?
+ALDRIC (with all his heart): Stay, little one! Good boy! I’ll come back for you!
+picture 09_stay | A small muddy puppy sits up very straight, with half a crust at his paws. Across the river, the shining knight waves.
+* The puppy sits up very straight.
+picture off
+face aldric left
+* Somebody hands Aldric flowers. He turns round.
+ALDRIC: For me?
+move guard 600 420
+GUARD (holding out the finished poster): If you’re going over, could you put this up?
+move cat 715 425
+wait 0.3
+* Cinnabar strolls onto the bridge.
+hop guard
+GUARD: It’s collapsing!
+CINNABAR: Then it had better hurry.
+crumble plank cat
+walk cat 1330 | HOLD TO RUN!!! | Cinnabar sits down, and washes the other paw. The plank waits.
+* Cinnabar never looks back.
+GUARD: There are thirty families in Lower Wick! Who’ll look after them?
+CINNABAR: Thirty rents, and no landlord. I’ll take it.
+
+# ---------- 5. Burn it ----------
+camera 1060
+face pup left
+* The puppy hasn’t moved, or touched the crust.
+walk cat 1490
+* Cinnabar walks straight past him.
+CINNABAR: He’s not coming back.
+* The puppy stays.
+face cat left
+face pup right
+CINNABAR: What did he do, feed you?
+* The puppy nudges the crust forward, as evidence.
+CINNABAR: He fed you once, so you think he’s a god.
+hop pup
+* The puppy nods.
+CINNABAR: People feed me every day. They brush me. They hold my umbrella. So who’s the god?
+* Silence. The puppy stays on his spot, thinking very hard.
+CINNABAR: Sit there because you like it, or don’t. Nobody’s making you.
+camera 1340
+actor vow1 VOW #cfd6e6 34x46 1830 340
+actor vow2 KNIGHT #cfd6e6 34x46 1900 400
+actor vow3 KNIGHT #cfd6e6 34x46 1830 460
+wait 0.8
+picture 10_empty_armour | Three suits of shining armour climb out of the muddy river bank. There’s nobody inside them.
+* Three shapes drag themselves out of the bank: Aldric’s shining armour, with nobody inside.
+* The picture stops.
+NARRATOR: Nobody knows what these are. They’re suits of armour, with nobody inside. They turn up wherever Sir Aldric has been.
+NARRATOR: He says they’re monsters. He’s promised to get rid of them.
+* Behind them, one more climbs out of the ground.
+picture off
+* The picture starts again.
+VOW (in Aldric’s voice, very kindly): I’ll come back for you.
+hop pup
+* The puppy’s tail wags. Then it stops.
+CINNABAR: That’s his voice, but it isn’t him. He’s over there, smelling his flowers.
+move cat 1440 325
+wait 0.6
+face cat left
+* Cinnabar sits on a rock, back to the monsters, with more tea from nowhere.
+* The puppy looks across the river, at Aldric. He looks at the monster. He starts to growl, and all four of his paws catch fire.
+picture 11_paws_on_fire | The puppy growls, and all four paws are on fire. He looks down at them, amazed. Cinnabar doesn’t spill a drop of tea.
+* He looks down at them. He didn’t know he could do that.
+CINNABAR: You’re on fire. Don’t waste it on the grass. Burn them.
+picture off
+card Muddy Biscuit joins you. | Common · Ember | He remembers: a shining glove, half a crust, the word “stay”.
+hide pup
+hide vow1
+hide vow2
+hide vow3
+bark hit CINNABAR: Now the others. It’s only fair.
+bark lunge VOW: I’ll come back for you.
+bark lunge CINNABAR: This one means it. Move.
+bark dodge CINNABAR: See? You never had to stay.
+fight EMPTY KNIGHT
+place pup 1640 420
+show pup
+place vow1 1760 430
+show vow1
+lie vow1
+* The last one falls. Its burning helmet turns to Cinnabar.
+VOW: I’ll tell them the truth about you. I promise.
+move cat 1710 410
+wait 1.7
+* Cinnabar tips the tea over it. It goes out.
+CINNABAR: I’ve heard that one before.
+hide vow1
+camera 1500
+move cat 2050 410
+wait 1.2
+* Cinnabar walks on. Biscuit looks at his spot.
+walk pup 2000 | HOLD TO RUN | sprint
+* Biscuit, it turns out, loves to run. He falls in beside Cinnabar, head high.
+
+# ---------- 6. Louder ----------
+place cat 1440 410
+place pup 1390 425
+face cat left
+face pup left
+place mule 420 360
+place cart 480 350
+place marta 700 455
+place tobin 560 450
+place aldric 640 395
+face aldric right
+cut 540
+* Across the river, Aldric looks up from his flowers.
+ALDRIC: Villain! What have you done to the bridge?
+CINNABAR: I crossed it. You should try it.
+ALDRIC: I will free Lower Wick! I swear it!
+face cat right
+* Behind him, the mud twitches. Cinnabar, facing the other way, smiles for the first time.
+CINNABAR: Louder. They can’t hear you at the back.
+hop aldric
+ALDRIC: I WILL FREE LOWER WICK!
+* The crowd cheers. Tobin comes out with a big cake.
+prop cake - #f5c6d6 34x26 600 470
+face tobin right
+TOBIN: Before you go and free them, sir, would you like some cake?
+face aldric left
+ALDRIC: Cake?
+* He forgets all about Lower Wick, and takes out the little knife.
+ALDRIC: Everybody must get exactly the same size slice!
+* Tobin remembers what happened to the ropes. He puts both arms round the cake.
+actor big KNIGHT #aeb8d0 150x250 800 310
+hop marta
+picture 12_cake | Everybody stares at Aldric cutting a cake. Behind them, an empty suit of armour as tall as a church climbs out of the mud. Only Marta sees it.
+* Behind them, another empty suit of armour climbs out of the mud. This one is as tall as a church. Only Marta sees it. Everybody else is watching the cake.
+
+picture off
+# ---------- 7. The reward ----------
+place cat 2150 420
+place pup 2090 440
+face cat right
+face pup right
+prop post - #6b4f34 12x90 2230 350
+prop paper - #f2e9cf 50x40 2230 302
+prop booth - #7d4b3a 150x120 2640 350
+actor clerk CLERK #7c9a92 34x46 2640 395
+cut 1950
+* Down the road, Cinnabar hangs the poster up straight and steps back to read it.
+card WANTED | ONE ORANGE CAT. | {HE/SHE} KNOWS WHAT {HE/SHE} DID. | LAST SEEN: NOW. | REWARD: 50 CROWNS.
+CINNABAR: Fifty fucking crowns?
+hide paper
+* Cinnabar tears it down.
+camera 2200
+move pup 2480 440
+walk cat 2540
+* A booth, marked BOUNTIES PAID HERE. A CLERK is stamping forms.
+face clerk left
+CINNABAR: Where do I hand in this cat?
+CLERK (not looking up): Here. Have you got {him/her} with you?
+CINNABAR: Always.
+CLERK (reading): “One orange cat. Last seen...”
+* Very slowly, the clerk looks up.
+CLERK: “...now.”
+* The stamp comes down on nothing.
+CLERK: You’re turning yourself in?
+CINNABAR: Not for fifty.
+CLERK: It’s the standard rate!
+CINNABAR: For a standard cat.
+CLERK: ...Sixty?
+CINNABAR: What’s the reward for a cat who steals a whole town?
+CLERK: Five hundred, at least! Which town did {he/she} steal?
+* Cinnabar points down the road, at Lower Wick.
+CINNABAR: That one. I’m doing it this afternoon.
+CLERK: Then you’ll be worth five hundred by tonight!
+CINNABAR: So I’m worth more every day you don’t catch me.
+CLERK: Well... yes.
+CINNABAR: Then I’d be a fool to hand myself in now.
+* Cinnabar takes the clerk’s pen and adds two zeros.
+hop clerk
+CLERK: We haven’t got five thousand!
+CINNABAR: Save up.
+picture 13_finders_fee | Cinnabar holds out a paw across the counter. The clerk, very confused, counts out ten coins.
+* Cinnabar holds out a paw.
+CLERK: What’s that for?
+CINNABAR: Finder’s fee. You were looking for an orange cat, and I found one.
+CLERK: But you’re not handing {him/her} in!
+CINNABAR: Handing {him/her} in costs five thousand. Finding {him/her} is only ten.
+picture off
+move cat 3300 420 260
+move pup 3240 440 260
+wait 1.6
+* The clerk has counted out ten crowns before thinking about it. By then, Cinnabar has gone.
+card WANTED | ONE ORANGE CAT. | LAST SEEN: JUST NOW. | REWARD: 5,000 CROWNS.
+card NOT YOUR HERO

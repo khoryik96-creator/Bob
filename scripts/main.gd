@@ -3,6 +3,12 @@ extends Node2D
 
 const Battle = preload("res://scripts/battle.gd")
 const Rules = preload("res://scripts/combat_rules.gd")
+const Story = preload("res://scripts/story.gd")
+const StoryScript = preload("res://scripts/story_script.gd")
+const StoryView = preload("res://scripts/story_view.gd")
+
+## Without this file, the game opens on the intro fight.
+const FIRST_SCENE: String = "res://story/scene1.txt"
 
 ## Whose hands: the two halves of the keyboard, or a controller number from 0 up.
 const KEYS_LEFT: int = -1
@@ -12,6 +18,8 @@ const ENEMY_COLOR: Color = Color(0.55, 0.25, 0.35)
 const WARNING_COLOR: Color = Color(1.0, 0.8, 0.2)
 
 var battle: Battle = _new_battle(true)
+## The scene being played, or null.
+var story: Story = null
 ## The device of each player, in order.
 var devices: Array[int] = [KEYS_LEFT]
 ## The first player is whoever presses something first.
@@ -25,6 +33,40 @@ func _ready() -> void:
 	warning.max_polyphony = 4
 	warning.volume_db = -14.0
 	add_child(warning)
+	if FileAccess.file_exists(FIRST_SCENE):
+		start_story(FileAccess.get_file_as_string(FIRST_SCENE))
+
+
+func start_story(text: String) -> void:
+	var scene: StoryScript = StoryScript.new(text)
+	for problem: String in scene.problems:
+		push_error("Scene: " + problem)
+	if scene.problems.is_empty():
+		story = Story.new(scene.steps)
+
+
+func _end_story() -> void:
+	story = null
+	battle = _new_battle(false)
+
+
+## A scene is on, and it isn't in the middle of a fight.
+func _is_watching() -> bool:
+	return story != null and story.mode != Story.Mode.FIGHT
+
+
+func _update_story(delta: float) -> void:
+	var move: Vector2 = Vector2.ZERO
+	var run: bool = false
+	for device: int in devices:
+		move += _move_input(device)
+		run = run or _run_held(device)
+	story.update(delta, move.limit_length(1.0), run)
+	if story.mode == Story.Mode.DONE:
+		_end_story()
+	elif story.mode == Story.Mode.FIGHT and story.battle == null:
+		battle = _new_battle(true)
+		story.battle = battle
 
 
 func _new_battle(is_intro: bool) -> Battle:
@@ -37,6 +79,11 @@ func _new_battle(is_intro: bool) -> Battle:
 
 
 func _process(delta: float) -> void:
+	if story != null:
+		_update_story(delta)
+	queue_redraw()
+	if _is_watching():
+		return
 	for who: int in devices.size():
 		battle.players[who].move = _move_input(devices[who])
 	battle.update(delta)
@@ -46,7 +93,6 @@ func _process(delta: float) -> void:
 	if battle.windups_started > warnings_played:
 		warnings_played = battle.windups_started
 		warning.play()
-	queue_redraw()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -60,15 +106,20 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _press_key(code: Key) -> void:
 	match code:
-		KEY_R:
-			battle = _new_battle(battle.intro)
+		KEY_R when not _is_watching():
+			_restart()
 			return
 		KEY_TAB:
-			battle = _new_battle(not battle.intro)
+			_switch_stage()
 			return
 		KEY_ENTER, KEY_KP_ENTER:
 			_join(KEYS_RIGHT if devices.has(KEYS_LEFT) else KEYS_LEFT)
 			return
+	if _is_watching():
+		first_player_known = true
+		if code in [KEY_J, KEY_K, KEY_SPACE, KEY_COMMA, KEY_KP_1]:
+			story.press()
+		return
 	var left: int = devices.find(KEYS_LEFT)
 	if left >= 0:
 		first_player_known = true
@@ -112,6 +163,12 @@ func _press_button(button: JoyButton, pad: int) -> void:
 		if button == JOY_BUTTON_START:
 			_join(pad)
 		return
+	if _is_watching():
+		if button == JOY_BUTTON_A or button == JOY_BUTTON_X:
+			story.press()
+		elif button == JOY_BUTTON_START:
+			_switch_stage()
+		return
 	match button:
 		JOY_BUTTON_A:
 			battle.jump(who)
@@ -124,9 +181,23 @@ func _press_button(button: JoyButton, pad: int) -> void:
 		JOY_BUTTON_RIGHT_SHOULDER:
 			battle.swap_next(1, who)
 		JOY_BUTTON_BACK:
-			battle = _new_battle(battle.intro)
+			_restart()
 		JOY_BUTTON_START:
-			battle = _new_battle(not battle.intro)
+			_switch_stage()
+
+
+func _restart() -> void:
+	battle = _new_battle(battle.intro)
+	if story != null:
+		story.battle = battle
+
+
+## Also skips a scene.
+func _switch_stage() -> void:
+	if story != null:
+		_end_story()
+	else:
+		battle = _new_battle(not battle.intro)
 
 
 func _join(device: int) -> void:
@@ -178,16 +249,32 @@ func _attack_held(device: int) -> bool:
 	return Input.is_joy_button_pressed(device, JOY_BUTTON_X)
 
 
+func _run_held(device: int) -> bool:
+	if device == KEYS_LEFT:
+		return _down(KEY_SHIFT) or _down(KEY_L)
+	if device == KEYS_RIGHT:
+		return _down(KEY_M) or _down(KEY_KP_3)
+	return Input.is_joy_button_pressed(device, JOY_BUTTON_B)
+
+
 func _down(key: Key) -> bool:
 	return Input.is_physical_key_pressed(key)
 
 
 func _draw() -> void:
+	if _is_watching():
+		StoryView.draw_world(self, story)
+		StoryView.draw_words(self, story)
+		_text(Vector2(700, 24), "Next: J, Space or A    Skip: Tab", 14)
+		return
 	var shake: Vector2 = Vector2.ZERO
 	if battle.freeze_time > Battle.HIT_FREEZE:
 		shake = Vector2(randf_range(-4, 4), randf_range(-4, 4))
 	draw_set_transform(shake)
-	_draw_street()
+	if story != null:
+		StoryView.draw_world(self, story)
+	else:
+		_draw_street()
 	draw_set_transform(shake - Vector2(battle.camera_x, 0))
 	for pickup: Battle.Pickup in battle.pickups:
 		_draw_pickup(pickup)
@@ -202,6 +289,9 @@ func _draw() -> void:
 	_draw_popups()
 	draw_set_transform(Vector2.ZERO)
 	_draw_hud()
+	if story != null:
+		_text(Vector2(700, 82), story.enemy_name, 20)
+		StoryView.draw_words(self, story)
 
 
 ## Three flat layers that move at different speeds, so that walking feels like walking.
@@ -333,7 +423,7 @@ func _draw_hud() -> void:
 		_text(Vector2(270, 130), "Get close and hold J to attack", 22)
 	elif battle.lesson == Battle.Lesson.DODGE:
 		_text(Vector2(215, 130), "When the yellow circle closes, press L or Shift to dodge", 22)
-	if battle.cleared:
+	if battle.cleared and story == null:
 		_text(Vector2(210, 130), "Cleared! Press Tab or Start for the full team." if battle.intro else "Stage clear! You got %d coins." % battle.coins, 26)
 	if battle.is_over():
 		_text(Vector2(290, 280), "Team down. Press R or Back.", 32)

@@ -4,6 +4,9 @@ extends SceneTree
 const Battle = preload("res://scripts/battle.gd")
 const Rules = preload("res://scripts/combat_rules.gd")
 const Main = preload("res://scripts/main.gd")
+const Story = preload("res://scripts/story.gd")
+const StoryScript = preload("res://scripts/story_script.gd")
+const StoryView = preload("res://scripts/story_view.gd")
 
 var failures: int = 0
 
@@ -55,6 +58,16 @@ func _initialize() -> void:
 	_test_enemies_pick_nearest()
 	_test_camera_follows_group()
 	_test_who_is_playing()
+	_test_scene_problems()
+	_test_speech()
+	_test_choice()
+	_test_actors_move()
+	_test_walk()
+	_test_crumble()
+	_test_pictures()
+	_test_scene_fight()
+	_test_scene_in_game()
+	_test_first_scene()
 	if failures == 0:
 		print("ALL TESTS PASSED")
 	quit(mini(failures, 1))
@@ -690,3 +703,123 @@ func _test_who_is_playing() -> void:
 	_check(not main.battle.intro and main.battle.players.size() == 4, "everybody stays in for the next stage")
 	main.warning.free()
 	main.free()
+
+
+func _story(text: String) -> Story:
+	var scene: StoryScript = StoryScript.new(text)
+	_check(scene.problems.is_empty(), "the scene is written correctly: " + ", ".join(scene.problems))
+	return Story.new(scene.steps)
+
+
+func _watch(story: Story, seconds: float, move: Vector2 = Vector2.ZERO, run: bool = false) -> void:
+	for i: int in roundi(seconds * 60.0):
+		story.update(1.0 / 60.0, move, run)
+
+
+const ONE_ACTOR: String = "actor a ANNA #ffffff 30x40 100 400\n"
+
+
+func _test_scene_problems() -> void:
+	for line: String in ["dance a", "move a 1", "move nobody 1 2", "bark sneeze ANNA: Hi.", "bark hit Hi", "walk a 5 | only a prompt"]:
+		_check(StoryScript.new(ONE_ACTOR + line).problems.size() == 1, "a mistake is reported: " + line)
+	_check(StoryScript.new("# a comment\n\n" + ONE_ACTOR).problems.is_empty(), "comments and empty lines are fine")
+
+
+func _test_speech() -> void:
+	var story: Story = _story(ONE_ACTOR + "ANNA (softly): Hello there.\n* She waves.")
+	_check(story.mode == Story.Mode.SAY and story.speaker == "ANNA" and story.how == "softly", "somebody speaks")
+	_check(story.is_typing(), "words appear letter by letter")
+	story.press()
+	_check(story.mode == Story.Mode.SAY and not story.is_typing(), "the first press finishes the line")
+	story.press()
+	_check(story.mode == Story.Mode.DIRECTION and story.text == "She waves.", "the second one goes on")
+	_watch(story, 2.0)
+	_check(story.mode == Story.Mode.DIRECTION, "a line waits for the player")
+	story.press()
+	_check(story.mode == Story.Mode.DONE, "the scene ends")
+
+
+func _test_choice() -> void:
+	var story: Story = _story("choice pronoun He | She\nANNA: I saw {him/her}. {HE/SHE} ran.")
+	_check(story.mode == Story.Mode.CHOICE and story.options.size() == 2, "the player gets a choice")
+	_watch(story, 0.1)
+	_watch(story, 0.5, Vector2.DOWN)
+	_check(story.selected == 1, "holding the stick moves one step")
+	story.press()
+	_check(story.text == "I saw her. SHE ran.", "the choice changes the words")
+
+
+func _test_actors_move() -> void:
+	var story: Story = _story(ONE_ACTOR + "move a 50 400 100\nhop a\nwait 1\nhide a\nANNA: Hi.")
+	_watch(story, 0.1)
+	_check(story.actor("a").face == -1.0 and story.actor("a").height > 0.0, "an actor turns, and hops")
+	_watch(story, 1.0)
+	_check(story.actor("a").position.x == 50.0 and story.actor("a").height == 0.0, "and arrives")
+	_check(story.mode == Story.Mode.SAY and story.actor_named("ANNA") == null, "then the scene goes on")
+
+
+func _test_walk() -> void:
+	var story: Story = _story(ONE_ACTOR + "walk a 300 | HOLD TO RUN | She sneezes.\nANNA: Done.")
+	_watch(story, 0.5)
+	_check(story.walker.position.x == 100.0, "the player has to walk")
+	_watch(story, 0.1, Vector2.RIGHT, true)
+	_check(story.walker.position.x == 100.0 and story.gag_time > 0.0, "holding run is a joke")
+	_watch(story, 4.0, Vector2.RIGHT)
+	_check(story.mode == Story.Mode.SAY and story.actor("a").position.x == 300.0, "arriving goes on")
+	var fast: Story = _story(ONE_ACTOR + "walk a 900 | HOLD TO RUN | sprint")
+	_watch(fast, 0.5, Vector2.RIGHT, true)
+	_check(fast.walker.position.x > 100.0 + Story.WALK_SPEED * 0.6, "unless the scene says it really runs")
+
+
+func _test_crumble() -> void:
+	var story: Story = _story(ONE_ACTOR + "prop p1 - #000000 40x20 200 420\nprop p2 - #000000 40x20 400 420\ncrumble p a\nwalk a 300")
+	_watch(story, 2.0, Vector2.RIGHT)
+	_check(story.actor("p1").falling and not story.actor("p2").falling, "only what is behind the actor falls")
+
+
+func _test_pictures() -> void:
+	var story: Story = _story("picture sunny | A field.\nANNA: Hi.\npicture off\nANNA: Bye.")
+	_check(story.picture == "sunny" and story.picture_note == "A field.", "a still stays up while people talk")
+	_check(StoryView._picture("there_is_no_such_picture") == null, "missing art is not an error")
+	story.press()
+	story.press()
+	_check(story.picture == "", "then it goes away")
+
+
+func _test_scene_fight() -> void:
+	var story: Story = _story("bark hit ANNA: One.\nbark lunge ANNA: Two.\nbark lunge ANNA: Three.\nfight GANG\nANNA: Over.")
+	_check(story.mode == Story.Mode.FIGHT and story.battle == null, "the scene asks for a fight")
+	var battle: Battle = _intro()
+	story.battle = battle
+	_watch(story, 0.1)
+	_check(story.bark.is_empty(), "nobody shouts before something happens")
+	battle.hits_landed = 1
+	_watch(story, 0.1)
+	_check(story.bark["text"] == "One.", "the first hit gets a line")
+	battle.windups_started = 1
+	_watch(story, Story.BARK_TIME)
+	_check(story.bark["text"] == "Two.", "the next lines wait their turn, in order")
+	battle.cleared = true
+	_watch(story, Story.VICTORY_WAIT + 0.1)
+	_check(story.mode == Story.Mode.SAY and story.text == "Over.", "winning goes on with the scene")
+
+
+func _test_scene_in_game() -> void:
+	var main: Main = Main.new()
+	main.start_story("ANNA: Hi.\nfight GANG")
+	_key_press(main, KEY_J)
+	_key_press(main, KEY_J)
+	_check(main.story.mode == Story.Mode.FIGHT, "buttons move the scene along")
+	main._process(1.0 / 60.0)
+	_check(main.battle.intro and main.story.battle == main.battle, "the game starts the fight")
+	_key_press(main, KEY_R)
+	_check(main.story.battle == main.battle, "restarting a fight stays in the scene")
+	_key_press(main, KEY_TAB)
+	_check(main.story == null and not main.battle.intro, "Tab skips to the full stage")
+	main.warning.free()
+	main.free()
+
+
+func _test_first_scene() -> void:
+	var scene: StoryScript = StoryScript.new(FileAccess.get_file_as_string(Main.FIRST_SCENE))
+	_check(scene.problems.is_empty() and not scene.steps.is_empty(), "the first scene is written correctly: " + ", ".join(scene.problems))

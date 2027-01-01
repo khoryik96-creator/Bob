@@ -203,6 +203,7 @@ var intro: bool = false
 var cleared: bool = false
 var lesson: Lesson = Lesson.NONE
 var windups_started: int = 0
+var hits_landed: int = 0
 var veil_time: float = 0.0
 var freeze_time: float = 0.0
 var popups: Array[FloatingText] = []
@@ -543,6 +544,7 @@ func damage_player(player: Player, amount: float) -> void:
 ## and it doesn't matter which player does it.
 func _hit(enemy: Enemy, by: Player, damage: float, lift: float) -> void:
 	var affinity: int = team[by.active]
+	hits_landed += 1
 	_damage_enemy(enemy, damage, affinity)
 	freeze_time = maxf(freeze_time, HIT_FREEZE)
 	# Plain hits don't stop an attack that has started, and nothing but a combo stops a brute.
