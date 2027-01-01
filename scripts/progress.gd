@@ -1,6 +1,9 @@
 extends RefCounted
 ## What the player keeps between fights: crowns, charms and finished levels. No nodes, no files.
 
+const Creatures = preload("res://scripts/creatures.gd")
+const Levels = preload("res://scripts/levels.gd")
+
 enum Rarity { COMMON, RARE, EPIC, LEGENDARY }
 
 const RARITY_NAMES: Array[String] = ["Common", "Rare", "Epic", "Legendary"]
@@ -14,6 +17,13 @@ const PRICES: Array[int] = [40, 120, 400, 0]
 const TIER_NAMES: Array[String] = ["Greedy", "Greedier", "Greediest"]
 const TIER_CROWNS: Array[int] = [1, 2, 4]
 const MAX_WORN: int = 3
+const MAX_TEAM: int = 4
+## For seeing a scene for the first time.
+const SCENE_CROWNS: int = 25
+## What levels were called in older saves.
+const OLD_LEVELS: Dictionary = {"scene1": "1_1", "street": "street_1", "boss": "boss_1"}
+## How often a boss drops its own charm instead, for each difficulty.
+const OWN_ODDS: Array[float] = [0.15, 0.25, 0.4]
 const MAX_LEVEL: int = 3
 ## Each level above the first adds this share of the charm's effect.
 const LEVEL_BONUS: float = 0.5
@@ -30,6 +40,17 @@ const CHARMS: Dictionary = {
 	"ropes": {"name": "Two Equal Ropes", "rarity": Rarity.EPIC, "stat": "damage", "amount": 0.25, "text": "Hits much harder"},
 	"teacup": {"name": "Bottomless Teacup", "rarity": Rarity.LEGENDARY, "stat": "healing", "amount": 1.5, "text": "Heals all the time"},
 	"crown": {"name": "Somebody Else’s Crown", "rarity": Rarity.LEGENDARY, "stat": "crowns", "amount": 1.0, "text": "Double crowns"},
+	# One for each chapter. Only that boss has it.
+	"shovel": {"name": "The Mayor’s Shovel", "rarity": Rarity.EPIC, "stat": "damage", "amount": 0.3, "text": "Hits much harder", "chapter": 1},
+	"hat": {"name": "Harbour Master’s Hat", "rarity": Rarity.EPIC, "stat": "crowns", "amount": 0.5, "text": "More crowns", "chapter": 2},
+	"spoon": {"name": "Silver Spoon", "rarity": Rarity.EPIC, "stat": "health", "amount": 40.0, "text": "More health", "chapter": 3},
+	"sandwich": {"name": "Half a Sandwich", "rarity": Rarity.EPIC, "stat": "healing", "amount": 1.0, "text": "Heals all the time", "chapter": 4},
+	"tall_hat": {"name": "A Very Tall Hat", "rarity": Rarity.EPIC, "stat": "speed", "amount": 0.25, "text": "Walks much faster", "chapter": 5},
+	"tomato": {"name": "The Last Tomato", "rarity": Rarity.EPIC, "stat": "damage", "amount": 0.35, "text": "Hits much harder", "chapter": 6},
+	"susan": {"name": "Susan", "rarity": Rarity.LEGENDARY, "stat": "crowns", "amount": 1.5, "text": "She knows other coins", "chapter": 7},
+	"scissors": {"name": "Running Scissors", "rarity": Rarity.LEGENDARY, "stat": "damage", "amount": 0.5, "text": "I’M ALIVE", "chapter": 8},
+	"jumper": {"name": "A Very Small Jumper", "rarity": Rarity.LEGENDARY, "stat": "guard", "amount": 0.3, "text": "Somebody made it for you", "chapter": 9},
+	"tea": {"name": "The Second Cup", "rarity": Rarity.LEGENDARY, "stat": "healing", "amount": 2.5, "text": "Still warm", "chapter": 10},
 }
 
 var crowns: int = 0
@@ -38,6 +59,15 @@ var owned: Dictionary = {}
 var worn: Array[String] = []
 ## Level id to the number of difficulties beaten.
 var beaten: Dictionary = {}
+## Everybody who has joined, and who is in the team.
+var creatures: Array[String] = ["BISCUIT"]
+var team: Array[String] = ["BISCUIT"]
+## Creature to level.
+var levels: Dictionary = {}
+## 0 for he, and 1 for she.
+var pronoun: int = 0
+var seconds: float = 0.0
+var fights_lost: int = 0
 
 
 func is_open(tier: int, level: String) -> bool:
@@ -46,6 +76,13 @@ func is_open(tier: int, level: String) -> bool:
 
 func finish(level: String, tier: int = 0) -> void:
 	beaten[level] = maxi(int(beaten.get(level, 0)), tier + 1)
+	_join_after_the_end()
+
+
+func _join_after_the_end() -> void:
+	if beaten.has(Levels.last_scene()):
+		for id: String in Creatures.AFTER_THE_END:
+			join(id)
 
 
 ## Crowns picked up in a fight, after the difficulty and charms. Returns what was added.
@@ -55,10 +92,52 @@ func bank(coins: int, tier: int = 0) -> int:
 	return earned
 
 
-## A random charm from a boss.
-func roll(rng: RandomNumberGenerator, tier: int = 0) -> String:
+func join(id: String) -> void:
+	if creatures.has(id):
+		return
+	creatures.append(id)
+	if team.size() < MAX_TEAM:
+		team.append(id)
+
+
+## Puts a creature in the team, or takes it out.
+func pick(id: String) -> bool:
+	if team.has(id):
+		if team.size() == 1:
+			return false
+		team.erase(id)
+		return true
+	if team.size() >= MAX_TEAM:
+		return false
+	team.append(id)
+	return true
+
+
+func level_of(id: String) -> int:
+	return int(levels.get(id, 1))
+
+
+func train_price(id: String) -> int:
+	return Creatures.train_price(level_of(id))
+
+
+func train(id: String) -> bool:
+	var cost: int = train_price(id)
+	if cost <= 0 or crowns < cost:
+		return false
+	crowns -= cost
+	levels[id] = level_of(id) + 1
+	return true
+
+
+## A random charm from a boss. Each chapter's boss has one of its own.
+func roll(rng: RandomNumberGenerator, tier: int = 0, chapter: int = 0) -> String:
+	if chapter > 0 and rng.randf() < OWN_ODDS[tier]:
+		for id: String in CHARMS:
+			if CHARMS[id].get("chapter", 0) == chapter:
+				return id
 	var rarity: int = rng.rand_weighted(PackedFloat32Array(DROP_ODDS[tier]))
-	var found: Array = CHARMS.keys().filter(func(id: String) -> bool: return CHARMS[id]["rarity"] == rarity)
+	var found: Array = CHARMS.keys().filter(func(id: String) -> bool: return CHARMS[id]["rarity"] == rarity and not CHARMS[id].has("chapter"))
 	return found[rng.randi_range(0, found.size() - 1)]
 
 
@@ -81,7 +160,7 @@ func gain(id: String) -> String:
 ## What the next level costs, or 0 if it isn't for sale.
 func price(id: String) -> int:
 	var level: int = owned.get(id, 0)
-	return 0 if level >= MAX_LEVEL else PRICES[CHARMS[id]["rarity"]] * (level + 1)
+	return 0 if level >= MAX_LEVEL or CHARMS[id].has("chapter") else PRICES[CHARMS[id]["rarity"]] * (level + 1)
 
 
 func buy(id: String) -> bool:
@@ -124,7 +203,10 @@ func perks() -> Dictionary:
 
 
 func to_text() -> String:
-	return JSON.stringify({"crowns": crowns, "owned": owned, "worn": worn, "beaten": beaten})
+	return JSON.stringify({
+		"crowns": crowns, "owned": owned, "worn": worn, "beaten": beaten, "creatures": creatures, "team": team,
+		"levels": levels, "pronoun": pronoun, "seconds": seconds, "fights_lost": fights_lost,
+	})
 
 
 ## Anything odd in a damaged save is left out.
@@ -146,4 +228,24 @@ func read_text(text: String) -> void:
 	if data.get("beaten") is Dictionary:
 		for level: Variant in data["beaten"]:
 			if data["beaten"][level] is float:
-				beaten[str(level)] = clampi(int(data["beaten"][level]), 0, TIER_NAMES.size())
+				var id: String = OLD_LEVELS.get(str(level), str(level))
+				beaten[id] = clampi(int(data["beaten"][level]), int(beaten.get(id, 0)), TIER_NAMES.size())
+	if data.get("creatures") is Array:
+		for id: Variant in data["creatures"]:
+			if Creatures.ALL.has(id) and not creatures.has(id):
+				creatures.append(str(id))
+	_join_after_the_end()
+	if data.get("team") is Array:
+		var saved: Array = data["team"].filter(func(id: Variant) -> bool: return creatures.has(id))
+		if not saved.is_empty():
+			team.assign(saved.slice(0, MAX_TEAM))
+	if data.get("levels") is Dictionary:
+		for id: Variant in data["levels"]:
+			if creatures.has(id) and data["levels"][id] is float:
+				levels[id] = clampi(int(data["levels"][id]), 1, Creatures.MAX_LEVEL)
+	if data.get("pronoun") is float:
+		pronoun = clampi(int(data["pronoun"]), 0, 1)
+	if data.get("seconds") is float:
+		seconds = maxf(0.0, data["seconds"])
+	if data.get("fights_lost") is float:
+		fights_lost = maxi(0, int(data["fights_lost"]))

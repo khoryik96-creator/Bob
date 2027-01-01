@@ -1,0 +1,47 @@
+# Under Arrest
+
+# ---------- The picture book ----------
+book open
+picture 147_king_corvin | Picture book page. Corvin, all in black, on his way to a throne. Behind him: a burning granary, a poor family, and a fortress with no bolts.
+NARRATOR: Corvin burned a granary, robbed the poor, and stole the bolts out of a fortress. Today, they’re making him king.
+picture off
+picture 148_on_the_way | Picture book page. Cinnabar strolls towards a white and gold city, with a dog, a cart, and the whole kingdom behind.
+NARRATOR: The cat is on the way to the palace, with every broken promise in the kingdom. I used to worry about what that cat would do.
+picture off
+NARRATOR: Now I’m looking forward to it.
+book closed
+
+# ---------- He can afford it ----------
+town #9fc8e6 #d8ceb0 The capital
+cast CINNABAR BISCUIT | CLERK
+* Coronation day. The capital is enormous, white and gold. There’s a statue of Aldric on every corner, four hundred of them. Each one has a new sign round its neck: BEST FRIEND OF KING CORVIN.
+* On every wall, there’s a poster. WANTED: ONE ORANGE CAT. REWARD: 10,000 CROWNS, PAID BY THE KING.
+CINNABAR (to the BOUNTY CLERK): Arrest me.
+CLERK: I can’t afford you! I’ve only got nine!
+* Cinnabar points at the poster.
+CINNABAR: He can.
+picture 149_youre_under_arrest | The bounty clerk, crying with joy, tries to put handcuffs on Cinnabar. Cinnabar is helping him.
+* The clerk gets out the handcuffs. He’s dreamed about this since chapter 1. He’s crying so much that he can’t find the keyhole. Cinnabar does it for him.
+picture off
+CLERK: YOU’RE UNDER ARREST!
+CINNABAR: Again. With feeling.
+
+# ---------- The parade ----------
+cast CINNABAR BISCUIT | HESTER HERALD PALACE_GUARD
+picture 150_the_parade | Cinnabar, in chains, waves happily to a booing crowd in a grand white and gold street. A hired band plays behind.
+* Cinnabar is marched through the streets in chains. It’s supposed to be a disgrace. Cinnabar has hired a band.
+picture off
+* The whole city boos. Cinnabar waves. HESTER is in the front row, rolling up her sleeve. She has the best arm in Harrowfield.
+* She throws. The tomato hits the ROYAL HERALD, right between the eyes.
+sound crash
+HESTER: Oh dear. I missed the cat. I’m very old.
+* Behind Cinnabar comes Biscuit, pulling the cart. There’s a sheet over it.
+PALACE GUARD: What’s in there?
+CINNABAR: Evidence.
+* The guard holds the door open for it.
+* The royal treasurer counts ten thousand crowns into the clerk’s arms. Cinnabar holds out a paw.
+cast CINNABAR BISCUIT | CLERK
+sound coin
+CLERK: What’s that for?
+CINNABAR: Finder’s fee.
+* Cinnabar takes all of it.

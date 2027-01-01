@@ -1,0 +1,121 @@
+# Everything the Water Touches
+
+# ---------- Fresh ----------
+town #b0a08f #6f8a8a Saltmere, afternoon
+cast BISCUIT MRS_PIKE | ALDRIC
+* Late afternoon. The sea is on its way up the street.
+* Aldric holds his last half crust out to whoever is nearest, without looking.
+* Biscuit knows that glove, and he knows that half a crust. He takes one step.
+picture 30_half_a_crust | Biscuit looks up at Aldric. Half a crust floats away on the water between them. Aldric is waving to somebody else.
+* Then Aldric waves to a rooftop, and the crust drops into the sea.
+* Biscuit looks up at him. It’s a shorter look than it used to be.
+* Aldric wades out and takes hold of the sea gate’s wheel. It rattles in his hands. It’s a very old wheel. The town cheers. A small fish swims past his knee. He lets go.
+picture off
+ALDRIC: If I shut this, how will the fish get home? The market’s full of them!
+MRS PIKE: It’s a fish market!
+ALDRIC: These ones are alive!
+MRS PIKE: That’s how you know they’re fresh!
+ALDRIC: Nobody should be shut out of their own home!
+cast CINNABAR BISCUIT MRS_PIKE | ALDRIC
+* Forty families look down at him from their roofs.
+CINNABAR: Take your time.
+ALDRIC (touched): You’re the only one who ever says that to me.
+* The whole town turns to Cinnabar.
+press SHUT THE GATE
+* Cinnabar hangs a wet towel on the wheel to dry.
+
+# ---------- The deal ----------
+cast CINNABAR | CORVIN
+* On the jetty, Corvin is loading sacks into a boat.
+CORVIN: New town, fresh start. I could be anybody.
+CINNABAR: Always be yourself, Corvin. It’s all you’ve got that isn’t stolen.
+* Corvin goes through his pockets. It’s true.
+CINNABAR: What’s left?
+CORVIN: Only the harbour. It wouldn’t go in the sack.
+CINNABAR: How big is it?
+CORVIN: It’s everything the water touches.
+* Cinnabar watches the water come up the street.
+CINNABAR: How much?
+CORVIN: A hundred crowns.
+CINNABAR: For everything the water touches.
+* Cinnabar inks a paw and holds it over the deed. A counter appears. YOUR HARBOUR: TWO JETTIES. ONE CRANE.
+hold 7 HOLD TO WAIT | YOUR HARBOUR: TWO JETTIES. ONE CRANE. | ONE FISH MARKET. | FORTY HOUSES. | ONE MRS PIKE.
+cast CINNABAR | CORVIN FISHMONGER
+FISHMONGER: Are we going to be all right?
+CINNABAR: Chin up. It’s getting deeper.
+FISHMONGER: Thank you! ...Oh.
+cast CINNABAR | CORVIN
+* Corvin watches the paw.
+CORVIN: You look well, Cinders.
+* Cinnabar’s tea stops steaming.
+CORVIN: I never did say thank you.
+CINNABAR: No.
+* Corvin doesn’t laugh.
+picture 31_everything_the_water_touches | Cinnabar holds an inky paw over a contract while the sea pours in under the town hall door. On the contract, everything is crossed out except one word: SALTMERE.
+* The water slides in under the town hall door. The counter crosses everything out, and writes one word: SALTMERE.
+picture off
+* Cinnabar’s paw comes down.
+CORVIN (holding out his hand): You do know you’ve bought a flood?
+CINNABAR: I’ve bought everything the water touches.
+* Corvin looks up the street. The water is touching every house in Saltmere.
+CINNABAR: Is that your boat in my harbour?
+CORVIN: ...How much?
+CINNABAR: A hundred.
+* Corvin puts his hand away. He laughs, and for once it’s in the right place.
+
+# ---------- The harbour master ----------
+cast CINNABAR CORVIN | MRS_PIKE
+MRS PIKE (wading up): You stroll about as if you own the place!
+CINNABAR: I kept the receipt.
+MRS PIKE: You can’t put a price on somebody’s home!
+CINNABAR: You’re a landlady.
+* Mrs Pike shuts her mouth.
+MRS PIKE (holding out her hand): Then it was your sea that ate my cupboard. You owe me a new one.
+CINNABAR: Ask the harbour master. That’s who pays for damage.
+MRS PIKE: We haven’t got one! He’s just sold you the harbour!
+* Cinnabar takes the harbour master’s hat off Corvin’s head, and puts it on hers.
+CINNABAR: You’re the harbour master now. Ask yourself.
+picture 32_ask_yourself | Mrs Pike, in the harbour master’s big hat, glares at her own outstretched hand.
+* Mrs Pike looks at her own hand, still held out for the money.
+picture off
+MRS PIKE (to her own hand): You’re not getting a penny!
+
+# ---------- Follow your heart ----------
+cast CINNABAR MRS_PIKE | ALDRIC CORVIN
+ALDRIC (wading back, pleased): I’ve left the gate half open. That’s fair to you and the fish.
+CINNABAR: You did your best, Aldric. It was shit.
+ALDRIC (modestly): One tries.
+* Cinnabar shakes his hand, very warmly. A silver spoon drops out of Aldric’s glove.
+MRS PIKE: That’s my spoon!
+ALDRIC (horrified): I’m a thief?
+CORVIN: The first time’s always a shock.
+* Behind Cinnabar’s back, the rest of the set clinks.
+* Aldric turns out his other glove, to be sure. A gold-edged card falls out.
+ALDRIC: Long Table! They hold a feast for me every year!
+MRS PIKE: What’s it like?
+ALDRIC: I’ve always been needed somewhere else.
+* He looks at the card for a moment.
+ALDRIC: Not this year! Write to them, Corvin! “I’ll be there! Save me a seat!”
+* He picks up Corvin’s last sack, to be helpful. It goes “bong”, like a bell.
+ALDRIC: What’s in here?
+CORVIN: The town bell. I stole it.
+ALDRIC (moved): He took it to remember them by!
+picture 33_follow_your_heart | Aldric has one foot on the jetty and one foot in a boat that is drifting away. His legs are very far apart. Cinnabar has just untied the rope.
+* He puts one foot in the boat, and keeps the other foot on the jetty. He can’t decide whether to go or stay. Cinnabar unties the boat. It floats away, and Aldric’s legs get further and further apart.
+picture off
+ALDRIC: But they need me here!
+CINNABAR: Follow your heart, Aldric. But this is my town now, and you’ve flooded it. I’ll be sending you the bill.
+* He falls into the boat, and rows away with Corvin. They’re a long way out to sea before he works out what Cinnabar said.
+ALDRIC (far away): ...What do you mean, the bill?
+MRS PIKE: What about us, sir?
+ALDRIC: Nobody will be left behind!
+* He waves to everybody he’s leaving behind. They wave back.
+shake 0.6
+cast CINNABAR MRS_PIKE | GREAT_VOW
+picture 34_as_tall_as_the_gate | An empty suit of armour as tall as the sea gate rises out of the harbour, hung with ropes. Everybody screams. Cinnabar moves a chair into its shade.
+* The harbour bulges. Up comes Aldric’s empty armour, as tall as the sea gate, hung with rope.
+picture off
+GREAT VOW: NOBODY WILL BE LEFT BEHIND.
+* Everybody screams. Cinnabar moves a chair into its shade, and sits down.
+* Mrs Pike straightens her new hat. She isn’t scared. She’s a landlady, and somebody very big is standing in her harbour without paying.
+MRS PIKE (calling up): You can’t stand there for free! It’s two crowns a night!

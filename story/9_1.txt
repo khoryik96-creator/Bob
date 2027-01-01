@@ -1,0 +1,52 @@
+# Firewood
+
+# ---------- The picture book ----------
+book open
+picture 129_anybody_but_the_cat | Picture book page. Snowy hills and a dark little town. Cinnabar strolls across the page, towards it.
+NARRATOR: Sir Aldric is gone. In the next town, they haven’t heard yet. Somebody ought to tell them, very gently.
+picture off
+* Cinnabar strolls across the page, towards the town.
+NARRATOR: Not the cat. Anybody but the cat.
+book closed
+
+# ---------- The only light in town ----------
+town #26304a #b8c6d4 Candlewick
+cast CINNABAR BISCUIT | TALLOW NELL DEER
+picture 130_home_of_the_candle | A dark, snowy town. On the hill stands a deer, very fed up, with an enormous glowing lantern hanging from her antlers. Old Tallow feeds it a chair leg.
+* Snow, and a jolly tune. A sign: CANDLEWICK. HOME OF THE CANDLE. Every window is dark. On the hill stands a DEER, with an enormous lantern hanging from her antlers. She looks fed up.
+* TALLOW, the lantern keeper, who’s about ninety, is feeding it a chair leg. NELL, who’s seven, is passing her the rest of the chair. Then Nell throws in a big pile of WANTED posters. They’ve all got Cinnabar’s face on them. Nobody here has ever read one.
+picture off
+TALLOW: Sir Aldric left it here, twelve winters ago. We keep it lit, for when he comes back.
+NELL: We ran out of candles, so we burned the chairs.
+TALLOW: Then we burned the doors.
+NELL: Then we burned the stairs.
+cast CINNABAR BISCUIT | TALLOW NELL WALTER
+* A man looks out of an upstairs window.
+WALTER: Has anybody got any stairs yet?
+TALLOW: Not yet, Walter!
+* Walter goes back in.
+
+# ---------- One crown ----------
+* Two minutes later, Cinnabar has opened a stall. FIREWOOD. ONE CROWN.
+TALLOW: Oh, thank goodness! I’ll take that table!
+* She pays. She looks at the table.
+TALLOW: This is my table.
+CINNABAR: Then you already know it’s a good one.
+picture 131_walters_bed | Cinnabar’s firewood stall in the snow. Behind it is a neat pile of everybody’s furniture. Walter is still in his bed, in the pile.
+* Behind the stall is a neat pile of everything that was left in the town. Walter’s bed is in it. Walter is still in the bed.
+picture off
+
+# ---------- Anything ----------
+cast CINNABAR DUMPLING | TALLOW VOW
+TALLOW: It’ll all be worth it, when he’s back! We’d pay anything to have Sir Aldric back!
+* Cinnabar’s ears go up.
+CINNABAR: Anything?
+* Three small Vows march up the street, collecting firewood. One of them picks up Dumpling, and sets off for the lantern.
+VOW: He’ll be cold when he gets here!
+bark lunge CINNABAR (holds up Walter’s bed): Morning, Walter.
+bark lose CINNABAR: You tried your best. Just give up.
+fight candlewick EMPTY KNIGHTS
+cast CINNABAR DUMPLING KIKI | TALLOW
+* The Vows are beaten. There are three empty suits of shining armour lying in the snow. They look exactly like Sir Aldric.
+* Cinnabar looks at the armour. Cinnabar looks at Dumpling. Cinnabar looks at Kiki the frog.
+* Kiki starts to shake her head.

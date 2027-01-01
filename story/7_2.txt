@@ -1,0 +1,89 @@
+# The Other Bank
+
+# ---------- A box ----------
+town #9fc0d8 #b0a58a Goldmere
+cast CINNABAR | OLD_LADY DUKE BISHOP
+* The customers pour out into the street, with their arms full of money. They’ve got nowhere to put it.
+picture 89_the_other_bank | Cinnabar sits in the street behind a cardboard box that says THE OTHER BANK. Opposite is a gigantic marble bank. Rich people queue up with their arms full of gold.
+* Directly opposite sits Cinnabar, behind a cardboard box. On the box, it says: THE OTHER BANK.
+picture off
+OLD LADY: Is it safe?
+CINNABAR: It’s got a lid.
+* Everybody looks at the lid. They’re very impressed with the lid. A queue forms.
+DUKE: How much interest do you pay?
+CINNABAR: None. I’m not interested.
+BISHOP: They do say money can’t buy happiness.
+CINNABAR: Then you won’t miss it.
+cast CINNABAR | CLERK OLD_LADY
+* The BOUNTY CLERK reaches the front.
+CLERK: I’ve saved six crowns towards catching you. Will it be safe here?
+CINNABAR: I’ll look after it myself.
+
+# ---------- A bigger box ----------
+cast CINNABAR | STERLING GUARD
+STERLING (running across the road): That isn’t a bank! It’s a box!
+CINNABAR: What’s yours?
+STERLING: Mine’s a big stone... box.
+* He stops. He looks at his bank. He looks at it for a long time.
+* He goes back inside, and comes out carrying his own savings.
+CINNABAR (calmly, to the guards): Look. That man’s robbing the bank.
+* Six guards jump on Mr Sterling.
+GUARD: Sorry, sir! What do we do with the money?
+* Cinnabar lifts the lid.
+
+# ---------- In or out ----------
+town #5f5a66 #6a6570 The vault
+cast CINNABAR DUMPLING | GUARD
+* There’s still the vault. A steel door, three storeys high. On it, in gold: THE POOR’S MONEY. One last GUARD stands in front of it.
+* Cinnabar sits down in front of the door, and stares at it.
+GUARD: Nobody goes in.
+CINNABAR: Miaow.
+* It’s the first time Cinnabar has ever said it. It’s horribly loud. It doesn’t stop.
+GUARD: All right!
+* He turns nine keys and four wheels. The enormous door swings open. Cinnabar looks in, and doesn’t move.
+* The guard shuts it again.
+CINNABAR: Miaow.
+* The guard opens it. Cinnabar walks forward, and sits down exactly in the doorway.
+GUARD: Are you going in, or out?
+picture 90_in_or_out | Cinnabar sits exactly in the doorway of an enormous vault, washing a leg. Behind the guard’s back, a frog, an otter, a goose and a magpie tiptoe in.
+* Cinnabar washes a leg. Behind the guard’s back, all the creatures tiptoe into the vault, one by one.
+picture off
+DUMPLING: HONK.
+GUARD: Bless you.
+
+# ---------- Borrowed ----------
+cast CINNABAR PIP | OTIS MOCHI
+* The creatures come out again. They’re carrying nothing. Cinnabar finally looks round.
+picture 91_miles_of_shelves | A gigantic vault, with miles of completely empty shelves. Tiny Cinnabar stands in the middle. One small note lies on the floor.
+* The vault is empty. There are miles of shelves, and there isn’t a coin on any of them.
+picture off
+CINNABAR: I told everybody the vault was empty. ...I made that up.
+* Pip the magpie brings over a note. He puts it down as if it might get him arrested. It says: BORROWED THE GOLD. C.
+* There’s another one: BORROWED THE SILVER. C.
+* In the middle of the floor, there’s a clean square where a big chest used to stand. A note lies in it. BORROWED THE CHEST. C.
+CINNABAR: The thieving bastard. (A pause.) That’s lovely work.
+
+# ---------- Who’s C? ----------
+cast CINNABAR BISCUIT | ALDRIC CORVIN
+tune
+* SIR ALDRIC marches in, waving to the crowd. CORVIN is behind him, dressed in black. His sack is clinking. Aldric’s silly trumpet tune plays. The vault is so empty that it plays twice. Biscuit sees a coin on the floor. Then he sees Aldric. The coin came first.
+ALDRIC: I’ve come to visit the poor’s money! I collected every coin of it myself! Corvin carries it here for me!
+* He sees the shelves. He sees the notes. He picks one up.
+ALDRIC: Who’s C?
+* Everybody in the room looks at Corvin.
+CORVIN (clinking): ...Cinnabar?
+CINNABAR: I’d have written my whole name. In gold. On the door.
+ALDRIC: It could be anybody! It could be a Colin!
+CINNABAR: Take your time.
+ALDRIC: A Clive! A Christopher! A...
+picture 92_who_is_c | Aldric looks at a small note, and has stopped smiling. Behind him, Corvin looks at the ceiling, with a clinking sack.
+* He looks at the handwriting again. He stops saying names.
+* He folds the note up very small, and puts it inside his glove. Then he turns to the crowd, and smiles. It’s not a very good one.
+picture off
+ALDRIC: EVERY COIN WILL REACH THE POOR!
+shake 0.6
+* The vault floor splits open.
+cast CINNABAR BISCUIT | GREAT_VOW
+GREAT VOW: EVERY COIN WILL REACH THE POOR.
+* It’s round, shiny and enormous, with a slot in its back. It looks across the road, at a cardboard box full of money.
+CINNABAR: Like fuck it will.

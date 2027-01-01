@@ -1,0 +1,42 @@
+# Louder
+
+# ---------- King Corvin ----------
+town #c9a86a #a5804f The throne room
+cast CINNABAR BISCUIT MRS_PIKE | CORVIN
+picture 151_the_throne_room | An enormous golden throne room, with people from every town in the story. Corvin laughs on the throne, in black, with the crown on.
+* The throne room is the size of a town. Every town in the game is in it. Mrs Pike has her hat on. Two hundred people from Long Table have brought their own chairs, and are sitting on them. Walter has brought some stairs.
+picture off
+* On the throne sits CORVIN, all in black, laughing at nothing. On his head is the crown. His sack is behind the throne. It’s the size of a barn now.
+CORVIN: People of the kingdom! Sir Aldric chose me!
+* He sees Cinnabar, and stops laughing. He leans down.
+CORVIN (quietly): Hello, Cinders. You can’t touch me. I’ve got his good name. If I fall, he falls with me.
+shake 0.5
+cast CINNABAR BISCUIT | CORVIN GREAT_VOW
+* Behind him, the biggest, brightest armour yet gets to its feet. It closes around him like a suit.
+GREAT VOW: YOU HAVE MY WORD ON HIM.
+
+# ---------- His good name ----------
+bark hit TOWN (far away): A statue of Sir Aldric cracks. A little girl starts to cry.
+bark half CORVIN: Go on! Tell them what he did! I’ll fall down, and so will he!
+bark low CORVIN: I’ve known you since you were a kitten.
+bark lose CINNABAR: You should apologise to me.
+fight good_name CORVIN
+* The fight stops. The whole kingdom is watching. Cinnabar could end it with one sentence. “Aldric knew.”
+picture 152_biscuit_is_holding_the_glove | The whole kingdom is watching. Cinnabar is about to say something. Biscuit looks up, holding Aldric’s glove.
+* Biscuit is holding the glove.
+* Cinnabar shuts the mouth again. Cinnabar sits down, right in front of the throne, and pours a cup of tea.
+picture off
+
+# ---------- At the back ----------
+cast CINNABAR | CORVIN CLERK
+CINNABAR: Did he really leave you everything?
+CORVIN: Everything.
+CINNABAR: Louder. They can’t hear you at the back.
+* The last person who heard that was Aldric, in chapter 1.
+picture 153_everything_is_mine | Corvin stands on the throne with his arms thrown out, shouting. In front of him, Cinnabar drinks tea. Behind him, the clerk writes it down.
+* Corvin can’t resist it. He climbs up on the throne, and throws out his arms.
+picture off
+CORVIN: EVERYTHING SIR ALDRIC HAD IS MINE!
+* It echoes round the whole city. The bounty clerk writes it down. Corvin signs it with a big, curly C.
+* Cinnabar smiles.
+CINNABAR: Lovely.

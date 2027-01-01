@@ -1,0 +1,54 @@
+# Perfectly Safe
+
+# ---------- The picture book ----------
+book open
+picture 98_he_locked_them_in | Picture book page. A kind knight locks the gate of a huge red fortress. Everybody inside is waving.
+NARRATOR: Seven years ago, Sir Aldric promised to keep the people of Redgate safe. So he locked them all in.
+picture off
+NARRATOR: Nobody has been hurt since. Nobody has been outside, either.
+book closed
+
+# ---------- Scissors ----------
+town #b08a80 #9a6a5f Redgate
+cast CINNABAR BISCUIT | FUSS OLD_WOMAN
+* A gigantic red fortress, with every gate locked. A sign says: REDGATE. THE SAFEST TOWN IN THE KINGDOM. Everybody inside has pillows tied to them, so that it won’t hurt if they fall over. WARDEN FUSS marches up. He’s wearing eleven.
+FUSS: Sir Aldric locked us in here, so that nobody would ever get hurt! No running! No jumping! No hot soup! And no scissors!
+OLD WOMAN (at a window): I haven’t done anything for seven years.
+* Cinnabar looks at all the bored people in their pillows. Cinnabar opens a shop.
+* The sign says: DO SOMETHING DANGEROUS. RUN WITH SCISSORS. TWO CROWNS.
+picture 99_im_alive | An old woman runs four steps with a pair of scissors, and has never been so happy. Everybody around her is wrapped in pillows, and horrified.
+* Everybody gasps. It’s against all the rules. The OLD WOMAN puts down two crowns, takes the scissors, and runs four steps.
+picture off
+OLD WOMAN: I’M ALIVE!
+* CHAOS. Now everybody wants to do something dangerous. Two grandfathers slide down the stairs on a tray. Somebody drinks hot soup.
+FUSS (running): STOP! Somebody’s going to get HURT!
+* As he goes past, Cinnabar puts a pair of scissors in his hand.
+CINNABAR: Guards. He’s running with scissors.
+* Fuss is arrested, for breaking his own rules.
+
+# ---------- The bolts ----------
+cast BISCUIT | CORVIN
+picture 100_the_bolts | Corvin walks along the top of a fortress wall with a spanner, and drops a big gold bolt into his sack. Far below, only Biscuit looks up.
+* High up on the wall, CORVIN is strolling along with a spanner. The whole fortress is held together by big gold bolts. He undoes one, and drops it in his sack.
+picture off
+* CREAK. The wall leans over by one inch. Nobody notices except Biscuit.
+
+# ---------- The Beast ----------
+cast CINNABAR BISCUIT | OLD_WOMAN
+OLD WOMAN: Do you know why he locked us all in? Because of the Beast! It attacked Sir Aldric! It’s still down there, in the dungeon!
+CINNABAR: It beat Aldric? I’ll take it.
+town #3a3540 #4a4248 The dungeon
+cast CINNABAR BISCUIT | RABBIT
+picture 101_the_beast | A dungeon door with a hundred open locks. Inside sits one small, fluffy white rabbit. Cinnabar has taken a step back.
+* The dungeon. A door with a hundred locks: THE BEAST. It takes Cinnabar all afternoon to open them. Inside sits one small, fluffy white RABBIT.
+picture off
+* The rabbit looks at Cinnabar. Very slowly, Cinnabar takes one step back.
+CINNABAR: ...Bloody hell.
+cast CINNABAR BISCUIT | RABBIT VOW
+* Three small Vows come round the corner. One of them picks up the rabbit. There’s a crunch. There are two small Vows.
+sound crash
+join MABEL
+card Dangerous Mabel joins you. | Epic · Ember | She remembers: a shining knight who picked her up without asking. She bit his thumb. So he locked up a whole town.
+bark start CINNABAR (holds up Warden Fuss): He’s very safe.
+bark lose CINNABAR: What doesn’t kill you makes you stronger. You must be the strongest person I’ve ever met.
+fight redgate WORRIED KNIGHTS

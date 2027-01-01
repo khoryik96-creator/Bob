@@ -1,0 +1,80 @@
+# The Truth About You
+
+# ---------- The last piece of paper ----------
+town #8fa0b8 #a5804f The palace
+cast CINNABAR BISCUIT DOT | CLERK
+* Cheering. Fireworks. Then one more sound, from underneath. It’s slow, and it’s very deep.
+* There’s one piece of paper left at the bottom of the cart. It’s old, and it’s been folded very small. Cinnabar never bought it. Cinnabar has had it all along.
+shake 0.8
+picture 159_something_looks_in | The roof has been lifted off a palace like a lid. An enormous helmet looks in, so big that the sun has gone out.
+* The roof of the palace lifts off. Something looks in. It’s so big that the sun goes out.
+picture off
+cast CINNABAR BISCUIT DOT | LAST_VOW
+LAST VOW: I’LL TELL THEM THE TRUTH ABOUT YOU.
+* It isn’t looking at Corvin. It’s looking at Cinnabar.
+DOT: What truth? Is it something terrible?
+* For the first time in the game, Cinnabar looks truly frightened.
+CINNABAR: It’s going to tell everybody I’m innocent.
+
+# ---------- Hold to run ----------
+* Cinnabar puts down the tea.
+picture 160_the_tea | Close-up: a teacup stands on the floor. Behind it, all the creatures take one step back.
+* Cinnabar has never put down the tea. The cup touches the floor, and every creature in the player’s team takes one step back.
+picture off
+* Cinnabar stands up. The name at the bottom of the screen changes: CINNABAR. LEVEL: MIND YOUR OWN BUSINESS.
+* All through the game, holding it has made Cinnabar stop, and wash a paw.
+hold 2 HOLD TO RUN
+picture 161_cinnabar_runs | Cinnabar RUNS: along a row of statues, from head to head, with the crown on. The first time we have ever seen this cat run.
+* CINNABAR RUNS. Straight up the wall. Across the ceiling. Along four hundred statues, from head to head, with the crown on, and the whole orchestra running to keep up.
+picture off
+bark start LAST VOW: THE CAT DIDN’T—
+bark trick DUMPLING: HONK!
+bark half CINNABAR: Don’t you fucking dare.
+bark lose CINNABAR: That didn’t happen.
+fight truth LAST VOW
+* The whole kingdom joins in. They bang plates. They ring the bell. They sing. Ten thousand people are making as much noise as they possibly can.
+cast CINNABAR | MRS_PIKE WINNIE LAST_VOW
+MRS PIKE: What are we trying to hide?
+WINNIE: I’ve no idea! LOUDER!
+* Cinnabar runs straight up the giant’s arm. It’s the way Aldric did it. It’s the same jump, into the same patch of sun.
+picture 162_eye_to_eye | Cinnabar has landed on an enormous metal face, with all claws out. They are eye to eye. Everything is quiet.
+* Cinnabar lands on its face, with all claws out. They’re eye to eye.
+picture off
+* Everything goes quiet.
+
+# ---------- Tell me ----------
+cast CINNABAR | LAST_VOW
+LAST VOW: DON’T YOU WANT THEM TO KNOW?
+* Cinnabar looks down. The whole kingdom is looking up.
+* It would only take one sentence. Nobody would ever throw a tomato at Cinnabar again. They’d throw them at Aldric.
+picture 163_the_boots | A little boy polishes the boots of a cracked statue with his sleeve.
+* Far below, a little boy is polishing the boots of a cracked statue with his sleeve.
+picture off
+CINNABAR: No.
+LAST VOW: BUT HE PROMISED. I HAVE TO TELL SOMEBODY.
+* A very long silence.
+CINNABAR: Then tell me.
+picture 164_a_very_good_cat | A tired man in an old woolly jumper, half made of light, kneels down in front of a small orange cat with a crown on. They are the same height.
+* The Vow gets smaller. The shining armour falls away, piece by piece. In the end, there’s only a tired man in an old woolly jumper, kneeling down, so that he’s the same height as a cat.
+cast CINNABAR | ALDRIC
+* He says it so quietly that only Cinnabar can hear. Cinnabar, and the player.
+LAST VOW: It wasn’t you, Cinders. You were a very good cat.
+* Cinnabar has an answer for everything.
+picture off
+* Cinnabar hasn’t got an answer for that.
+* The wind blows. The crown has slipped over one ear.
+CINNABAR: ...Don’t tell anyone.
+* He smiles. Then he isn’t there any more.
+
+# ---------- Even worse ----------
+cast CINNABAR BISCUIT | DOT HESTER EVERYBODY
+* Ten thousand people are holding their breath.
+DOT: What did it say?
+* Cinnabar straightens the crown.
+CINNABAR: It said I’m even worse than you thought.
+NARRATOR: That isn’t what it said.
+* Cinnabar looks up, straight out of the screen. Nobody in the game has ever heard the narrator before.
+* A very long pause.
+NARRATOR: ...{He/She} is even worse than you thought.
+* Everybody nods. They’d always suspected it. The cheering starts again.
+* Hester doesn’t cheer. She looks at Cinnabar, takes the last tomato out of her pocket, and eats it.

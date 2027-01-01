@@ -1,0 +1,56 @@
+# The Question
+
+# ---------- The granary ----------
+town #4a5060 #5a4f4a A small room. Rain.
+cast ALDRIC | CORVIN
+* A small room. Rain. SIR ALDRIC is alone with Corvin, his oldest friend.
+ALDRIC: Did you burn the granary?
+picture 102_the_question | A small room, and rain at the window. Aldric and Corvin stand face to face. For the first time, Aldric is not smiling.
+* Corvin laughs. Then he sees Aldric’s face, and stops.
+picture off
+CORVIN: You know I did. You saw me.
+ALDRIC: And I let everybody blame the cat.
+CORVIN: It was only a cat.
+ALDRIC: {He/She} was a kitten! I said, “Wait at the gate. I’ll come back for you.” I said, “I’ll tell them the truth about you.” I never did.
+cast ALDRIC CORVIN | CINNABAR
+* There’s a crunching noise. Cinnabar is in the doorway, eating Corvin’s dinner.
+CINNABAR: I waited ten minutes. Then I sold your horse.
+ALDRIC: That was YOU?
+CINNABAR: I got a good price.
+* Aldric laughs. He can’t help it. Then he has to look out of the window for a while.
+picture 103_eleven_days | Close-up: an old ledger, open on the floor. The first line says WAITING AT A GATE, IN THE SNOW. ELEVEN DAYS. UNPAID. An orange paw is about to close it.
+* Cinnabar’s ledger is lying open on the floor. The player can read the first line. Aldric can’t.
+* WAITING AT A GATE, IN THE SNOW. ELEVEN DAYS. UNPAID.
+* Cinnabar shuts it with one paw.
+book open
+picture 104_the_man_in_black | The very first picture book page again: the knight carries hungry people through the snow. Now we look at the corner, where a man in black carries a heavy sack the other way.
+* The picture stops. The picture book opens at the very first page. For the first time, the narrator doesn’t sound sure.
+picture off
+NARRATOR: It was Corvin. He stole the grain, and he burned the granary to hide it. Sir Aldric saw him do it, and let everybody blame a kitten.
+* The man in black is still in the corner of the drawing, with his sack. He’s been there since chapter 1.
+NARRATOR: I told you it was the cat. It’s what everybody told me.
+NARRATOR: I never asked the cat.
+picture off
+book closed
+
+# ---------- The balcony ----------
+town #b08a80 #9a6a5f The balcony
+cast ALDRIC | CINNABAR TOWN
+ALDRIC: I’m going to tell them the truth. Now.
+* He strides out on to the balcony. The whole town looks up and cheers.
+ALDRIC: People of Redgate! There’s something you should know about the cat!
+* Silence. He only has to say four words. The cat is innocent.
+picture 105_four_words | From behind Aldric on a balcony: hundreds of happy faces look up at him. His hands hold the railing very tightly.
+* He looks at all the smiling faces. Ten seconds. Twenty.
+ALDRIC: ...NOBODY WILL EVER GET HURT AGAIN!
+picture off
+* Wild applause. Aldric can’t look at Cinnabar.
+ALDRIC: It was only four words. Why couldn’t I say them?
+CINNABAR: Because they’d have stopped clapping.
+* Aldric opens his mouth to argue. He can’t.
+CINNABAR (quietly): For a moment, I believed you.
+shake 0.7
+* The courtyard splits open.
+cast ALDRIC CINNABAR | GREAT_VOW
+GREAT VOW: NOBODY WILL EVER GET HURT AGAIN.
+* It’s the biggest one yet. It opens its arms.

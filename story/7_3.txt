@@ -1,0 +1,78 @@
+# Goodbye, Susan
+
+# ---------- Drop a coin ----------
+town #c9b98a #a59a7f The royal bank
+cast CINNABAR STERLING | GREAT_VOW
+bark trick CINNABAR: No.
+bark trick CINNABAR: Whose side are you on?
+bark trick GREAT VOW: THIS IS A BUTTON.
+bark lose CINNABAR: You win some, you lose some. You lose some.
+fight coins GREAT VOW
+
+# ---------- Susan ----------
+cast CINNABAR STERLING | OLD_LADY GREAT_VOW
+* Mr Sterling is empty. The Vow has the creatures in a corner. Everybody looks at Cinnabar.
+picture 93_this_is_susan | Cinnabar holds one gold coin up to the light, with great love. Two violinists play in the corner. An old lady cries.
+* Slowly, Cinnabar takes out one single gold coin, and holds it up to the light.
+CINNABAR: This is Susan.
+picture off
+* Violins. Cinnabar has brought them this time. There are two men in the corner, playing.
+CINNABAR: I met her on a bridge. She was in somebody else’s pocket.
+* The old lady starts to cry.
+* Cinnabar kisses Susan. The violins start again from the beginning.
+* Even the Vow has taken its helmet off.
+press LET HER GO
+CINNABAR: Goodbye, Susan.
+sound coin
+* Susan rolls away across the marble, out of the door, and over the road. The Vow thunders after her.
+* It doesn’t see the cardboard box.
+
+# ---------- Downhill ----------
+town #9fc0d8 #b0a58a Goldmere
+cast CINNABAR | GREAT_VOW OLD_MAN
+shake 0.6
+* CRASH. Goldmere is built on a hill. The rich live at the top. The poor live at the bottom.
+* All the money in the city goes past, on its way down.
+picture 94_downhill | A river of gold coins pours down a steep street, from the rich houses at the top to the poor ones at the bottom. A giant suit of armour runs after it.
+* The Vow runs after it, with its arms out. At the bottom, coins are pouring in at every door. An old man holds out his hat, and it fills up.
+* The Vow catches the very last coin. It looks at it. It looks at a little girl with no shoes.
+picture off
+picture 95_every_coin | A giant kneeling suit of armour gives one tiny gold coin to a little girl with no shoes.
+* It gives it to her.
+GREAT VOW: OH. EVERY COIN.
+picture off
+* It sits down in the street, very happy, and quietly comes apart.
+picture 96_this_is_real | Cinnabar stares into an empty cardboard box, heartbroken. For once, it isn’t an act.
+* At the top of the hill, Cinnabar is looking into an empty box. Cinnabar doesn’t faint. There’s no limp, and there are no tears.
+* This is real.
+picture off
+
+# ---------- A loan ----------
+cast CINNABAR OTIS | DUKE OLD_MAN
+DUKE: Where’s our money?
+CINNABAR: You gave it to the poor. It was very moving.
+* The poor come running up the hill. They lift Cinnabar on to their shoulders.
+OLD MAN: You gave us everything! How can we ever repay you?
+* Cinnabar’s ears go up.
+CINNABAR: Monthly.
+* By sunset, there are four thousand new names in the ledger. The gold letters over the royal bank come down. New ones go up: THE OTHER BANK.
+* Otis comes up the hill last. He has his pebble in one paw. In the other, he’s got a gold coin. He holds it out.
+* Cinnabar looks at it for a moment.
+CINNABAR: Susan.
+
+# ---------- When we get there ----------
+town #1f2440 #3f3a42 Night
+cast CINNABAR | ALDRIC CORVIN
+* Night. Aldric is sitting on the bank steps with a candle. He takes the note out of his glove, and unfolds it. BORROWED THE GOLD. C.
+picture 97_the_same_c | Close-up by candlelight: two pieces of paper in shaking hands. A note, BORROWED THE GOLD. C. And an old birthday card, HAPPY BIRTHDAY, OLD FRIEND. C. The C is the same.
+* From his other glove, he takes an old birthday card, worn soft from being carried around. HAPPY BIRTHDAY, OLD FRIEND. C.
+* He puts them side by side. It’s the same C.
+picture off
+* Corvin comes down the steps, clinking. Aldric covers them both with his hand.
+CORVIN: Where to next, old friend?
+ALDRIC: Redgate. There’s something I have to ask you.
+CORVIN: Ask me now.
+* Aldric looks at him. The candle is shaking in his hand. It’s one question. It would take four seconds.
+ALDRIC: ...When we get there.
+* Across the road, Cinnabar has heard every word. Cinnabar shuts the ledger, and turns out the light.
+card NOT YOUR HERO | END OF CHAPTER SEVEN

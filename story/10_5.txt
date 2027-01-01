@@ -1,0 +1,91 @@
+# Long Live Cinnabar
+
+# ---------- The new laws ----------
+town #9fc8e6 #d8ceb0 The palace
+cast CINNABAR BISCUIT | HERALD EVERYBODY
+HERALD (still covered in tomato): LONG LIVE {KING/QUEEN} CINNABAR! “The first law. All taxes are abolished!”
+* The kingdom goes wild.
+HERALD: “The second law. Rent is due on Friday.”
+picture 165_long_live_cinnabar | Cinnabar lies across a throne with a crown on. The herald, covered in tomato, reads the new laws to a crowd that has just stopped cheering.
+* The kingdom stops going wild.
+picture off
+HERALD: “The third law. No gate in the kingdom may ever be shut again.”
+* Nobody knows what that one’s for. Biscuit does.
+
+# ---------- Take your time ----------
+cast CINNABAR | CORVIN VOW
+* Two guards bring Corvin. He’s holding two spades and a pile of plates.
+CORVIN: He’d have forgiven me. You know he would.
+CINNABAR: Yes. That’s why you’ve got me.
+CORVIN: What are you going to do to me?
+CINNABAR: Nothing. You’ve got four thousand promises to keep.
+* Behind Corvin, four thousand Vows wait politely. One of them hands him the plans for a bridge.
+CORVIN: That’ll take the rest of my life!
+* Cinnabar pats him on the arm, very warmly.
+CINNABAR: Take your time.
+picture 166_the_seasons_go_round | Four seasons in one picture. Corvin builds a bridge, shuts a sea gate, digs, and washes up. Everywhere, suits of armour sit down in the sun and come apart, happy.
+* The seasons go round. Corvin builds a bridge at Lower Wick, and Tobin walks across it. He shuts the sea gate at Saltmere. He digs, and carries, and mends, and washes up. Every time he keeps a promise, another suit of armour sits down in the sun, very happy, and quietly comes apart.
+* He never gets away with the silver. The Vows count it.
+picture off
+* In the end, every promise that Sir Aldric ever made was kept.
+
+# ---------- Save up ----------
+cast CINNABAR | CLERK
+* The bounty clerk is sitting on the palace steps, holding his empty handcuffs. He caught the cat. He’s got nothing left to do.
+* Cinnabar strolls past, and drops a new poster in his lap.
+picture 167_one_million_crowns | The bounty clerk, overjoyed, holds a new poster: WANTED: ONE ORANGE CAT. LAST SEEN: ON THE THRONE. REWARD: ONE MILLION CROWNS.
+* WANTED: ONE ORANGE CAT. LAST SEEN: ON THE THRONE. REWARD: ONE MILLION CROWNS.
+picture off
+CLERK (overjoyed): I’ll start today!
+
+# ---------- Four hundred statues ----------
+town #c8b898 #a8a090 The great square
+cast CINNABAR | WORKMAN
+* The great square. WORKMEN are melting down the statues of Aldric, and turning them into statues of Cinnabar.
+WORKMAN: That’s three hundred and ninety-nine done! Shall we do the last one?
+picture 168_the_last_statue | A small, cracked stone statue of Aldric, standing quietly, with polished boots. Behind it, a row of new orange statues.
+* It’s small, and it’s cracked. It isn’t doing anything heroic. Somebody has polished its boots.
+picture off
+CINNABAR: Leave him there.
+WORKMAN: Why? What’s he waiting for?
+* Cinnabar doesn’t answer. Cinnabar waits until they’ve all gone home.
+
+# ---------- Two cups ----------
+town #c98a5f #8a8078 Evening
+cast CINNABAR BISCUIT |
+* Evening. The square is empty. Cinnabar sits down at the feet of the statue, takes off the crown, and hangs it on Biscuit.
+* Cinnabar checks that nobody’s watching. Then Cinnabar puts on a very small jumper, with a bobble on it.
+picture 169_paid | Close-up: the first page of an old ledger. WAITING AT A GATE, IN THE SNOW. ELEVEN DAYS. The word UNPAID is crossed out, and PAID is written next to it.
+* Cinnabar opens the ledger at the very first page.
+* WAITING AT A GATE, IN THE SNOW. ELEVEN DAYS. UNPAID.
+* Cinnabar crosses out one word, and writes another. PAID.
+picture off
+* Biscuit puts the glove down by the statue’s boots. Then he lies down next to it, and shuts his eyes.
+picture 170_two_cups | Evening, an empty square. Cinnabar, in a tiny jumper, sits at the feet of Aldric's statue, with two cups of tea. Biscuit sleeps next to a shining glove, with a crown on his head. A bird sits on the statue's hand.
+* Cinnabar pours two cups of tea.
+press SIT WITH THEM | It isn’t for anything. Stay as long as you like.
+* A bird lands on the statue’s hand. The hand is perfectly still.
+* The bird stays.
+* When the player lets go, Cinnabar gets up, and strolls away into the city. Biscuit trots after, with the crown over one eye. The picture stays on the statue. There’s a cup of tea at its feet, and it’s still warm.
+picture off
+book open
+picture 171_a_very_good_cat | The very first page of the picture book. The big orange monster has been crossed out. Somebody has drawn a small kitten there instead, next to the knight.
+* The picture book opens at the very first page. The big orange monster has been crossed out. Somebody has drawn a kitten there instead.
+NARRATOR: Once upon a time, there was a wonderful knight, and a very good cat.
+NARRATOR: Don’t tell anyone.
+* The book shuts.
+picture off
+book closed
+* NOT YOUR HERO
+
+# ---------- After the credits ----------
+* A bill unrolls on the screen. It’s addressed to the player.
+card TIME SPENT WITH CINNABAR: {time} | FIGHTS LOST: {lost} | TOTAL: ONE CROWN
+label pay
+choice pay PAY | RUN
+if pay 0
+CINNABAR: You should have run.
+else
+hold 3 HOLD TO RUN | You stop, and wash a paw.
+end
+* THE END

@@ -236,7 +236,7 @@ bark hit CINNABAR: Now the others. It’s only fair.
 bark lunge VOW: I’ll come back for you.
 bark lunge CINNABAR: This one means it. Move.
 bark dodge CINNABAR: See? You never had to stay.
-fight EMPTY KNIGHT
+fight intro EMPTY KNIGHT
 place pup 1640 420
 show pup
 place vow1 1760 430

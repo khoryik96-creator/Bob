@@ -1,0 +1,90 @@
+# You Missed One
+
+# ---------- Headcount ----------
+town #8f95a8 #6f8a8a Saltmere harbour
+cast CINNABAR MRS_PIKE BISCUIT | GREAT_VOW BROTHER
+* The Great Vow counts the rooftops with one huge finger, like a teacher on an outing.
+* A loop of rope settles gently round Mrs Pike, and ties itself in a bow.
+MRS PIKE: Where are we going?
+GREAT VOW: TOGETHER.
+* It finds two brothers who haven’t spoken for ten years, and ties them nose to nose.
+GREAT VOW: SAY SOMETHING NICE.
+BROTHER: ...Nice rope.
+* The next loop stops in front of Cinnabar.
+GREAT VOW: ARE YOU ALL ALONE?
+CINNABAR: I was, until you turned up.
+* The rope backs politely away.
+* The fishmonger is dragged past, stretching out a desperate hand. Cinnabar puts an empty teacup in it.
+bark half CINNABAR: She’s always wanted an audience that couldn’t leave.
+bark lunge GREAT VOW (whispering): SHE’S ASLEEP.
+fight together1 GREAT VOW
+
+# ---------- You missed one ----------
+cast CINNABAR MRS_PIKE | GREAT_VOW
+picture 35_like_washing | The giant armour has the whole town tied to its back in a row, like washing on a line. Its knees are shaking.
+* By now, the giant has the whole town tied to its back. They hang there in a row, like washing on a line. They’re so heavy that its knees have begun to shake.
+picture off
+CINNABAR (nodding at an anchor): You missed one.
+GREAT VOW (horrified): DOWN THERE? ALL BY ITSELF?
+* It ties the anchor on, too. The anchor is so heavy that one of its feet sinks into the mud.
+MRS PIKE (she sees the plan): And what about my stove? You can’t leave my poor stove behind!
+GREAT VOW: THE STOVE!
+* The other foot sinks.
+CINNABAR (kindly): Nobody can carry everybody. Don’t let that stop you.
+GREAT VOW: WHAT A KIND CAT.
+* It straightens its back, much encouraged. Three rivets pop.
+bark start CINNABAR: Stand in front of something heavy. Then don’t.
+bark trick TOWN: The bandstand!
+bark trick TOWN: That rock!
+bark trick BROTHER: My brother!
+bark trick BROTHER: I’m on your nose!
+bark low MRS PIKE: The sea gate!
+bark lose CINNABAR: Winning isn’t everything. Clearly.
+fight together2 GREAT VOW
+
+# ---------- The one left behind ----------
+cast CINNABAR TOWN | GREAT_VOW
+* The Vow stands with all of Saltmere on its back, and can’t lift either foot.
+GREAT VOW: IS THAT EVERYBODY?
+TOWN: YES!
+CINNABAR: You missed one.
+* Cinnabar looks out to sea. Aldric’s boat is already very small.
+* The giant throws its last rope at the boat, to bring Aldric back. The boat is too far away. The rope drops into the sea.
+* It looks at the town. Everybody is here, safe on its back. It looks at the boat. Aldric isn’t coming back. So who did he leave behind?
+* Slowly, the giant lifts one huge finger, and points at itself.
+GREAT VOW: ...OH. IT’S ME. I’M THE ONE WHO GOT LEFT BEHIND.
+* It sits down in the water and looks out to sea, like a dog waiting for somebody to come home.
+cast BISCUIT | GREAT_VOW
+picture 36_left_behind | The giant armour sits in the harbour like a dog waiting for somebody to come home. Little Biscuit sits next to it. Far out at sea, a tiny boat. Evening light. Quiet and sad.
+* Biscuit used to sit like that. Aldric told him to stay, too, and never came back. He walks out along the harbour wall, and sits down next to the giant.
+* The two of them watch Aldric’s boat together, until they can’t see it any more.
+picture off
+* Then Biscuit puts one burning paw on the rope. Every knot comes undone. The town is free, and the giant falls quietly to pieces.
+
+# ---------- The diary and the bill ----------
+town #1f2440 #2f3350 Night
+cast ALDRIC | CINNABAR
+* Night. The screen is split in two. On the left, Aldric sits in the boat, writing in his diary about how well it went. On the right, Cinnabar sits on the town hall steps, writing the bill for what he did.
+ALDRIC: “Dear diary. When I left Saltmere, it had more than when I came.”
+CINNABAR: “One sea, left in everybody’s houses.”
+ALDRIC: “I didn’t stop to think what it would cost.”
+CINNABAR: “It costs four thousand and six crowns.”
+
+# ---------- Everything ----------
+town #9fd0e6 #c9b98a Saltmere, morning
+cast CINNABAR BISCUIT MOCHI | MRS_PIKE FISHMONGER
+* Morning. The sea is back where it belongs, and boats are queuing to pay Mrs Pike. Her door now says ONE CAT.
+MRS PIKE: I asked the harbour master to pay for my cupboard. She said no.
+CINNABAR: She sounds dreadful.
+MRS PIKE (proudly): She is.
+* The fishmonger, in tears, holds out some flowers. Cinnabar eats one.
+* Mrs Pike picks up the gold-edged card from the steps. It’s Aldric’s invitation to the feast. He dropped it.
+MRS PIKE (reading): “Dear Sir Aldric. Your feast is ready, and we’ve saved you a seat. We owe you everything. Love from Long Table.”
+CINNABAR: How much is everything?
+MRS PIKE: They don’t mean it! It’s just something people say.
+CINNABAR: Then they shouldn’t have written it down.
+* Cinnabar folds the card into Aldric’s bill and strolls off up the hill. Biscuit follows, with Mochi asleep on his back and Kiki singing the next verse.
+MRS PIKE: But they owe it to Sir Aldric! Not to you!
+* Cinnabar doesn’t turn round.
+CINNABAR: He’s never gone to collect it. So I will.
+card NOT YOUR HERO | END OF CHAPTER TWO

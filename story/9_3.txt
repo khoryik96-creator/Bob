@@ -1,0 +1,101 @@
+# The Hug
+
+# ---------- Left leg, right leg ----------
+town #26304a #b8c6d4 Candlewick
+cast SIR_ALDRIC | GREAT_VOW
+bark trick TALLOW: He’s got such a lovely voice!
+bark half CINNABAR: Stop helping!
+bark lose CINNABAR: Even the enemy feels sorry for you.
+fight chase HE’S BACK
+* It corners them. It picks Sir Aldric up, very gently, and gives him one happy squeeze.
+picture 136_this_is_a_goose | A giant made of light holds up an empty helmet with a goose in it, confused. Bits of armour lie in the snow. Mochi rolls away, still asleep.
+* POP. An arm comes off. A leg comes off. Mochi rolls out, and goes on sleeping. The helmet falls off, and there’s a goose in it.
+* The whole town stares.
+picture off
+GREAT VOW: THIS IS A GOOSE.
+
+# ---------- Small, and orange ----------
+cast CINNABAR DUMPLING | TALLOW NELL GREAT_VOW
+* Only the middle of the armour is still standing. Cinnabar climbs out of the top, holding the money.
+CINNABAR: No refunds.
+* Nobody’s listening. Tallow is staring. She takes out her glasses. She puts them on.
+TALLOW: ...Small.
+NELL: ...Orange.
+picture 137_there_you_are | An enormous shining face, full of wonder, right in front of small, suspicious Cinnabar.
+* The giant bends down, until its enormous shining face is right in front of Cinnabar. It looks for a very long time.
+GREAT VOW: THERE YOU ARE!
+picture off
+EVERYBODY: IT’S THE CAT!
+* Cinnabar waits for the tomatoes. In every other town, that’s what people shout before they throw things. But nobody throws anything. They’re all crying with happiness.
+CINNABAR: Haven’t you read my posters? They say I burned down a granary.
+TALLOW: We never read the posters, dear. We burn them to keep warm.
+NELL: Sir Aldric just told us you were a kitten, and you were lost in the snow.
+* Every other town has spent twelve years hating Cinnabar. This one has spent twelve years hoping Cinnabar was all right.
+* They all run at Cinnabar with their arms out. Cinnabar looks for a way to escape.
+* There are three hundred people, and a giant.
+press DODGE THE HUG
+press DODGE THE HUG!
+press DODGE THE HUG!!!
+* It can’t be done.
+picture 138_ten_crowns_each | A pile of happy, hugging people as high as a house. One very flat orange face sticks out of the top.
+* In the end, there’s a pile of people as high as a house. A very flat orange face is sticking out of the top.
+CINNABAR: That’s ten crowns each.
+picture off
+* They pay it.
+
+# ---------- Twelve jumpers ----------
+cast CINNABAR | TALLOW NELL GREAT_VOW
+TALLOW: Wait there! Don’t move! We made you something!
+* She comes back with a box. It’s the only thing in the town that nobody ever burned. In it are twelve little knitted jumpers.
+TALLOW: One for every winter. We didn’t know what size you’d be.
+CINNABAR: How much?
+TALLOW: They’re free.
+* Cinnabar looks behind the box. Cinnabar looks under the box.
+CINNABAR: What’s the catch?
+picture 139_twelve_jumpers | Cinnabar, very embarrassed, in a tiny knitted jumper with a bobble on it. Twelve jumpers lie in a box. Old Tallow is delighted.
+* There isn’t one. Cinnabar doesn’t know what to do. Cinnabar puts one on. It’s far too small, and it has a bobble on it.
+picture off
+CINNABAR: If anybody tells anybody about this, I’ll burn the rest of the town.
+* The giant claps its hands. It’s so happy that it can’t keep still. It gets brighter, and brighter, and brighter.
+GREAT VOW: HE FOUND THE CAT!
+picture 140_all_of_candlewick | The giant bursts into a thousand sparks over a snowy town. Every dark window lights up at once.
+shake 0.6
+fade white
+wait 0.6
+fade in
+cast CINNABAR | TALLOW NELL
+* BOOM. It goes up into the sky like the biggest firework in the world, and bursts. A thousand sparks come floating down. Each one lands in a window, and lights it.
+picture off
+* For the first time in twelve years, all of Candlewick is shining.
+
+# ---------- Hold this for a minute ----------
+cast CINNABAR WALTER | JUNIPER TALLOW
+* Music. Dancing. Walter is so happy that he forgets about the stairs. He comes out of his front door, and falls on his head. The deer walks over, and breathes on him. He gets straight up, and dances with her.
+picture 141_hold_this_for_a_minute | Juniper the deer bows her head, and holds out the big lantern to Cinnabar.
+* Then she holds out the lantern. She’s been waiting twelve years for somebody to take it. Cinnabar takes it, and sells it.
+picture off
+join JUNIPER
+card Last Lantern Juniper joins you. | Legendary · Bloom | She remembers: a knight in the snow, who said, “Could you hold this for a minute?”
+
+# ---------- Always late ----------
+cast CINNABAR BISCUIT | MESSENGER TALLOW NELL
+* A ROYAL MESSENGER rides into the middle of the party.
+MESSENGER: Silence for the late Sir Aldric!
+TALLOW: He’s always late!
+* The messenger coughs. He nails up a notice.
+MESSENGER (reading): “Sir Aldric’s last wish was that his oldest friend should be king. He also wished for all taxes to be doubled. And he wanted me to have the silver. You have my word on him. Signed, C.”
+NELL (to Cinnabar): But he did find you first?
+CINNABAR: Eventually.
+TALLOW: Good old Sir Aldric!
+* They all raise their cups to him. Biscuit has got the glove back. He’s wearing it on his head.
+* Cinnabar is still looking at the notice. It’s signed with one big, curly C.
+NELL: Who’s C?
+CINNABAR: Corvin. He signs everything he steals.
+* The tea in Cinnabar’s cup stops steaming.
+cast CINNABAR NELL | CLERK
+* The BOUNTY CLERK comes running through the snow.
+CLERK: I’ve been saving up to pay your reward, so that I can arrest you! I’ve got eight crowns!
+* Cinnabar looks at the eight crowns. Cinnabar looks down the road, to the capital.
+CINNABAR: The reward’s ten thousand now.
+CLERK: It was only five thousand yesterday!
+CINNABAR: You haven’t seen what I’m doing tomorrow.

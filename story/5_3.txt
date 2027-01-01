@@ -1,0 +1,76 @@
+# The Better Death
+
+# ---------- Copying ----------
+town #7f95b8 #7a6a55 Saint Orrin’s
+cast CINNABAR DOT | GREAT_VOW
+bark trick GREAT VOW: WOOF? HONK?
+bark hit GREAT VOW (fetches its own arm): WOOF.
+bark lose CINNABAR: Everybody’s good at something. Keep looking.
+fight mirror1 GREAT VOW
+
+# ---------- Finally ----------
+cast CINNABAR CHILDREN | SILVER_CINNABAR
+* The Vow looks round for somebody better to be. It sees Cinnabar.
+picture 69_finally | Two cats sit face to face on a stage: orange Cinnabar, and an exact copy made of polished silver. Both are washing the same paw.
+* It shrinks. It grows ears. In front of Cinnabar sits another Cinnabar, made of pure polished silver.
+CINNABAR: Finally. Somebody worth talking to.
+picture off
+* The real Cinnabar washes a paw. The silver Cinnabar copies it.
+* Then the silver Cinnabar does what the real one did this morning. It throws itself backwards across the stage, and pretends to be dead.
+CHILDREN: You’ve KILLED it!
+* The children feel sorry for the silver Cinnabar. They all pick up bread rolls, and turn to face the real one.
+CINNABAR: ...Oh, you little shit.
+bark start CINNABAR: Die when it swings. Not before.
+bark trick CINNABAR: Amateur.
+bark half DOT: Nobody’s even hit you yet.
+bark lose CINNABAR: Everybody’s good at something. Keep looking.
+fight mirror2 SILVER CINNABAR
+
+# ---------- The box ----------
+cast CINNABAR DOT | SILVER_CINNABAR
+* The silver Cinnabar staggers out from under the bread. It’s still standing.
+picture 70_it_fits | A silver cat sits in a small cardboard box, exactly filling it, very pleased. Cinnabar is about to shut the lid.
+* Cinnabar gets up, perfectly well, and slides an empty box across the floor. It isn’t a very big box.
+* The silver Cinnabar looks at the box. It looks away. It looks at the box.
+* It gets in.
+GREAT VOW (from inside): OH. IT FITS.
+picture off
+CINNABAR: I know.
+* Cinnabar shuts the lid.
+
+# ---------- A concerned citizen ----------
+town #8fa0a8 #8a7a62 The bounty booth
+cast CINNABAR | CLERK
+* The bounty booth. Cinnabar, in dark glasses, puts the box on the counter.
+CINNABAR: One orange cat.
+CLERK: You caught {him/her}? Alive? Who are you?
+CINNABAR: A concerned citizen.
+CLERK: We’ve only saved two thousand so far!
+* Cinnabar starts to limp.
+CLERK: Oh, you poor thing! Did {he/she} hurt you? Take it! Take it all!
+picture 71_two_furious_eyebrows | The clerk has lifted the lid of a box by one inch. Two furious eyebrows look out.
+* Cinnabar strolls off with two thousand crowns. The clerk lifts the lid. Two furious eyebrows look out.
+picture off
+GREAT VOW: YOU CAN BE JUST LIKE ME.
+* The clerk shuts the lid.
+
+# ---------- They always throw something ----------
+town #c98a5f #7a6a55 Saint Orrin’s, evening
+cast CINNABAR BISCUIT | DOT LOFTUS
+* Evening. Cinnabar drops the headmaster’s hat on Dot. It comes down to her chin. The school is hers now.
+LOFTUS (from the flagpole): She’s failed every exam!
+CINNABAR: Your best pupil would still be talking about that bridge. She’d have saved the people on it.
+* Dot pushes up the hat, and looks at the motto: BE LIKE ALDRIC. She crosses out the last two words, and writes a new one.
+picture 72_be_quick | Little Dot, in a headmaster’s hat that is far too big for her, has crossed out the school motto BE LIKE ALDRIC, and painted BE QUICK.
+* BE QUICK.
+picture off
+cast CINNABAR DOT | ALDRIC CORVIN
+* At the gate, Aldric is untying a horse. Corvin isn’t helping.
+ALDRIC: It’s nearly the anniversary, Corvin! We must go home to Harrowfield!
+* Corvin doesn’t laugh. He looks back at Cinnabar.
+DOT (to Cinnabar): That’s on the painting. “Harrowfield, the day before the fire.” Have you been there?
+CINNABAR: Once.
+DOT: Will they be pleased to see you?
+CINNABAR: They always throw something.
+* Dot watches Cinnabar go. Still no limp.
+card NOT YOUR HERO | END OF CHAPTER FIVE

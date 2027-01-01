@@ -1,0 +1,81 @@
+# The Bill
+
+# ---------- Everything ----------
+town #c9a86a #a5804f The throne room
+cast CINNABAR BISCUIT | CORVIN CLERK
+* Cinnabar holds out a paw. Biscuit brings the ledger.
+CINNABAR: He owed me money.
+picture 154_the_bill | A bill unrolls from Cinnabar’s paw, down the steps, across an enormous throne room and out of the door.
+* Cinnabar opens it. Aldric’s bill unrolls down the steps, across the throne room, out of the door, and down the hill.
+picture off
+CINNABAR (reading): One sea. One chair, kept for nine years. Stairs. Two eyebrows. One moustache. Seventeen thousand and six crowns.
+CORVIN (laughing): That’s his bill!
+CINNABAR: It’s yours. You’ve got everything.
+* Corvin stops laughing. He looks at the clerk. The clerk checks the paper.
+CLERK: You did sign it, sir.
+
+# ---------- The queue ----------
+* Cinnabar strolls over to the cart, and pulls off the sheet.
+picture 155_so_are_these | Cinnabar has pulled the sheet off a cart. It is a mountain of paper: every broken promise in the kingdom.
+* It’s a mountain. It’s every promise that Aldric ever broke, bought for one crown each.
+CINNABAR: So are these.
+picture off
+CORVIN: They’re worthless! They’re broken promises! Nobody has to keep those!
+CINNABAR: You do.
+shake 0.8
+* The floor starts to shake.
+picture 156_every_vow_in_the_kingdom | The palace doors have fallen in. Outside, thousands and thousands of suits of empty armour, as far as the eye can see. Cinnabar takes a sip of tea.
+* The great doors fall in. Outside, four hundred statues climb down from their stones. Behind them comes every Vow in the kingdom, thousands and thousands of them, shining, as far as the eye can see.
+* The player has been fighting them for the whole game. Everybody in the throne room screams. Cinnabar takes a sip of tea.
+picture off
+cast CINNABAR CORVIN | ALL_THE_VOWS
+* The Vows walk straight past Cinnabar. They walk past everybody. They stop in front of the throne, and bend down.
+ALL THE VOWS: SIR ALDRIC?
+CORVIN: No! NO! I’m not him!
+CINNABAR: You said everything.
+* The armour he’s wearing thinks about this. It opens up, takes Corvin out by the collar, and puts him down on the floor.
+GREAT VOW: YOU HAVE MY WORD ON HIM.
+* Then it goes and joins the queue.
+* It isn’t a fight. It’s a queue.
+press NEXT
+VOW: I WILL FREE LOWER WICK.
+* It gives Corvin a spade.
+press NEXT
+VOW: HELP IS ON ITS WAY.
+* It gives him a much bigger spade.
+press NEXT
+VOW: SAVE ME A SEAT.
+* It gives him two hundred dirty plates.
+press NEXT
+VOW: NOBODY WILL EVER GET HURT AGAIN.
+* It gives him a hug. It goes on for a long time.
+press NEXT
+VOW: WE’LL FIND OUT WHO DID THIS.
+* It doesn’t give him anything. It just looks at him. Hester is standing next to it.
+* Corvin runs for the back door. Mabel is sitting in front of it. Corvin comes back.
+
+# ---------- One crown ----------
+cast CINNABAR PIP | CORVIN CLERK
+sound coin
+CORVIN: What do you WANT?
+CINNABAR: Seventeen thousand and six crowns.
+* Corvin tips up his sack. Everything he’s ever stolen comes pouring out. Harrowfield’s grain money. The poor’s gold. Saltmere’s silver. The town bell goes “bong”.
+CORVIN: TAKE IT!
+* A counter appears, and starts to climb. 5,000. 12,000. 17,000. It slows down. 17,004. 17,005. 17,006.
+* It’s exactly enough. Corvin starts to laugh.
+* Pip the magpie is sitting next to the pile. He spent a whole year in jail for stealing, and he’s never stolen anything in his life. Cinnabar looks at Pip.
+CINNABAR (very quietly): You’ve already been to jail for stealing. You may as well steal something.
+press STEAL ONE
+* Pip puts one coin under his wing.
+* 17,005.
+CINNABAR: You’re one crown short.
+* Corvin turns out his pockets. He turns out his sack. There’s nothing left.
+picture 157_one_crown_short | Everybody in the kingdom is looking at the top of Corvin’s head. He is slowly looking up, too.
+* Then, very slowly, the entire kingdom looks at the top of his head.
+picture off
+CINNABAR: That’ll do.
+picture 158_it_fits_perfectly | An empty knight lowers a golden crown on to Cinnabar’s head. It fits perfectly, between the ears. Thousands of hats fly up in the air.
+tune
+* A thousand trumpets. A Vow lifts the crown off Corvin, and lowers it on to Cinnabar. It fits perfectly, between the ears.
+* Every hat in the kingdom goes up in the air.
+picture off
