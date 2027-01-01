@@ -132,7 +132,8 @@ static func _draw_player(on: Node2D, battle: Battle, player: Battle.Player) -> v
 	if player.swing_time > 0.0:
 		var middle: Vector2 = feet - Vector2(0, 22)
 		var turn: float = 0.0 if player.face > 0.0 else PI
-		on.draw_arc(middle, Battle.ATTACK_REACH - 14.0, turn - 0.8, turn + 0.8, 16, Color(ring.lightened(0.5), 0.9), 14.0)
+		var wide: float = PI if player.swing.x > Battle.ATTACK_BEHIND else 0.8
+		on.draw_arc(middle, player.swing.y - 14.0, turn - wide, turn + wide, 32, Color(ring.lightened(0.5), 0.9), 14.0)
 	var body: Color = Color.RED if player.hurt_time > 0.0 else color
 	if player.heavy_time > 0.0:
 		body = body.lerp(Color.WHITE, 0.6)
@@ -273,7 +274,7 @@ static func _draw_fighter(on: Node2D, battle: Battle, i: int) -> void:
 	on.draw_rect(box, Color(color.darkened(0.3 if who >= 0 else 0.7), 0.85))
 	if who < 0 and battle.players.size() == 1 and battle.health[i] > 0.0:
 		# This bar fills up until you can swap again.
-		var ready: float = 1.0 - battle.players[0].swap_wait / Battle.SWAP_COOLDOWN
+		var ready: float = 1.0 - battle.players[0].swap_wait / battle.swap_cooldown()
 		on.draw_rect(Rect2(box.position + Vector2(0, 43), Vector2(150.0 * ready, 3)), Color(1, 1, 1, 0.5))
 	if who >= 0:
 		on.draw_rect(box, color, false, 2.0)

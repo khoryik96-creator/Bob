@@ -56,6 +56,10 @@ static func row(id: String) -> Dictionary:
 	return {}
 
 
+static func last_scene() -> String:
+	return scene_id(CHAPTERS.size() - 1, CHAPTERS[-1]["scenes"].size() - 1)
+
+
 static func is_scene(id: String) -> bool:
 	return id.get_slice("_", 0).is_valid_int()
 

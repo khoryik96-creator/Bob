@@ -75,8 +75,8 @@ const ALL: Dictionary = {
 	"hug2": {"sky": "#b08a80", "ground": "#9a6a5f", "boss": {
 		"health": 1000.0, "moves": ["hug"], "say": ["NO RUNNING.", "SIT.", "SAFE."], "trick": "still", "prompt": "SIT STILL", "guard": 0.1, "help": 0,
 	}},
-	"aldric": {"gangs": "ggg gggg ggsb ggggg gggbb ssssgg bbbb", "team": ["ALDRIC"], "grows": true, "sky": "#5a4048", "ground": "#6a4a44"},
-	"aldric_giant": {"team": ["ALDRIC"], "level": 99, "sky": "#5a4048", "ground": "#6a4a44", "boss": {
+	"aldric": {"gangs": "ggg gggg ggsb ggggg gggbb ssssgg bbbb", "team": ["ALDRIC"], "gifts": {"guard": 0.55}, "grows": true, "sky": "#5a4048", "ground": "#6a4a44"},
+	"aldric_giant": {"team": ["ALDRIC"], "gifts": {"guard": 0.55}, "level": 99, "sky": "#5a4048", "ground": "#6a4a44", "boss": {
 		"health": 3600.0, "moves": ["slam", "throw", "charge"], "say": ["I’M THE HERO THEY WANTED.", "STOP AND THINK.", "WHAT DO YOU PROMISE?"], "help": 0,
 	}},
 	"candlewick": {"gangs": "gggtt ssbg gggggb ttssbb", "sky": "#26304a", "ground": "#8f9cb0"},
@@ -86,7 +86,7 @@ const ALL: Dictionary = {
 	"good_name": {"sky": "#c9a86a", "ground": "#a5804f", "boss": {
 		"health": 1000.0, "moves": ["slam", "charge"], "say": ["YOU HAVE MY WORD ON HIM."], "trick": "shame", "guard": 0.0, "help": 0,
 	}},
-	"truth": {"team": ["CINNABAR"], "sky": "#8fa0b8", "ground": "#a5804f", "boss": {
+	"truth": {"team": ["CINNABAR"], "gifts": {"speed": 0.8, "damage": 0.5}, "sky": "#8fa0b8", "ground": "#a5804f", "boss": {
 		"health": 1000.0, "moves": ["speak"], "trick": "interrupt", "prompt": "DON’T LET IT FINISH", "guard": 0.0, "stays": true, "help": 0,
 		"say": ["THE CAT DIDN’T—", "IT WASN’T THE CAT WHO—", "THE GRANARY WAS—", "THAT NIGHT, CINNABAR WAS ONLY A—", "CINNABAR IS ACTUALLY VERY—"],
 	}},

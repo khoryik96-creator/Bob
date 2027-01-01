@@ -106,7 +106,7 @@ func _settle() -> void:
 	if is_settled:
 		return
 	is_settled = true
-	var earned: int = progress.bank(battle.coins, tier)
+	var earned: int = progress.bank(roundi(battle.coins * (1.0 + battle.party("crowns"))), tier)
 	battle.coins = 0
 	result = "You got %d crowns." % earned if earned > 0 else ""
 	if battle.cleared and story == null and level != "arena" and fight_number == fights.size() - 1:
@@ -147,6 +147,8 @@ func _end_story(is_skipped: bool) -> void:
 	if is_new and not is_skipped and next != "":
 		start_level(next)
 		return
+	if is_new and level == Levels.last_scene():
+		result = "Cinnabar and Aldric can join the team now."
 	open_map()
 	if is_new:
 		menu.find_next()

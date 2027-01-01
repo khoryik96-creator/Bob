@@ -43,20 +43,26 @@ Left and right change the chapter. There are ten, and each one opens when the on
 
 ## Creatures
 
-Ten creatures join during the story. Four fight at a time, and training one costs more each level, up to level 10. Each level gives more health and damage.
+Ten creatures join during the story, and Cinnabar and Aldric once it is over. Four fight at a time, in any chapter you play again. Training one costs more each level, up to level 10. Each level gives more health and damage.
 
-| Creature | Element | Gift |
-| --- | --- | --- |
-| Muddy Biscuit | Ember | Runs faster |
-| Sleepy Mochi | Tide | Heals while somebody else is fighting |
-| Rainsong Kiki | Tide | Heavy attack heals the team |
-| Uneaten Dumpling | Gale | Heavy attack reaches further and blows everybody back |
-| Stormwing Ah Fook | Ember | Heavy attack freezes |
-| Held-Back Basil | Bloom | Hurts whoever hits him |
-| Innocent Pip | Gale | Gives back whatever is thrown at him |
-| Overdrawn Otis | Tide | Every hit does more than the last, until he is hit |
-| Dangerous Mabel | Ember | A much bigger heavy attack |
-| Last Lantern Juniper | Bloom | Slowly heals the whole team |
+Everybody has a special skill, which works while you play them, and something that helps the whole team. That works for as long as they are in the team and haven't fallen.
+
+| Creature | Element | Special skill | For the team |
+| --- | --- | --- | --- |
+| Muddy Biscuit | Ember | Heavy attack charges right through enemies | Everybody runs 12% faster |
+| Sleepy Mochi | Tide | Heavy attack heals her, if it hits | Whoever is waiting heals |
+| Rainsong Kiki | Tide | Heavy attack heals the team | Combos recharge 25% faster |
+| Uneaten Dumpling | Gale | Heavy attack reaches further and blows everybody back | Enemies take 20% longer to attack |
+| Stormwing Ah Fook | Ember | Heavy attack freezes | Everybody swaps twice as often |
+| Held-Back Basil | Bloom | Hurts whoever hits him | Everybody takes 10% less damage |
+| Innocent Pip | Gale | Gives back whatever is thrown at him | Thrown things do 40% less damage |
+| Overdrawn Otis | Tide | Every hit does more than the last, until he is hit | 20% more crowns |
+| Dangerous Mabel | Ember | A much bigger heavy attack | Everybody does 10% more damage |
+| Last Lantern Juniper | Bloom | Heavy attack makes half of the attacks miss for a moment | Everybody slowly heals |
+| Even Worse Cinnabar | Ember | Heavy attack steals crowns | Every third hit lands on the healthiest teammate instead, but never on Cinnabar |
+| Off-Duty Aldric | Gale | Heavy attack hits all around him | Once in a fight, he catches somebody who falls |
+
+Cinnabar also runs a little faster, and Aldric is slower but tougher. Fights that bring their own team, such as Aldric's, keep their own powers.
 
 The numbers are in `scripts/creatures.gd`. With more players than creatures, two players share one.
 
@@ -95,7 +101,7 @@ Every fight is a few lines in `scripts/fights.gd`.
 ## The arena
 
 - The last one standing wins the round. The first to three rounds wins.
-- No charms, no team bonus, no swapping and no helping each other up.
+- No charms, no skills, no team bonus, no swapping and no helping each other up.
 - Light hits chain, and a throw ends the chain.
 
 ## Fighting

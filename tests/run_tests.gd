@@ -101,6 +101,12 @@ func _initialize() -> void:
 	_test_every_scene_plays()
 	_test_small_teams()
 	_test_gifts()
+	_test_more_skills()
+	_test_party()
+	_test_blame()
+	_test_catch()
+	_test_story_fights_keep_their_powers()
+	_test_after_the_end()
 	_test_levels_and_health()
 	_test_shield()
 	_test_thrower()
@@ -1497,7 +1503,7 @@ func _test_gifts() -> void:
 	var nap: Battle = _fight("lower_wick")
 	nap.health[1] = 50.0
 	_run(nap, 1.0)
-	_check(nap.health[1] > 52.0, "Mochi heals while she naps")
+	_check(nap.health[1] > 51.0, "whoever is waiting heals, with Mochi in the team")
 	var song: Battle = _fight("lower_wick", ["KIKI", "BISCUIT"])
 	song.health[1] = 50.0
 	song.heavy()
@@ -1540,6 +1546,123 @@ func _test_gifts() -> void:
 	mabel.heavy()
 	_run(mabel, 0.25)
 	_check(1000.0 - mabel.enemies[0].health > Battle.ATTACK_DAMAGE * Battle.HEAVY_POWER * 2.0, "crunch")
+
+
+## A fight with one enemy at this distance, after a heavy attack.
+func _after_heavy(ids: Array[String], distance: float) -> Battle:
+	var battle: Battle = _fight("lower_wick", ids)
+	battle.health[0] = 50.0
+	battle.players[0].position.x += 300.0
+	_add_enemy(battle, Vector2(distance, 0))
+	battle.heavy()
+	_run(battle, Battle.HEAVY_STARTUP + 0.02)
+	return battle
+
+
+func _test_more_skills() -> void:
+	var dog: Battle = _after_heavy(["BISCUIT"], 170.0)
+	var from: float = dog.players[0].position.x
+	_run(dog, 0.3)
+	_check(dog.enemies[0].health < 1000.0 and dog.players[0].position.x > from + 90.0, "Biscuit charges through them")
+	_check(_after_heavy(["MOCHI"], 60.0).health[0] >= 56.0, "Mochi heals when she lands on somebody")
+	_check(_after_heavy(["MOCHI"], 400.0).health[0] < 51.0, "but not on the floor")
+	_check(_after_heavy(["JUNIPER"], 60.0).veil_time > 0.0, "Juniper's flash makes attacks miss")
+	_check(_after_heavy(["ALDRIC"], -100.0).enemies[0].health < 1000.0, "Aldric hits behind him, too")
+	_check(_after_heavy(["MABEL"], -100.0).enemies[0].health == 1000.0, "nobody else does")
+	var cat: Battle = _after_heavy(["CINNABAR"], 60.0)
+	_check(cat.coins == 2, "Cinnabar steals crowns")
+	cat.players[0].attack_wait = 0.0
+	cat._hit_heavily(cat.enemies[0], cat.players[0])
+	_check(cat.coins == 2, "until the pockets are empty")
+
+
+func _test_party() -> void:
+	for id: String in Battle.Creatures.ALL:
+		var info: Dictionary = Battle.Creatures.ALL[id]
+		_check(info["gifts"].size() > 0 and info["party"].size() == 1, "a skill, and something for the team: " + id)
+		_check(info["text"] != "" and info["party_text"] != "", "and the team page says so: " + id)
+	var battle: Battle = _fight("lower_wick", ["KIKI", "BISCUIT", "MABEL", "BASIL"])
+	_check(is_equal_approx(battle._more(0, "speed"), 0.12) and is_equal_approx(battle._more(0, "damage"), 0.1), "everybody gets it, not only its owner")
+	battle.damage_player(battle.players[0], 10.0)
+	_check(is_equal_approx(battle.health[0], 91.0), "Basil makes everybody tougher")
+	battle.health[1] = 0.0
+	_check(battle._more(0, "speed") == 0.0, "until its owner falls")
+	var slow: Battle = _fight("lower_wick", ["DUMPLING", "AH_FOOK"])
+	_check(slow.windup_of(_add_enemy(slow, Vector2(60, 0))) > Battle.ENEMY_WINDUP, "Dumpling warns everybody")
+	slow.swap(1)
+	_check(is_equal_approx(slow.players[0].swap_wait, Battle.SWAP_COOLDOWN * 0.5), "Ah Fook keeps everybody awake")
+	var thrown: Battle = _fight("lower_wick", ["BISCUIT", "PIP"])
+	var thrower: Battle.Enemy = _add_enemy(thrown, Vector2(300, 0), Battle.Kind.THROWER)
+	thrown._add_danger(thrower, thrown.players[0].position, 10.0)
+	thrown._land(thrown.dangers[0])
+	_check(is_equal_approx(thrown.health[0], 94.0), "Pip softens whatever is thrown")
+	var song: Battle = _fight("lower_wick", ["KIKI", "BISCUIT"])
+	var target: Battle.Enemy = _add_enemy(song, Vector2(60, 0))
+	target.mark = Rules.Affinity.EMBER
+	target.mark_time = 3.0
+	song.attack()
+	_check(song.combo_cooldowns.values().max() < Rules.COMBO_COOLDOWN * 0.8, "Kiki's combos are ready sooner")
+	var main: Main = Main.new()
+	main.progress.join("OTIS")
+	main.start_level("street_1")
+	main.battle.coins = 100
+	main._settle()
+	_check(main.progress.crowns == 120, "Otis earns interest")
+	main.sounds.free()
+	main.free()
+	var arena: Battle = Battle.new()
+	arena.prepare(Battle.Mode.ARENA)
+	arena.set_team(["MABEL", "BISCUIT"])
+	_check(arena.party("damage") == 0.0 and arena._more(0, "speed") == 0.0, "none of it counts in the arena")
+
+
+func _test_blame() -> void:
+	var battle: Battle = _fight("lower_wick", ["CINNABAR", "KIKI", "OTIS"])
+	battle.health[1] = 40.0
+	for i: int in 3:
+		battle.damage_player(battle.players[0], 10.0)
+	_check(battle.health == [80.0, 40.0, 90.0], "every third hit lands on whoever looks healthiest")
+	battle.health = [100.0, 4.0, 3.0]
+	battle.hits_taken = 2
+	battle.damage_player(battle.players[0], 50.0)
+	_check(battle.health == [100.0, 1.0, 3.0], "but nobody falls from it")
+	var dog: Battle = _fight("lower_wick", ["BISCUIT", "CINNABAR"])
+	for i: int in 3:
+		dog.damage_player(dog.players[0], 10.0)
+	_check(dog.health == [70.0, 100.0], "and it never lands on Cinnabar")
+
+
+func _test_catch() -> void:
+	var battle: Battle = _fight("lower_wick", ["BISCUIT", "ALDRIC"])
+	battle.damage_player(battle.players[0], 999.0)
+	_check(battle.health[0] == 30.0 and battle.players[0].active == 0, "Aldric catches whoever falls")
+	battle.damage_player(battle.players[0], 999.0)
+	_check(battle.health[0] == 0.0 and battle.players[0].active == 1, "once in a fight")
+	var alone: Battle = _fight("lower_wick", ["ALDRIC", "BISCUIT"])
+	alone.damage_player(alone.players[0], 999.0)
+	_check(alone.health[0] == 0.0, "but nobody catches Aldric")
+
+
+func _test_story_fights_keep_their_powers() -> void:
+	_check(is_equal_approx(_fight("aldric")._gift(0, "guard"), 0.55) and _fight("aldric")._gift(0, "leap") == 0.0, "Aldric is as strong as ever in his own fight")
+	_check(is_equal_approx(_fight("truth")._gift(0, "speed"), 0.8) and _fight("truth").party("blame") == 0.0, "so is Cinnabar")
+
+
+func _test_after_the_end() -> void:
+	var progress: Progress = Progress.new()
+	progress.finish("10_4")
+	_check(not progress.creatures.has("CINNABAR"), "the story isn't over yet")
+	progress.finish(Main.Levels.last_scene())
+	_check(progress.creatures == ["BISCUIT", "CINNABAR", "ALDRIC"], "two more can join after the end")
+	var older: Progress = Progress.new()
+	older.read_text('{"beaten": {"10_5": 1}, "creatures": ["BISCUIT"], "team": ["BISCUIT"]}')
+	_check(older.creatures.has("ALDRIC") and older.team == ["BISCUIT"], "also with a save from before")
+	var main: Main = Main.new()
+	main.start_level(Main.Levels.last_scene())
+	main._end_story(false)
+	_check(main.in_menu and main.menu.message.contains("Aldric") and main.progress.creatures.has("CINNABAR"), "and the map says so")
+	main.sounds.free()
+	main.free()
 
 
 func _test_levels_and_health() -> void:

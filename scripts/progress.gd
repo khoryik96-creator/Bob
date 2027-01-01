@@ -2,6 +2,7 @@ extends RefCounted
 ## What the player keeps between fights: crowns, charms and finished levels. No nodes, no files.
 
 const Creatures = preload("res://scripts/creatures.gd")
+const Levels = preload("res://scripts/levels.gd")
 
 enum Rarity { COMMON, RARE, EPIC, LEGENDARY }
 
@@ -75,6 +76,13 @@ func is_open(tier: int, level: String) -> bool:
 
 func finish(level: String, tier: int = 0) -> void:
 	beaten[level] = maxi(int(beaten.get(level, 0)), tier + 1)
+	_join_after_the_end()
+
+
+func _join_after_the_end() -> void:
+	if beaten.has(Levels.last_scene()):
+		for id: String in Creatures.AFTER_THE_END:
+			join(id)
 
 
 ## Crowns picked up in a fight, after the difficulty and charms. Returns what was added.
@@ -226,6 +234,7 @@ func read_text(text: String) -> void:
 		for id: Variant in data["creatures"]:
 			if Creatures.ALL.has(id) and not creatures.has(id):
 				creatures.append(str(id))
+	_join_after_the_end()
 	if data.get("team") is Array:
 		var saved: Array = data["team"].filter(func(id: Variant) -> bool: return creatures.has(id))
 		if not saved.is_empty():
