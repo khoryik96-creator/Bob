@@ -199,10 +199,11 @@ func _new_battle() -> Battle:
 	_heard = {}
 	var id: String = fights[fight_number]
 	var fresh: Battle = Battle.new([Rules.Affinity.EMBER], true) if id == "intro" else Battle.new()
-	# Charms and levels stay out of the arena, so that it's fair.
-	var perks: Dictionary = {} if id == "arena" else progress.perks()
+	# Charms and levels stay out of the arena, so that it's fair. Aldric's own fights in the story are no place for jokes.
+	var is_his: bool = story != null and id != "intro" and Battle.Fights.ALL[id].has("team")
+	var perks: Dictionary = {} if id == "arena" or is_his else progress.perks()
 	if mercy > 0:
-		perks["guard"] = float(perks["guard"]) + MERCY * mercy
+		perks["guard"] = float(perks.get("guard", 0.0)) + MERCY * mercy
 	fresh.prepare(Battle.Mode.ARENA if id == "arena" else Battle.Mode.STREET, tier, perks)
 	if id == "intro":
 		fresh.set_team(["BISCUIT"], progress.levels)

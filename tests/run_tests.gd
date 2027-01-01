@@ -6,6 +6,7 @@ const Bot = preload("res://tests/bot.gd")
 const Rules = preload("res://scripts/combat_rules.gd")
 const Main = preload("res://scripts/main.gd")
 const Menu = preload("res://scripts/menu.gd")
+const MenuView = preload("res://scripts/menu_view.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Story = preload("res://scripts/story.gd")
 const StoryScript = preload("res://scripts/story_script.gd")
@@ -79,7 +80,11 @@ func _initialize() -> void:
 	_test_menu()
 	_test_shop_page()
 	_test_team_page()
-	_test_perks()
+	_test_hitting_charms()
+	_test_moving_charms()
+	_test_safe_charms()
+	_test_charms_by_themselves()
+	_test_where_charms_work()
 	_test_tiers()
 	_test_boss_slam()
 	_test_boss_calls_help()
@@ -913,8 +918,6 @@ func _test_first_scene() -> void:
 func _test_crowns() -> void:
 	var progress: Progress = Progress.new()
 	_check(progress.bank(10) == 10 and progress.bank(10, 2) == 40 and progress.crowns == 50, "harder fights pay more")
-	progress.gain("crown")
-	_check(progress.bank(10) == 20, "a charm can double the crowns")
 
 
 func _test_drops() -> void:
@@ -934,10 +937,10 @@ func _test_charms() -> void:
 	_check(not progress.buy("fork"), "no crowns, no charm")
 	progress.crowns = 1000
 	_check(progress.buy("fork") and progress.crowns == 960 and progress.worn == ["fork"], "buying puts the first charms on")
-	var first: float = progress.stat("damage")
+	var first: float = progress.perks()["poke"]
 	_check(progress.price("fork") == 80, "the next level costs more")
 	progress.gain("fork")
-	_check(progress.stat("damage") > first and progress.worn.size() == 1, "a second copy makes it stronger")
+	_check(progress.perks()["poke"] > first and progress.worn.size() == 1, "a second copy makes it stronger")
 	progress.gain("fork")
 	var before: int = progress.crowns
 	progress.gain("fork")
@@ -947,7 +950,7 @@ func _test_charms() -> void:
 	for id: String in ["cape", "crust", "button"]:
 		progress.gain(id)
 	_check(progress.worn.size() == 3 and not progress.wear("button"), "only three at once")
-	_check(progress.wear("fork") and progress.stat("damage") == 0.0 and progress.wear("button"), "one comes off, another goes on")
+	_check(progress.wear("fork") and not progress.perks().has("poke") and progress.wear("button"), "one comes off, another goes on")
 
 
 func _test_save() -> void:
@@ -1051,20 +1054,245 @@ func _test_team_page() -> void:
 	_check(not alone.train("BISCUIT"), "there is a best level")
 
 
-func _test_perks() -> void:
-	var battle: Battle = Battle.new()
-	battle.prepare(Battle.Mode.STREET, 0, {"damage": 0.5, "health": 20.0, "guard": 0.5, "healing": 10.0, "speed": 0.5})
-	_check(battle.health[0] == 120.0, "more health")
-	battle.damage_player(battle.players[0], 20.0)
-	_check(battle.health[0] == 110.0, "less damage taken")
-	_run(battle, 0.5)
-	_check(absf(battle.health[0] - 115.0) < 0.2, "healing over time")
-	var start: float = battle.players[0].position.x
-	_run(battle, 0.5, Vector2.RIGHT)
-	_check(absf(battle.players[0].position.x - start - Battle.MOVE_SPEED * 0.75) < 1.0, "more speed")
-	_add_enemy(battle, Vector2.ZERO)
-	battle.attack()
-	_check(battle.enemies[0].health == 1000.0 - Battle.ATTACK_DAMAGE * 1.5, "more damage")
+## Fights with one charm on. Nobody in the team does anything by themselves.
+func _wearing(does: String, amount: float) -> Battle:
+	var battle: Battle = _fight("lower_wick", ["KIKI"])
+	battle.perks = {does: amount}
+	battle.players[0].position.x += 300.0
+	return battle
+
+
+func _small(battle: Battle, offset: Vector2) -> Battle.Enemy:
+	var enemy: Battle.Enemy = _add_enemy(battle, offset)
+	enemy.arrived = true
+	return enemy
+
+
+func _has_popup(battle: Battle, text: String) -> bool:
+	return battle.popups.any(func(popup: Battle.FloatingText) -> bool: return popup.text == text)
+
+
+func _test_hitting_charms() -> void:
+	var fork: Battle = _wearing("poke", 15.0)
+	var poked: Battle.Enemy = _small(fork, Vector2(60, 0))
+	for i: int in 7:
+		fork._strike(fork.players[0], 1.0, 0.0)
+	_check(not poked.is_airborne() and not _has_popup(fork, "Ow! My bottom!"), "seven hits are only hits")
+	var before: float = poked.health
+	fork._strike(fork.players[0], 1.0, 0.0)
+	_check(poked.rise > 0.0 and before - poked.health > 15.0, "the eighth is a poke")
+	var ropes: Battle = _wearing("tied", 0.5)
+	var first: Battle.Enemy = _small(ropes, Vector2(60, 0))
+	var second: Battle.Enemy = _small(ropes, Vector2(200, 0))
+	ropes._strike(ropes.players[0], 1.0, 0.0)
+	_check(second.health < 1000.0 and is_equal_approx(1000.0 - second.health, (1000.0 - first.health) * 0.5), "the other one feels half of it")
+	_check(ropes.rope_time > 0.0, "and the rope shows")
+	var shovel: Battle = _wearing("plant", 2.0)
+	var planted: Battle.Enemy = _small(shovel, Vector2(60, 0))
+	shovel._strike(shovel.players[0], 1.0, Battle.HEAVY_LIFT)
+	_run(shovel, 1.0)
+	_check(planted.is_planted and planted.frozen_time > 1.0 and planted.can_be_hit(), "a heavy attack plants it")
+	_run(shovel, 2.5)
+	_check(not planted.is_planted, "until it gets out")
+	planted.position = shovel.players[0].position + Vector2(60, 0)
+	shovel._strike(shovel.players[0], 1.0, Battle.HEAVY_LIFT)
+	_run(shovel, 1.0)
+	planted.position = shovel.players[0].position + Vector2(60, 0)
+	shovel._strike(shovel.players[0], 1.0, Battle.FINISHER_LIFT)
+	_check(planted.is_airborne() and not planted.is_planted, "a light throw pulls it out, and doesn't plant it again")
+	planted.position.x += 400.0
+	var big: Battle.Enemy = _add_enemy(shovel, Vector2(60, 0), Battle.Kind.BRUTE)
+	shovel._strike(shovel.players[0], 1.0, Battle.HEAVY_LIFT)
+	_check(not big.is_planted, "big ones don't fit")
+
+
+func _test_moving_charms() -> void:
+	var cape: Battle = _wearing("landing", 10.0)
+	var near: Battle.Enemy = _small(cape, Vector2(-60, 0))
+	var far: Battle.Enemy = _small(cape, Vector2(300, 0))
+	near.attack_wait = 9.0
+	cape.jump()
+	_run(cape, 0.9)
+	_check(near.health == 990.0 and far.health == 1000.0 and _has_popup(cape, "Ta-da!"), "a landing knocks over everybody near")
+	cape._land_like_a_hero(cape.players[0])
+	_check(near.health == 990.0, "but not all the time")
+	cape.charm_waits.clear()
+	near.health = 0.0
+	cape._land_like_a_hero(cape.players[0])
+	_check(float(cape.charm_waits.get("landing", 0.0)) == 0.0, "and not for somebody who is beaten already")
+	var scissors: Battle = _wearing("cut", 20.0)
+	var cut: Battle.Enemy = _small(scissors, Vector2(70, 0))
+	scissors.players[0].move = Vector2.RIGHT
+	scissors.dodge()
+	_run(scissors, 0.2, Vector2.RIGHT)
+	_check(cut.health == 980.0, "a dodge cuts everybody once")
+	var teacup: Battle = _wearing("spill", 12.0)
+	var slips: Battle.Enemy = _small(teacup, Vector2(40, 0))
+	slips.attack_wait = 9.0
+	var steady: Battle.Enemy = _add_enemy(teacup, Vector2(40, 10), Battle.Kind.BRUTE)
+	steady.arrived = true
+	steady.attack_wait = 9.0
+	teacup.players[0].move = Vector2.LEFT
+	teacup.dodge()
+	_run(teacup, 0.1, Vector2.LEFT)
+	_check(slips.is_airborne() and slips.health == 988.0, "they slip on spilled tea")
+	_check(steady.health == 988.0 and not steady.is_airborne(), "big ones only stumble")
+	_run(teacup, 2.5)
+	_check(slips.health == 988.0, "only once")
+	var cup: Battle = _wearing("rest", 12.0)
+	cup.health[0] = 50.0
+	_run(cup, 1.0, Vector2.UP)
+	_check(cup.health[0] == 50.0, "no tea while walking")
+	_run(cup, 1.6)
+	_check(absf(cup.health[0] - 62.0) < 0.5, "standing still heals")
+	cup.damage_player(cup.players[0], 10.0)
+	_run(cup, 1.9)
+	_check(cup.health[0] < 53.0, "but not right after a hit")
+	_run(cup, 1.0)
+	_check(cup.health[0] > 60.0, "only later")
+
+
+func _test_safe_charms() -> void:
+	var crust: Battle = _wearing("crust", 14.0)
+	var enemy: Battle.Enemy = _small(crust, Vector2(60, 0))
+	_check(not crust.damage_player(crust.players[0], 10.0, enemy) and crust.health[0] == 100.0, "the crust stops a hit")
+	_check(crust.damage_player(crust.players[0], 10.0, enemy) and crust.health[0] == 90.0, "but not the next one")
+	_run(crust, 0.1)
+	crust.charm_waits["crust"] = 0.0
+	crust.damage_player(crust.players[0], 10.0, enemy)
+	_check(crust.health[0] == 90.0, "until it's ready again")
+	var hat: Battle = _wearing("decoy", 0.3)
+	var aiming: Battle.Enemy = _small(hat, Vector2(60, 0))
+	hat.rng.seed = 5
+	var missed: int = 0
+	for i: int in 400:
+		hat.health[0] = 100.0
+		missed += int(not hat.damage_player(hat.players[0], 1.0, aiming))
+	_check(missed > 80 and missed < 160, "some of them hit the hat")
+	var jumper: Battle = _wearing("bounce", 0.3)
+	var bouncing: Battle.Enemy = _small(jumper, Vector2(60, 0))
+	jumper.damage_player(jumper.players[0], 10.0, bouncing)
+	_check(is_equal_approx(jumper.health[0], 93.0) and bouncing.rise > 0.0, "whoever hits the jumper bounces off")
+	var fine: Battle = _wearing("fine", 3.0)
+	fine.damage_player(fine.players[0], 10.0, _small(fine, Vector2(60, 0)))
+	_check(fine.coins == 0 and fine.enemies[0].owes == 3, "hitting you isn't free, but nobody pays just for that")
+	fine.damage_player(fine.players[0], 10.0)
+	_check(fine.enemies[0].owes == 3, "and nobody pays for your own mistakes")
+	for i: int in 20:
+		fine.health[0] = 100.0
+		fine.damage_player(fine.players[0], 1.0, fine.enemies[0])
+	_check(fine.enemies[0].owes == Battle.MAX_OWED[0], "nobody owes more than they can carry")
+	fine.enemies[0].owes = 3
+	fine.enemies[0].health = 0.0
+	fine._clear_defeated()
+	_check(fine.coins + fine.pickups.size() == 4, "it pays when it is beaten")
+	var umbrella: Battle = _wearing("umbrella", 6.0)
+	var thrower: Battle.Enemy = _small(umbrella, Vector2(300, 0))
+	var unlucky: Battle.Enemy = _small(umbrella, Vector2(100, 0))
+	for i: int in 2:
+		umbrella.players[0].invulnerable_time = 0.0
+		umbrella._add_danger(thrower, umbrella.players[0].position, 10.0)
+		umbrella._land(umbrella.dangers[-1])
+		_check(umbrella.health[0] == [100.0, 90.0][i], "the umbrella stops what falls, and then it has to open again")
+	_check(unlucky.health == 975.0 and thrower.health == 1000.0, "it lands on whoever is nearest")
+	umbrella.set_team(["PIP"])
+	umbrella.charm_waits.clear()
+	umbrella.players[0].invulnerable_time = 0.0
+	umbrella._add_danger(thrower, umbrella.players[0].position, 10.0)
+	umbrella._land(umbrella.dangers[-1])
+	_check(thrower.health < 1000.0 and not umbrella.charm_waits.has("umbrella"), "Pip doesn't need an umbrella")
+
+
+func _test_charms_by_themselves() -> void:
+	var button: Battle = _wearing("bonk", 10.0)
+	var one: Battle.Enemy = _small(button, Vector2(200, 0))
+	_run(button, 0.1)
+	_check(one.health == 1000.0, "it takes two to bump heads")
+	var two: Battle.Enemy = _small(button, Vector2(350, 0))
+	button.update(0.01)
+	_check(one.health == 985.0 and two.health == 985.0 and one.knockback.x > 0.0 and two.knockback.x < 0.0, "bonk")
+	_run(button, 0.5)
+	_check(absf(one.position.x - two.position.x) < 60.0, "in the middle")
+	var deep: Battle = _wearing("bonk", 10.0)
+	var back: Battle.Enemy = _small(deep, Vector2(200, -80))
+	var front: Battle.Enemy = _small(deep, Vector2(200, 80))
+	_run(deep, 0.5)
+	_check(back.position.distance_to(front.position) < 60.0, "also from the back and the front of the street")
+	_check(one.health == 985.0, "not all the time")
+	var crown: Battle = _wearing("tax", 2.0)
+	var bowing: Battle.Enemy = _small(crown, Vector2(200, 0))
+	_add_enemy(crown, Vector2(200, 0), Battle.Kind.BOSS).arrived = true
+	_run(crown, 0.5)
+	_check(bowing.frozen_time > 0.0 and bowing.owes == 2 and crown.boss().owes == 0 and crown.coins == 0, "everybody bows once and pays later, except a boss")
+	var lunch: Battle = _wearing("lunch", 20.0)
+	for i: int in 3:
+		_small(lunch, Vector2(200 + 60 * i, 0))
+	_run(lunch, 0.5)
+	_check(lunch.enemies.size() == 2 and lunch.beaten == 1, "one of them goes home")
+	var tomato: Battle = _wearing("tomato", 6.0)
+	var small: Battle.Enemy = _small(tomato, Vector2(100, 0))
+	small.health = 500.0
+	var biggest: Battle.Enemy = _small(tomato, Vector2(300, 0))
+	tomato.update(0.01)
+	_check(biggest.health == 970.0 and small.health == 500.0, "the tomato finds whoever is biggest")
+	var susan: Battle = _wearing("susan", 10.0)
+	var rolled: Battle.Enemy = _small(susan, Vector2(100, 0))
+	var aside: Battle.Enemy = _small(susan, Vector2(200, 90))
+	aside.frozen_time = 9.0
+	_run(susan, 2.5)
+	_check(rolled.health == 980.0 and aside.health == 1000.0 and rolled.owes == 1 and aside.owes == 0, "Susan rolls over everybody in her way")
+	_check(susan.susan == Vector2.INF, "and leaves")
+	var spoon: Battle = _wearing("soup", 6.0)
+	spoon.rng.seed = 4
+	_small(spoon, Vector2(300, 0))
+	for i: int in 300:
+		_small(spoon, Vector2(300, 0)).health = 0.0
+	spoon._clear_defeated()
+	var bowls: int = spoon.pickups.filter(func(pickup: Battle.Pickup) -> bool: return pickup.loot == Battle.Loot.FOOD).size()
+	_check(bowls > 30 and bowls < 75, "about one in six brings soup, from the first one on")
+
+
+func _test_where_charms_work() -> void:
+	var does: Array = Progress.CHARMS.values().map(func(charm: Dictionary) -> String: return charm["does"])
+	var source: String = FileAccess.get_file_as_string("res://scripts/battle.gd")
+	for id: String in Progress.CHARMS:
+		var charm: Dictionary = Progress.CHARMS[id]
+		_check(does.count(charm["does"]) == 1 and source.contains('charm("%s")' % charm["does"]), "every charm does something of its own: " + id)
+		_check(charm["amounts"].size() == Progress.MAX_LEVEL, "at every level: " + id)
+		var progress: Progress = Progress.new()
+		for level: int in Progress.MAX_LEVEL:
+			progress.gain(id)
+			for text: String in [charm["text"], MenuView.effect(progress, id)]:
+				_check(text.length() > 5 and not text.contains("%d") and StoryView.split_lines(text, 300.0, 13).size() == 1, "it fits in the shop: " + text)
+	var main: Main = Main.new()
+	main.progress.gain("fork")
+	for id: String in ["chase", "aldric", "aldric_giant", "truth", "saltmere"]:
+		main.mercy = 0
+		main.start_level("9_1")
+		main.start_story("fight %s SOMEBODY\nANNA: Done." % id)
+		main._process(1.0 / 60.0)
+		_check(main.battle.fight == Battle.Fights.ALL[id] and main.battle.charm("poke") == (15.0 if id == "saltmere" else 0.0), "no jokes in his own fights in the story: " + id)
+	main.start_level("boss_9")
+	_check(main.battle.fight.has("team") and main.battle.charm("poke") == 15.0, "but they work from the map")
+	main.sounds.free()
+	main.free()
+	var arena: Battle = Battle.new()
+	arena.prepare(Battle.Mode.ARENA, 0, {"tax": 1.0})
+	_check(arena.charm("tax") == 0.0, "and none in the arena")
+	var intro: Battle = Battle.new([Rules.Affinity.EMBER], true)
+	intro.perks = {"tax": 1.0}
+	_check(intro.charm("tax") == 0.0, "or while learning")
+	var words: Battle = _wearing("tax", 1.0)
+	words._remark(Vector2.ZERO, "Ta-da!")
+	words._add_popup(Vector2(200, 0), "12")
+	_check(words.popups[0].time > words.popups[1].time, "jokes stay longer than numbers")
+	words._remark(Vector2(100, 0), "Ta-da!")
+	_check(words.popups.size() == 2, "nobody says the same thing at the same time")
+	words._remark(Vector2(100, 0), "Boing")
+	_check(words.popups[2].position.y < words.popups[0].position.y, "and different things don't cover each other")
+	for i: int in 2:
+		words._add_popup(Vector2(100, 0), "+2 crowns")
+	_check(words.popups.size() == 5, "but crowns are always counted")
 
 
 func _test_tiers() -> void:
@@ -1162,7 +1390,7 @@ func _test_arena_rounds() -> void:
 	_run(battle, 0.1)
 	_check(battle.players[0].wins == 1 and not battle.cleared, "the last one standing wins the round")
 	_run(battle, Battle.ARENA_PAUSE)
-	_check(not battle.players[1].down and battle.health[1] == battle.max_health, "everybody is back for the next round")
+	_check(not battle.players[1].down and battle.health[1] == Battle.MAX_HEALTH, "everybody is back for the next round")
 	for i: int in 2:
 		battle.damage_player(battle.players[1], 999.0)
 		battle.damage_player(battle.players[2], 999.0)

@@ -32,6 +32,9 @@ static func draw(on: Node2D, battle: Battle, story: Story) -> void:
 	on.draw_set_transform(shake - Vector2(battle.camera_x, 0))
 	for thing: Battle.Thing in battle.things:
 		_draw_thing(on, thing)
+	if battle.puddle_time > 0.0:
+		var wet: Color = Color(0.6, 0.38, 0.16, minf(0.7, battle.puddle_time))
+		on.draw_rect(Rect2(battle.puddle - Battle.PUDDLE_REACH * 0.7, Battle.PUDDLE_REACH * 1.4), wet)
 	for danger: Battle.Danger in battle.dangers:
 		_draw_danger(on, danger)
 	for pickup: Battle.Pickup in battle.pickups:
@@ -46,6 +49,12 @@ static func draw(on: Node2D, battle: Battle, story: Story) -> void:
 			_draw_player(on, battle, who)
 		else:
 			_draw_enemy(on, battle, who)
+	if battle.rope_time > 0.0:
+		on.draw_line(battle.rope[0] - Vector2(0, 20), battle.rope[1] - Vector2(0, 20), Color(0.8, 0.65, 0.4), 5.0)
+	if battle.susan != Vector2.INF:
+		_draw_shadow(on, battle.susan, 50.0, 0.0)
+		on.draw_circle(battle.susan - Vector2(0, 28), 28.0, Color(1.0, 0.85, 0.25))
+		on.draw_line(battle.susan - Vector2(0, 28), battle.susan - Vector2(0, 28) + Vector2.from_angle(battle.susan.x / 28.0) * 24.0, INK, 4.0)
 	_draw_popups(on, battle)
 	_draw_shout(on, battle)
 	on.draw_set_transform(Vector2.ZERO)
@@ -160,7 +169,7 @@ static func _draw_body(on: Node2D, feet: Vector2, size: Vector2, face: float, co
 
 static func _draw_popups(on: Node2D, battle: Battle) -> void:
 	for popup: Battle.FloatingText in battle.popups:
-		var age: float = 1.0 - popup.time / Battle.POPUP_TIME
+		var age: float = 1.0 - popup.time / popup.total
 		var color: Color = Color.WHITE if popup.affinity < 0 else Rules.COLORS[popup.affinity].lightened(0.3)
 		var at: Vector2 = popup.position + Vector2(-10, -56 - 30.0 * age)
 		var size: int = 20 if popup.affinity >= 0 else 26
@@ -184,6 +193,8 @@ static func _draw_enemy(on: Node2D, battle: Battle, enemy: Battle.Enemy) -> void
 		return
 	if enemy.down_time > 0.0 or enemy.is_airborne():
 		size = Vector2(size.y, size.x * 0.7)
+	elif enemy.is_planted:
+		size.y *= 0.5
 	var feet: Vector2 = enemy.position - Vector2(0, enemy.height)
 	var body: Rect2 = Rect2(feet - Vector2(size.x * 0.5, size.y), size)
 	if enemy.frozen_time > 0.0:

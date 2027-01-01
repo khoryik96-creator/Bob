@@ -68,11 +68,33 @@ The numbers are in `scripts/creatures.gd`. With more players than creatures, two
 
 ## Charms
 
-- You can wear three at once. Everybody in the team gets the effect, except in the arena.
+- You can wear three at once. They work for everybody in the team, but not in the arena, in the first lesson, or in the fights that Sir Aldric has in the story. Playing his bosses from the map is fine.
 - Common, rare and epic charms are for sale. Legendary ones only come from bosses.
 - Every boss also has one charm of its own, which nobody else drops.
+- Some charms make enemies owe you crowns, which they leave behind when beaten. A small enemy never owes more than 6, a big one 10, and a boss 30.
 - A second copy makes a charm stronger, up to level 3. Spare copies turn into crowns.
-- The list, prices and odds are at the top of `scripts/progress.gd`.
+- The list, prices, amounts and odds are at the top of `scripts/progress.gd`.
+
+| Charm | From | What happens | Level 1, 2, 3 |
+| --- | --- | --- | --- |
+| Bent Fork | Shop, 40 | Every eighth hit is a poke, and they jump | 15, 22, 30 damage |
+| Tea Towel Cape | Shop, 40 | Landing from a jump knocks over everybody near, every 3 seconds at most | 10, 15, 20 damage |
+| Stale Crust | Shop, 40 | Stops one hit | Every 14, 11, 8 seconds |
+| Shirt Button | Shop, 120 | Two small enemies reach for it, and bump heads | Every 10, 8, 6 seconds |
+| Guard's Umbrella | Shop, 120 | What falls on you lands on the nearest enemy instead | Every 6, 5, 4 seconds |
+| Two Equal Ropes | Shop, 400 | Hitting one enemy also hurts the one next to it | 30, 45, 60% of the hit |
+| Bottomless Teacup | Any boss | Dodging spills tea, and small enemies slip on it | 12, 18, 24 damage |
+| Somebody Else's Crown | Any boss | Everybody but a boss bows when they arrive, and leaves more crowns when beaten | 2, 3, 4 crowns each |
+| The Mayor's Shovel | Lower Wick | Small enemies thrown by a heavy attack land head first, and get stuck | 2, 3, 4 seconds |
+| Harbour Master's Hat | Saltmere | Whoever hits you leaves more crowns when beaten | 1, 2, 3 crowns for each hit |
+| Silver Spoon | Long Table | Some of them leave food | One in 6, 5, 4 |
+| Half a Sandwich | Deepwell | A small enemy takes it, and goes home | Every 20, 15, 10 seconds |
+| A Very Tall Hat | Saint Orrin's | Some attacks hit the hat instead | 20, 30, 40% |
+| The Last Tomato | Harrowfield | Hits whoever has the most health | Every 6, 5, 4 seconds |
+| Susan | Goldmere | Rolls along the street, and everybody she hits leaves another crown when beaten | Every 10, 8, 6 seconds |
+| Running Scissors | Redgate | Dodging through enemies hurts them | 20, 30, 40 damage |
+| A Very Small Jumper | Candlewick | Hits hurt less, and small enemies bounce off | 30, 40, 50% less |
+| The Second Cup | The Capital | Standing still heals, but not for 2 seconds after a hit | 12, 18, 24 a second |
 
 ## Bosses
 
