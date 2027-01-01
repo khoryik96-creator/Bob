@@ -102,7 +102,10 @@ func _initialize() -> void:
 	_test_small_teams()
 	_test_gifts()
 	_test_more_skills()
+	_test_big_ones_keep_going()
 	_test_party()
+	_test_rope_for_somebody_else()
+	_test_two_players_into_a_fight()
 	_test_fetch()
 	_test_yawn()
 	_test_encore()
@@ -1601,6 +1604,59 @@ func _with(id: String) -> Battle:
 	return battle
 
 
+## Somebody big is about to attack.
+func _big_one(id: String) -> Battle:
+	var battle: Battle = _fight("lower_wick", [id])
+	battle.players[0].position.x += 300.0
+	var enemy: Battle.Enemy = _add_enemy(battle, Vector2(60, 0), Battle.Kind.BRUTE)
+	enemy.windup_time = 0.4
+	return battle
+
+
+func _test_big_ones_keep_going() -> void:
+	var honk: Battle = _big_one("DUMPLING")
+	honk._hit_heavily(honk.enemies[0], honk.players[0])
+	_check(honk.enemies[0].knockback == Vector2.ZERO and honk.enemies[0].windup_time > 0.0, "a honk doesn't stop a big one that is attacking")
+	honk.enemies[0].windup_time = 0.0
+	honk._hit_heavily(honk.enemies[0], honk.players[0])
+	_check(honk.enemies[0].knockback.x > 0.0, "but it pushes one that isn't")
+	var crow: Battle = _big_one("AH_FOOK")
+	crow._hit_heavily(crow.enemies[0], crow.players[0])
+	_check(crow.enemies[0].frozen_time == 0.0, "neither does a crow")
+	crow.enemies[0].windup_time = 0.0
+	crow._hit_heavily(crow.enemies[0], crow.players[0])
+	_check(crow.enemies[0].frozen_time > 1.0, "which freezes one that isn't")
+	crow.enemies[0].frozen_time = 0.1
+	crow._hit_heavily(crow.enemies[0], crow.players[0])
+	_check(crow.enemies[0].frozen_time == 0.1, "but can't keep it frozen")
+
+
+func _test_rope_for_somebody_else() -> void:
+	var battle: Battle = _fight("lower_wick", ["KIKI", "CINNABAR", "BASIL"])
+	var enemy: Battle.Enemy = _add_enemy(battle, Vector2(300, 0))
+	battle._add_danger(enemy, battle.players[0].position, 10.0)
+	battle.dangers[0].ties = true
+	battle.hits_taken = 2
+	battle._land(battle.dangers[0])
+	_check(battle.health[2] < 100.0 and battle.players[0].tied_time == 0.0, "a rope that hits somebody else doesn't tie you")
+	battle.players[0].invulnerable_time = 0.0
+	battle._land(battle.dangers[0])
+	_check(battle.players[0].tied_time > 0.0, "the next one does")
+
+
+## 5_2 has no fight, and 5_3 starts with one.
+func _test_two_players_into_a_fight() -> void:
+	var main: Main = Main.new()
+	main.start_level("5_2")
+	_key_press(main, KEY_ENTER)
+	main._end_story(false)
+	_check(main.level == "5_3" and main.story.battle == main.battle, "the fight is there at once")
+	_check(main.devices.size() == 2 and main.battle.players.size() == 2, "with everybody in it")
+	main._process(1.0 / 60.0)
+	main.sounds.free()
+	main.free()
+
+
 func _test_fetch() -> void:
 	var battle: Battle = _with("BISCUIT")
 	battle._add_pickup(battle.players[0].position + Vector2(250, 0), Battle.Loot.COIN)
@@ -1610,6 +1666,13 @@ func _test_fetch() -> void:
 	battle.health[0] = 20.0
 	_run(battle, 1.0)
 	_check(battle.pickups.is_empty() and battle.health[0] > 20.0, "then he brings that, too")
+	var two: Battle = _with("BISCUIT")
+	two.join()
+	two.players[1].position = two.players[0].position + Vector2(200, 0)
+	two.health[1] = 20.0
+	two._add_pickup(two.players[0].position - Vector2(60, 0), Battle.Loot.FOOD)
+	_run(two, 1.0)
+	_check(two.pickups.is_empty() and two.health[1] > 20.0, "past somebody who doesn't need it")
 
 
 func _test_yawn() -> void:
@@ -1661,6 +1724,12 @@ func _test_lesson() -> void:
 	_check(is_equal_approx(1000.0 - enemy.health, plain * 3.0), "the hit after a mistake does double")
 	battle._strike(battle.players[0], 1.0, 0.0)
 	_check(is_equal_approx(1000.0 - enemy.health, plain * 4.0), "only the next one")
+	var shield: Battle = _with("BASIL")
+	var guard: Battle.Enemy = _add_enemy(shield, Vector2(60, 0), Battle.Kind.SHIELD)
+	guard.face = -1.0
+	shield.players[0].has_learned = true
+	shield._strike(shield.players[0], 1.0, 0.0)
+	_check(guard.health == 1000.0 and shield.players[0].has_learned, "a clank doesn't count")
 
 
 func _test_scapegoat() -> void:
@@ -1696,6 +1765,13 @@ func _test_fear() -> void:
 	enemy.health = 0.0
 	battle._clear_defeated()
 	_check(next.frozen_time > 1.0, "the next one is too scared to move")
+	next.frozen_time = 0.0
+	var falling: Battle.Enemy = _add_enemy(battle, Vector2(80, 0))
+	falling.arrived = true
+	falling.health = 0.0
+	falling.height = 50.0
+	battle._scare_the_next(enemy)
+	_check(next.frozen_time > 1.0 and falling.frozen_time == 0.0, "and not somebody who is falling already")
 
 
 func _test_lantern() -> void:
@@ -1914,6 +1990,9 @@ func _test_still() -> void:
 	_run(busy, Battle.BOSS_WINDUP - 0.1)
 	busy.heavy()
 	_run(busy, 0.2)
+	var basil: Battle = _boss_fight("hug2", ["BASIL"])
+	_run(basil, Battle.BOSS_WINDUP + 0.1, Vector2.UP)
+	_check(basil.health[0] < 100.0 and basil.boss().health < 1000.0, "nobody hugs Basil for free")
 	_check(busy.health[0] < 100.0 and busy.boss().open_time == 0.0, "a heavy attack isn't sitting still")
 
 

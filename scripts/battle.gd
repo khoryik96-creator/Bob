@@ -90,6 +90,7 @@ const TIED_TIME: float = 2.5
 const STRUGGLE: float = 0.35
 const SHOUT_TIME: float = 2.2
 const HONK_REACH: float = 90.0
+const CROW_WAIT: float = 4.0
 ## For what the team does by itself. How often and how much is in creatures.gd.
 const SLEEP_TIME: float = 2.5
 const LANTERN_TIME: float = 4.0
@@ -234,6 +235,8 @@ class Enemy:
 	var trick_wait: float = 0.0
 	## Hits since it started to speak, and how many it takes to shut it up.
 	var heard: int = 0
+	## Until a crow can freeze it again.
+	var crow_wait: float = 0.0
 	## How often Cinnabar has been in its pockets.
 	var stolen: int = 0
 	var nerve: int = NERVE
@@ -770,9 +773,9 @@ func _fetch(pickup: Pickup, delta: float) -> void:
 		pickup.position = pickup.position.move_toward(nearest.position, FETCH_SPEED * delta)
 
 
-## Small, on the screen, and not frozen yet.
+## Small, on the screen, still standing, and not frozen yet.
 func _can_be_scared(enemy: Enemy) -> bool:
-	return not _is_big(enemy) and enemy.arrived and not enemy.waiting and enemy.can_be_hit() and enemy.frozen_time <= 0.0
+	return not _is_big(enemy) and enemy.health > 0.0 and enemy.arrived and not enemy.waiting and enemy.can_be_hit() and enemy.frozen_time <= 0.0
 
 
 func _stop_still(enemy: Enemy, time: float, text: String) -> void:
@@ -871,8 +874,7 @@ func _land(danger: Danger) -> void:
 			_damage_enemy(danger.source, returned, team[player.active])
 			player.invulnerable_time = HURT_INVULNERABLE
 			continue
-		damage_player(player, danger.damage, danger.source)
-		if danger.ties and not player.down:
+		if damage_player(player, danger.damage, danger.source) and danger.ties and not player.down:
 			player.tied_time = TIED_TIME
 			player.heavy_time = 0.0
 	if enemies.has(danger.source) and danger.source.plan.get("trick", "") == "lure":
@@ -1085,6 +1087,7 @@ func _strike(player: Player, power: float, lift: float) -> int:
 		further = maxf(further, leap - ATTACK_REACH)
 	player.swing = Vector2(behind, ATTACK_REACH + further)
 	var hits: int = 0
+	var has_landed: bool = false
 	if mode == Mode.ARENA:
 		for rival: Player in players:
 			var can_be_hit: bool = not rival.down and rival.invulnerable_time <= 0.0
@@ -1098,6 +1101,7 @@ func _strike(player: Player, power: float, lift: float) -> int:
 		if _is_blocked(enemy, player, lift):
 			_add_popup(enemy.position, "Clank")
 			continue
+		has_landed = true
 		player.streak += 1
 		if party("interest") > 0.0 and player.streak % STREAK_PAYS == 0:
 			coins += int(party("interest"))
@@ -1105,7 +1109,7 @@ func _strike(player: Player, power: float, lift: float) -> int:
 		_hit(enemy, player, damage, lift)
 		if is_heavy:
 			_hit_heavily(enemy, player)
-	if hits > 0:
+	if has_landed:
 		player.has_learned = false
 	if is_heavy and hits > 0:
 		_heal(player.active, _gift(player.active, "rest"))
@@ -1128,8 +1132,11 @@ func _sing(player: Player) -> void:
 
 
 func _hit_heavily(enemy: Enemy, player: Player) -> void:
-	if _gift(player.active, "crow") > 0.0 and enemy.kind != Kind.BOSS:
+	# Nothing but a combo stops a big one that is already attacking, and it can't be kept frozen.
+	var is_busy: bool = _is_big(enemy) and _is_attacking(enemy)
+	if _gift(player.active, "crow") > 0.0 and enemy.kind != Kind.BOSS and not is_busy and enemy.crow_wait <= 0.0:
 		enemy.frozen_time = maxf(enemy.frozen_time, _gift(player.active, "crow"))
+		enemy.crow_wait = CROW_WAIT if _is_big(enemy) else 0.0
 	var loot: int = int(_gift(player.active, "steals"))
 	if loot > 0 and enemy.stolen < POCKETS[enemy.kind]:
 		enemy.stolen += 1
@@ -1137,9 +1144,11 @@ func _hit_heavily(enemy: Enemy, player: Player) -> void:
 		_add_popup(enemy.position - Vector2(0, 70), "+%d crowns" % loot)
 	if _gift(player.active, "honk") <= 0.0:
 		return
-	_knock_back(enemy, player, HONK_KNOCKBACK)
 	if enemy.plan.get("trick", "") == "honk" and enemy.trick_wait <= 0.0:
 		_trick(enemy, "HONK!", TRICK_SHARE, 1.5)
+		is_busy = false
+	if not is_busy:
+		_knock_back(enemy, player, HONK_KNOCKBACK)
 
 
 ## Only a throw or a heavy attack gets past a shield, or a hit from behind.
@@ -1212,9 +1221,10 @@ func _confuse() -> void:
 		big.trick_wait = TRICK_WAIT + OPEN_TIME
 
 
-func damage_player(player: Player, amount: float, source: Enemy = null) -> void:
+## Returns false if it landed on somebody else.
+func damage_player(player: Player, amount: float, source: Enemy = null) -> bool:
 	if _blames_somebody(player, amount):
-		return
+		return false
 	health[player.active] = maxf(0.0, health[player.active] - amount * maxf(0.2, 1.0 - _more(player.active, "guard")))
 	player.streak = 0
 	var prickles: float = _gift(player.active, "prickles")
@@ -1228,21 +1238,21 @@ func damage_player(player: Player, amount: float, source: Enemy = null) -> void:
 		if party("lesson") > 0.0 and not player.has_learned:
 			player.has_learned = true
 			_add_popup(player.position - Vector2(0, 60), "Never again")
-		return
+		return true
 	var caught: float = party("catch")
 	if caught > 0.0 and not has_caught:
 		has_caught = true
 		health[player.active] = caught
 		player.invulnerable_time = REVIVE_INVULNERABLE
 		_add_popup(player.position - Vector2(0, 40), "Aldric’s got you")
-		return
+		return true
 	var next: int = -1 if mode == Mode.ARENA else _free_fighter()
 	if next >= 0:
 		player.active = next
 	else:
 		player.down = true
 		player.dodge_time = 0.0
-
+	return true
 
 ## With Cinnabar in the team, every third hit lands on whoever looks healthiest. Nobody falls from it.
 func _blames_somebody(player: Player, amount: float) -> bool:
@@ -1450,6 +1460,7 @@ func _update_enemy(enemy: Enemy, delta: float) -> void:
 	if enemy.waiting:
 		return
 	enemy.mark_time = maxf(0.0, enemy.mark_time - delta)
+	enemy.crow_wait = maxf(0.0, enemy.crow_wait - delta)
 	enemy.flash_time = maxf(0.0, enemy.flash_time - delta)
 	enemy.slam_time = maxf(0.0, enemy.slam_time - delta)
 	if enemy.burn_time > 0.0:
@@ -1557,7 +1568,7 @@ func _finish_move(enemy: Enemy, target: Player) -> void:
 				return not player.down and player.still_time < STILL_TIME)
 			for player: Player in restless:
 				if player.invulnerable_time <= 0.0:
-					damage_player(player, BOSS_DAMAGE * TIER_DAMAGE[tier])
+					damage_player(player, BOSS_DAMAGE * TIER_DAMAGE[tier], enemy)
 			if restless.is_empty():
 				_trick(enemy, "SAFE.", TRICK_SHARE * 1.5, 2.0)
 		"speak":
@@ -1748,6 +1759,9 @@ func _collect_pickups() -> void:
 		for i: int in range(pickups.size() - 1, -1, -1):
 			var gap: Vector2 = (pickups[i].position - player.position).abs()
 			if gap.x > PICKUP_RANGE.x or gap.y > PICKUP_RANGE.y:
+				continue
+			# Nobody eats it unless they need it.
+			if pickups[i].loot == Loot.FOOD and health[player.active] >= health_of(player.active):
 				continue
 			if pickups[i].loot == Loot.COIN:
 				coins += 1

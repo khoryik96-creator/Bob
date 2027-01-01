@@ -80,9 +80,13 @@ static func _picture(name: String) -> Texture2D:
 	return _loaded[name]
 
 
-static func draw_words(on: Node2D, story: Story) -> void:
+## Under the fade and the words.
+static func draw_still(on: Node2D, story: Story) -> void:
 	if story.picture != "" and not story.book:
 		_draw_picture(on, story, Rect2(0, 0, 960, 540))
+
+
+static func draw_words(on: Node2D, story: Story) -> void:
 	match story.mode:
 		Story.Mode.SAY:
 			if story.book:

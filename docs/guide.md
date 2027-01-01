@@ -53,7 +53,7 @@ Everybody has a special skill, which works while you play them, and something th
 | Sleepy Mochi | Tide | Heavy attack heals her, if it hits | Every 6 seconds, one enemy falls asleep |
 | Rainsong Kiki | Tide | Heavy attack heals the team | Every third combo is ready again at once |
 | Uneaten Dumpling | Gale | Heavy attack reaches further and blows everybody back | When somebody drops below a third of their health, she honks everybody away, every 10 seconds at most |
-| Stormwing Ah Fook | Ember | Heavy attack freezes | Whoever swaps in knocks over the enemies nearby, every 4 seconds at most |
+| Stormwing Ah Fook | Ember | Heavy attack freezes, but not bosses, and big enemies only every 4 seconds | Whoever swaps in knocks over the enemies nearby, every 4 seconds at most |
 | Held-Back Basil | Bloom | Hurts whoever hits him | After getting hit, the next hit does double |
 | Innocent Pip | Gale | Gives back whatever is thrown at him | An enemy that misses hits the friend next to it |
 | Overdrawn Otis | Tide | Every hit does more than the last, until he is hit | Ten hits in a row without getting hit pay two crowns |
@@ -116,8 +116,8 @@ Every fight is a few lines in `scripts/fights.gd`.
 - Throws, heavy attacks and combos stop an enemy's attack. Plain hits don't.
 - Throwers stay back and throw at the spot where you stand.
 - Shields stop light attacks from the front. Use a heavy attack, a throw, or go round.
-- Big enemies can't be thrown. Only a combo stops their attack.
-- Beaten enemies drop crowns. Big ones also drop food, which heals the active fighter.
+- Big enemies can't be thrown. Only a combo stops their attack, not a honk or a crow.
+- Beaten enemies drop crowns. Big ones also drop food, which heals the active fighter. It stays there while nobody is hurt.
 - After a swap, you wait 0.8 seconds before the next one. Each combo recharges in 6 seconds.
 
 ## Playing together

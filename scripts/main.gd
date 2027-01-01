@@ -129,6 +129,7 @@ func start_story(text: String) -> void:
 		story = Story.new(scene.steps, {
 			"pronoun": progress.pronoun, "time": "%d:%02d HOURS" % [minutes / 60, minutes % 60], "lost": progress.fights_lost,
 		})
+		_start_story_fight()
 
 
 ## Whoever joins in a scene has joined, even if the player skipped it.
@@ -176,13 +177,20 @@ func _update_story(delta: float) -> void:
 	story.joined.clear()
 	if story.mode == Story.Mode.DONE:
 		_end_story(false)
-	elif story.mode == Story.Mode.FIGHT and story.battle == null:
-		_settle()
-		fights = [story.fight_id]
-		fight_number = 0
-		mercy = 0
-		battle = _new_battle()
-		story.battle = battle
+	else:
+		_start_story_fight()
+
+
+## If the story has come to a fight, its battle has to be there at once.
+func _start_story_fight() -> void:
+	if story.mode != Story.Mode.FIGHT or story.battle != null:
+		return
+	_settle()
+	fights = [story.fight_id]
+	fight_number = 0
+	mercy = 0
+	battle = _new_battle()
+	story.battle = battle
 
 
 func _new_battle() -> Battle:
@@ -516,6 +524,7 @@ func _draw() -> void:
 		draw_set_transform(shake)
 		StoryView.draw_world(self, story)
 		draw_set_transform(Vector2.ZERO)
+		StoryView.draw_still(self, story)
 		StoryView.draw_town(self, story)
 		StoryView.draw_words(self, story)
 		if story.can_press():
