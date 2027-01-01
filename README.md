@@ -7,16 +7,17 @@ A side-on 2D brawler prototype in Godot 4.8 (GDScript). Characters are coloured 
 1. Install [Godot 4.8](https://godotengine.org/download/) (the standard build, not .NET).
 2. In Godot, choose **Import**, pick `project.godot`, then press **F5**.
 
-| Action | Keys | Controller |
-| --- | --- | --- |
-| Move | WASD or arrows | Left stick |
-| Light attack (hold) | J | X |
-| Heavy attack | K | Y |
-| Jump | Space | A |
-| Dodge | L or Shift | B |
-| Swap fighter | 1 to 4 | Shoulder buttons |
-| Restart | R | Back |
-| Switch between the intro and the full stage | Enter | Start |
+| Action | Keyboard | Second player on the keyboard | Controller |
+| --- | --- | --- | --- |
+| Move | WASD (or arrows when playing alone) | Arrows | Left stick |
+| Light attack (hold) | J | Comma or numpad 1 | X |
+| Heavy attack | K | Full stop or numpad 2 | Y |
+| Jump | Space | Slash or numpad 0 | A |
+| Dodge | L or Shift | M or numpad 3 | B |
+| Swap fighter | 1 to 4 | N or numpad + | Shoulder buttons |
+| Join in | Enter | Enter | Start |
+| Restart | R | R | Back |
+| Switch between the intro and the full stage | Tab | Tab | Start, once you have joined |
 
 The game opens on a short intro fight: one fighter, three enemies, and hints for attacking and dodging.
 
@@ -34,9 +35,17 @@ The game opens on a short intro fight: one fighter, three enemies, and hints for
 - Beaten enemies drop coins. Big ones also drop food, which heals the active fighter.
 - After a swap, you wait 0.8 seconds before the next one. Each combo recharges in 6 seconds.
 
+## Playing together
+
+- Up to four players share one screen. Player one is whoever presses something first, and the others can join at any time.
+- Each player controls one of the four fighters. You can only swap to a fighter that nobody is using.
+- Combos work between players: one marks the enemy, another sets it off.
+- If your fighter falls, you take over a spare one. With none left, you're down until a friend stands next to you for 2 seconds.
+- More players means bigger gangs, and more enemies attacking at once.
+
 ## Combos
 
-Hit an enemy, swap, and hit it again within 3 seconds.
+Hit an enemy, then hit it again with a different fighter within 3 seconds.
 
 | Pair | Combo |
 | --- | --- |

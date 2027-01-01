@@ -4,11 +4,18 @@ extends Node2D
 const Battle = preload("res://scripts/battle.gd")
 const Rules = preload("res://scripts/combat_rules.gd")
 
+## Whose hands: the two halves of the keyboard, or a controller number from 0 up.
+const KEYS_LEFT: int = -1
+const KEYS_RIGHT: int = -2
 const STICK_DEADZONE: float = 0.25
 const ENEMY_COLOR: Color = Color(0.55, 0.25, 0.35)
 const WARNING_COLOR: Color = Color(1.0, 0.8, 0.2)
 
 var battle: Battle = _new_battle(true)
+## The device of each player, in order.
+var devices: Array[int] = [KEYS_LEFT]
+## The first player is whoever presses something first.
+var first_player_known: bool = false
 var warning: AudioStreamPlayer = AudioStreamPlayer.new()
 var warnings_played: int = 0
 
@@ -22,13 +29,20 @@ func _ready() -> void:
 
 func _new_battle(is_intro: bool) -> Battle:
 	warnings_played = 0
-	return Battle.new([Rules.Affinity.EMBER], true) if is_intro else Battle.new()
+	var fresh: Battle = Battle.new([Rules.Affinity.EMBER], true) if is_intro else Battle.new()
+	# Everybody who was playing stays in.
+	for i: int in devices.size() - 1:
+		fresh.join()
+	return fresh
 
 
 func _process(delta: float) -> void:
-	battle.update(delta, _move_input())
-	if Input.is_physical_key_pressed(KEY_J) or Input.is_joy_button_pressed(0, JOY_BUTTON_X):
-		battle.attack()
+	for who: int in devices.size():
+		battle.players[who].move = _move_input(devices[who])
+	battle.update(delta)
+	for who: int in devices.size():
+		if _attack_held(devices[who]):
+			battle.attack(who)
 	if battle.windups_started > warnings_played:
 		warnings_played = battle.windups_started
 		warning.play()
@@ -38,54 +52,87 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	var button: InputEventJoypadButton = event as InputEventJoypadButton
 	if button != null and button.pressed:
-		_press_button(button.button_index)
+		_press_button(button.button_index, button.device)
 	var key: InputEventKey = event as InputEventKey
 	if key != null and key.pressed and not key.echo:
 		_press_key(key.physical_keycode)
 
 
 func _press_key(code: Key) -> void:
+	match code:
+		KEY_R:
+			battle = _new_battle(battle.intro)
+			return
+		KEY_TAB:
+			battle = _new_battle(not battle.intro)
+			return
+		KEY_ENTER, KEY_KP_ENTER:
+			_join(KEYS_RIGHT if devices.has(KEYS_LEFT) else KEYS_LEFT)
+			return
+	var left: int = devices.find(KEYS_LEFT)
+	if left >= 0:
+		first_player_known = true
+		_press_left_key(code, left)
+	var right: int = devices.find(KEYS_RIGHT)
+	if right >= 0:
+		_press_right_key(code, right)
+
+
+func _press_left_key(code: Key, who: int) -> void:
 	if code >= KEY_1 and code <= KEY_4:
-		battle.swap(code - KEY_1)
+		battle.swap(code - KEY_1, who)
 		return
 	match code:
 		KEY_SPACE:
-			battle.jump()
+			battle.jump(who)
 		KEY_K:
-			battle.heavy()
+			battle.heavy(who)
 		KEY_L, KEY_SHIFT:
-			battle.dodge(_move_input())
-		KEY_R:
-			battle = _new_battle(battle.intro)
-		KEY_ENTER:
-			battle = _new_battle(not battle.intro)
+			battle.dodge(who)
 
 
-func _press_button(button: JoyButton) -> void:
+func _press_right_key(code: Key, who: int) -> void:
+	match code:
+		KEY_KP_0, KEY_SLASH:
+			battle.jump(who)
+		KEY_KP_2, KEY_PERIOD:
+			battle.heavy(who)
+		KEY_KP_3, KEY_M:
+			battle.dodge(who)
+		KEY_KP_ADD, KEY_N:
+			battle.swap_next(1, who)
+
+
+func _press_button(button: JoyButton, pad: int) -> void:
+	if not first_player_known:
+		first_player_known = true
+		devices[0] = pad
+	var who: int = devices.find(pad)
+	if who < 0:
+		if button == JOY_BUTTON_START:
+			_join(pad)
+		return
 	match button:
 		JOY_BUTTON_A:
-			battle.jump()
+			battle.jump(who)
 		JOY_BUTTON_Y:
-			battle.heavy()
+			battle.heavy(who)
 		JOY_BUTTON_B:
-			battle.dodge(_move_input())
+			battle.dodge(who)
 		JOY_BUTTON_LEFT_SHOULDER:
-			_swap_by(-1)
+			battle.swap_next(-1, who)
 		JOY_BUTTON_RIGHT_SHOULDER:
-			_swap_by(1)
+			battle.swap_next(1, who)
 		JOY_BUTTON_BACK:
 			battle = _new_battle(battle.intro)
 		JOY_BUTTON_START:
 			battle = _new_battle(not battle.intro)
 
 
-## The next fighter along who is still standing.
-func _swap_by(step: int) -> void:
-	for i: int in range(1, battle.team.size()):
-		var index: int = posmod(battle.active + step * i, battle.team.size())
-		if battle.health[index] > 0.0:
-			battle.swap(index)
-			return
+func _join(device: int) -> void:
+	first_player_known = true
+	if not devices.has(device) and battle.join():
+		devices.append(device)
 
 
 ## Placeholder: a tone that rises for as long as the wind-up lasts, so you can dodge by ear.
@@ -107,18 +154,32 @@ func _warning_sound() -> AudioStreamWAV:
 	return sound
 
 
-func _move_input() -> Vector2:
-	var stick: Vector2 = Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
-	if stick.length() > STICK_DEADZONE:
-		return stick.limit_length(1.0)
-	return Vector2(
-		float(_down(KEY_D, KEY_RIGHT)) - float(_down(KEY_A, KEY_LEFT)),
-		float(_down(KEY_S, KEY_DOWN)) - float(_down(KEY_W, KEY_UP))
-	)
+func _move_input(device: int) -> Vector2:
+	if device >= 0:
+		var stick: Vector2 = Vector2(Input.get_joy_axis(device, JOY_AXIS_LEFT_X), Input.get_joy_axis(device, JOY_AXIS_LEFT_Y))
+		return stick.limit_length(1.0) if stick.length() > STICK_DEADZONE else Vector2.ZERO
+	var arrows: Vector2 = _keys(KEY_RIGHT, KEY_LEFT, KEY_DOWN, KEY_UP)
+	if device == KEYS_RIGHT:
+		return arrows
+	var letters: Vector2 = _keys(KEY_D, KEY_A, KEY_S, KEY_W)
+	# The arrows belong to the second player on the keyboard, if there is one.
+	return letters if devices.has(KEYS_RIGHT) or letters != Vector2.ZERO else arrows
 
 
-func _down(first: Key, second: Key) -> bool:
-	return Input.is_physical_key_pressed(first) or Input.is_physical_key_pressed(second)
+func _keys(right: Key, left: Key, down: Key, up: Key) -> Vector2:
+	return Vector2(float(_down(right)) - float(_down(left)), float(_down(down)) - float(_down(up)))
+
+
+func _attack_held(device: int) -> bool:
+	if device == KEYS_LEFT:
+		return _down(KEY_J)
+	if device == KEYS_RIGHT:
+		return _down(KEY_COMMA) or _down(KEY_KP_1)
+	return Input.is_joy_button_pressed(device, JOY_BUTTON_X)
+
+
+func _down(key: Key) -> bool:
+	return Input.is_physical_key_pressed(key)
 
 
 func _draw() -> void:
@@ -131,16 +192,13 @@ func _draw() -> void:
 	for pickup: Battle.Pickup in battle.pickups:
 		_draw_pickup(pickup)
 	# Whoever is further down the screen is nearer, so they go on top.
-	var player_drawn: bool = false
-	var by_depth: Array[Battle.Enemy] = battle.enemies.duplicate()
-	by_depth.sort_custom(func(a: Battle.Enemy, b: Battle.Enemy) -> bool: return a.position.y < b.position.y)
-	for enemy: Battle.Enemy in by_depth:
-		if not player_drawn and enemy.position.y > battle.position.y:
-			_draw_active_fighter()
-			player_drawn = true
-		_draw_enemy(enemy)
-	if not player_drawn:
-		_draw_active_fighter()
+	var standing: Array = battle.enemies + battle.players
+	standing.sort_custom(func(a: RefCounted, b: RefCounted) -> bool: return a.position.y < b.position.y)
+	for who: RefCounted in standing:
+		if who is Battle.Player:
+			_draw_player(who)
+		else:
+			_draw_enemy(who)
 	_draw_popups()
 	draw_set_transform(Vector2.ZERO)
 	_draw_hud()
@@ -178,27 +236,35 @@ func _draw_pickup(pickup: Battle.Pickup) -> void:
 		draw_rect(Rect2(pickup.position - Vector2(11, 20), Vector2(22, 18)), Color(0.95, 0.55, 0.6))
 
 
-func _draw_active_fighter() -> void:
-	var color: Color = Rules.COLORS[battle.team[battle.active]]
-	var feet: Vector2 = battle.position - Vector2(0, battle.height)
-	_draw_shadow(battle.position, 40.0, battle.height)
-	if battle.dodge_time > 0.0:
+func _draw_player(player: Battle.Player) -> void:
+	var color: Color = Rules.COLORS[battle.team[player.active]]
+	var feet: Vector2 = player.position - Vector2(0, player.height)
+	_draw_shadow(player.position, 40.0, player.height)
+	if player.down:
+		draw_rect(Rect2(feet - Vector2(22, 18), Vector2(44, 18)), color.darkened(0.5))
+		draw_string(ThemeDB.fallback_font, feet - Vector2(50, 30), "Help!", HORIZONTAL_ALIGNMENT_CENTER, 100, 18)
+		draw_rect(Rect2(feet - Vector2(22, 26), Vector2(44.0 * player.revive_time / Battle.REVIVE_TIME, 5)), Color.WHITE)
+		return
+	if player.dodge_time > 0.0:
 		for i: int in range(1, 4):
-			_draw_player(feet - battle.facing * 22.0 * i, Color(color, 0.4 / i))
-	if battle.swing_time > 0.0:
+			_draw_body(feet - player.facing * 22.0 * i, player.face, Color(color, 0.4 / i))
+	if player.swing_time > 0.0:
 		var middle: Vector2 = feet - Vector2(0, 22)
-		var turn: float = 0.0 if battle.face > 0.0 else PI
+		var turn: float = 0.0 if player.face > 0.0 else PI
 		draw_arc(middle, Battle.ATTACK_REACH - 14.0, turn - 0.8, turn + 0.8, 16, Color(color.lightened(0.5), 0.9), 14.0)
-	var body: Color = Color.RED if battle.hurt_time > 0.0 else color
-	if battle.heavy_time > 0.0:
+	var body: Color = Color.RED if player.hurt_time > 0.0 else color
+	if player.heavy_time > 0.0:
 		body = body.lerp(Color.WHITE, 0.6)
-		feet.x -= battle.face * 8.0
-	_draw_player(feet, Color(body, 0.5 if battle.invulnerable_time > 0.0 else 1.0))
+		feet.x -= player.face * 8.0
+	_draw_body(feet, player.face, Color(body, 0.5 if player.invulnerable_time > 0.0 else 1.0))
+	if battle.players.size() > 1:
+		var label: String = "P%d" % (battle.players.find(player) + 1)
+		draw_string(ThemeDB.fallback_font, feet - Vector2(30, 50), label, HORIZONTAL_ALIGNMENT_CENTER, 60, 16)
 
 
-func _draw_player(feet: Vector2, color: Color) -> void:
+func _draw_body(feet: Vector2, face: float, color: Color) -> void:
 	draw_rect(Rect2(feet - Vector2(18, 44), Vector2(36, 44)), color)
-	draw_rect(Rect2(feet + Vector2(battle.face * 9.0 - 4.0, -36), Vector2(8, 8)), Color(0.1, 0.1, 0.12, color.a))
+	draw_rect(Rect2(feet + Vector2(face * 9.0 - 4.0, -36), Vector2(8, 8)), Color(0.1, 0.1, 0.12, color.a))
 
 
 func _draw_popups() -> void:
@@ -240,20 +306,25 @@ func _draw_hud() -> void:
 	for i: int in battle.team.size():
 		var box: Rect2 = Rect2(20 + i * 160, 14, 150, 46)
 		var affinity: int = battle.team[i]
-		draw_rect(box, Color(Rules.COLORS[affinity], 0.3 if i == battle.active else 0.1))
-		if i != battle.active and battle.health[i] > 0.0:
+		var who: int = _player_using(i)
+		draw_rect(box, Color(Rules.COLORS[affinity], 0.3 if who >= 0 else 0.1))
+		if who < 0 and battle.players.size() == 1 and battle.health[i] > 0.0:
 			# This bar fills up until you can swap again.
-			var ready: float = 1.0 - battle.swap_wait / Battle.SWAP_COOLDOWN
+			var ready: float = 1.0 - battle.players[0].swap_wait / Battle.SWAP_COOLDOWN
 			draw_rect(Rect2(box.position + Vector2(0, 43), Vector2(150.0 * ready, 3)), Color(1, 1, 1, 0.5))
-		if i == battle.active:
+		if who >= 0:
 			draw_rect(box, Rules.COLORS[affinity], false, 2.0)
+			if battle.players.size() > 1:
+				_text(box.position + Vector2(116, 20), "P%d" % (who + 1))
 		_text(box.position + Vector2(8, 20), "%d  %s" % [i + 1, Rules.NAMES[affinity]])
 		var width: float = 134.0 * battle.health[i] / Battle.MAX_HEALTH
 		draw_rect(Rect2(box.position + Vector2(8, 30), Vector2(width, 8)), Rules.COLORS[affinity])
 
 	_text(Vector2(820, 32), "Intro" if battle.intro else "Gang %d of %d" % [battle.gang, Battle.GANGS.size()])
 	_text(Vector2(820, 56), "Coins: %d" % battle.coins)
-	_text(Vector2(20, 530), "Move: WASD   Attack: J   Heavy: K   Jump: Space   Dodge: L / Shift   Swap: 1-4   Restart: R   Other stage: Enter", 16)
+	_text(Vector2(20, 530), _controls_text(), 16)
+	if battle.players.size() < Battle.MAX_PLAYERS and not battle.is_over():
+		_text(Vector2(20, 82), "Join in: Start on a controller, or Enter", 14)
 	if battle.can_go_on() and not battle.intro and Time.get_ticks_msec() % 800 < 500:
 		_text(Vector2(850, 200), "GO >", 36)
 	if battle.combo_message_time > 0.0:
@@ -263,9 +334,22 @@ func _draw_hud() -> void:
 	elif battle.lesson == Battle.Lesson.DODGE:
 		_text(Vector2(215, 130), "When the yellow circle closes, press L or Shift to dodge", 22)
 	if battle.cleared:
-		_text(Vector2(250, 130), "Cleared! Press Enter for the full team." if battle.intro else "Stage clear! You got %d coins." % battle.coins, 26)
+		_text(Vector2(210, 130), "Cleared! Press Tab or Start for the full team." if battle.intro else "Stage clear! You got %d coins." % battle.coins, 26)
 	if battle.is_over():
-		_text(Vector2(340, 280), "Team down. Press R.", 32)
+		_text(Vector2(290, 280), "Team down. Press R or Back.", 32)
+
+
+func _player_using(fighter: int) -> int:
+	for who: int in battle.players.size():
+		if battle.players[who].active == fighter:
+			return who
+	return -1
+
+
+func _controls_text() -> String:
+	if devices.has(KEYS_RIGHT):
+		return "Left: WASD, J, K, Space, L, 1-4     Right: arrows, comma, full stop, slash, M, N     Restart: R   Other stage: Tab"
+	return "Move: WASD   Attack: J   Heavy: K   Jump: Space   Dodge: L / Shift   Swap: 1-4   Restart: R   Other stage: Tab"
 
 
 func _text(at: Vector2, text: String, size: int = 18) -> void:
