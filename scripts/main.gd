@@ -3,12 +3,17 @@ extends Node2D
 
 const Battle = preload("res://scripts/battle.gd")
 const Rules = preload("res://scripts/combat_rules.gd")
+const Menu = preload("res://scripts/menu.gd")
+const MenuView = preload("res://scripts/menu_view.gd")
+const Progress = preload("res://scripts/progress.gd")
 const Story = preload("res://scripts/story.gd")
 const StoryScript = preload("res://scripts/story_script.gd")
 const StoryView = preload("res://scripts/story_view.gd")
 
-## Without this file, the game opens on the intro fight.
 const FIRST_SCENE: String = "res://story/scene1.txt"
+const SAVE_FILE: String = "user://save.json"
+## So that nobody skips the result by still hitting the attack button.
+const RESULT_WAIT: float = 1.2
 
 ## Whose hands: the two halves of the keyboard, or a controller number from 0 up.
 const KEYS_LEFT: int = -1
@@ -20,6 +25,17 @@ const WARNING_COLOR: Color = Color(1.0, 0.8, 0.2)
 var battle: Battle = _new_battle(true)
 ## The scene being played, or null.
 var story: Story = null
+var progress: Progress = Progress.new()
+var menu: Menu = Menu.new(progress)
+var in_menu: bool = false
+var level: String = "intro"
+var tier: int = 0
+## Set once the crowns and prizes of this fight have been handed out.
+var is_settled: bool = false
+var result_time: float = 0.0
+var result: String = ""
+## Empty means nothing is saved, which is what the tests want.
+var save_path: String = ""
 ## The device of each player, in order.
 var devices: Array[int] = [KEYS_LEFT]
 ## The first player is whoever presses something first.
@@ -33,8 +49,55 @@ func _ready() -> void:
 	warning.max_polyphony = 4
 	warning.volume_db = -14.0
 	add_child(warning)
-	if FileAccess.file_exists(FIRST_SCENE):
+	save_path = SAVE_FILE
+	if FileAccess.file_exists(save_path):
+		progress.read_text(FileAccess.get_file_as_string(save_path))
+	if progress.beaten.has("scene1"):
+		open_map()
+	else:
+		start_level("scene1")
+
+
+func _save() -> void:
+	if save_path == "":
+		return
+	var file: FileAccess = FileAccess.open(save_path, FileAccess.WRITE)
+	if file != null:
+		file.store_string(progress.to_text())
+
+
+func open_map() -> void:
+	if not in_menu:
+		_settle()
+	story = null
+	in_menu = true
+	menu.message = result
+	result = ""
+
+
+func start_level(id: String, new_tier: int = 0) -> void:
+	in_menu = false
+	level = id
+	tier = new_tier
+	if id == "scene1":
 		start_story(FileAccess.get_file_as_string(FIRST_SCENE))
+	else:
+		battle = _new_battle(false)
+
+
+## Hands out crowns, and prizes for winning. Safe to call more than once.
+func _settle() -> void:
+	if is_settled:
+		return
+	is_settled = true
+	var earned: int = progress.bank(battle.coins, tier)
+	battle.coins = 0
+	result = "You got %d crowns." % earned if earned > 0 else ""
+	if battle.cleared and story == null and level != "intro" and level != "arena":
+		progress.finish(level, tier)
+		if level == "boss":
+			result += "  " + progress.gain(progress.roll(battle.rng, tier))
+	_save()
 
 
 func start_story(text: String) -> void:
@@ -46,8 +109,8 @@ func start_story(text: String) -> void:
 
 
 func _end_story() -> void:
-	story = null
-	battle = _new_battle(false)
+	progress.finish("scene1")
+	open_map()
 
 
 ## A scene is on, and it isn't in the middle of a fight.
@@ -71,7 +134,13 @@ func _update_story(delta: float) -> void:
 
 func _new_battle(is_intro: bool) -> Battle:
 	warnings_played = 0
+	is_settled = false
+	result_time = 0.0
 	var fresh: Battle = Battle.new([Rules.Affinity.EMBER], true) if is_intro else Battle.new()
+	if not is_intro:
+		var modes: Dictionary = {"boss": Battle.Mode.BOSS, "arena": Battle.Mode.ARENA}
+		# Charms stay out of the arena, so that it's fair.
+		fresh.prepare(modes.get(level, Battle.Mode.STREET), tier, {} if level == "arena" else progress.perks())
 	# Everybody who was playing stays in.
 	for i: int in devices.size() - 1:
 		fresh.join()
@@ -79,6 +148,13 @@ func _new_battle(is_intro: bool) -> Battle:
 
 
 func _process(delta: float) -> void:
+	if in_menu:
+		var push: Vector2 = Vector2.ZERO
+		for device: int in devices:
+			push += _move_input(device)
+		menu.steer(push)
+		queue_redraw()
+		return
 	if story != null:
 		_update_story(delta)
 	queue_redraw()
@@ -93,6 +169,9 @@ func _process(delta: float) -> void:
 	if battle.windups_started > warnings_played:
 		warnings_played = battle.windups_started
 		warning.play()
+	if story == null and (battle.cleared or battle.is_over()):
+		_settle()
+		result_time += delta
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -110,15 +189,28 @@ func _press_key(code: Key) -> void:
 			_restart()
 			return
 		KEY_TAB:
-			_switch_stage()
+			_leave()
 			return
 		KEY_ENTER, KEY_KP_ENTER:
 			_join(KEYS_RIGHT if devices.has(KEYS_LEFT) else KEYS_LEFT)
 			return
+	if in_menu:
+		first_player_known = true
+		if code in [KEY_J, KEY_SPACE, KEY_COMMA, KEY_KP_1]:
+			_choose()
+		elif code in [KEY_K, KEY_PERIOD, KEY_KP_2]:
+			menu.wear()
+			_save()
+		elif code in [KEY_L, KEY_M, KEY_KP_3, KEY_BACKSPACE]:
+			menu.back()
+		return
 	if _is_watching():
 		first_player_known = true
 		if code in [KEY_J, KEY_K, KEY_SPACE, KEY_COMMA, KEY_KP_1]:
 			story.press()
+		return
+	if _is_result_read() and code in [KEY_J, KEY_SPACE, KEY_COMMA, KEY_KP_1]:
+		open_map()
 		return
 	var left: int = devices.find(KEYS_LEFT)
 	if left >= 0:
@@ -163,11 +255,32 @@ func _press_button(button: JoyButton, pad: int) -> void:
 		if button == JOY_BUTTON_START:
 			_join(pad)
 		return
+	if in_menu:
+		match button:
+			JOY_BUTTON_A, JOY_BUTTON_X:
+				_choose()
+			JOY_BUTTON_Y:
+				menu.wear()
+				_save()
+			JOY_BUTTON_B:
+				menu.back()
+			JOY_BUTTON_DPAD_UP:
+				_nudge_menu(Vector2.UP)
+			JOY_BUTTON_DPAD_DOWN:
+				_nudge_menu(Vector2.DOWN)
+			JOY_BUTTON_DPAD_LEFT:
+				_nudge_menu(Vector2.LEFT)
+			JOY_BUTTON_DPAD_RIGHT:
+				_nudge_menu(Vector2.RIGHT)
+		return
 	if _is_watching():
 		if button == JOY_BUTTON_A or button == JOY_BUTTON_X:
 			story.press()
 		elif button == JOY_BUTTON_START:
-			_switch_stage()
+			_leave()
+		return
+	if _is_result_read() and (button == JOY_BUTTON_A or button == JOY_BUTTON_X):
+		open_map()
 		return
 	match button:
 		JOY_BUTTON_A:
@@ -183,26 +296,52 @@ func _press_button(button: JoyButton, pad: int) -> void:
 		JOY_BUTTON_BACK:
 			_restart()
 		JOY_BUTTON_START:
-			_switch_stage()
+			_leave()
+
+
+func _nudge_menu(move: Vector2) -> void:
+	menu.steer(Vector2.ZERO)
+	menu.steer(move)
+	menu.steer(Vector2.ZERO)
+
+
+func _choose() -> void:
+	var id: String = menu.press()
+	if id == "arena" and devices.size() < 2:
+		menu.message = "You need a friend for this. Press Enter, or Start on a controller, to join."
+	elif id != "":
+		start_level(id, menu.tier)
+	else:
+		_save()
+
+
+func _is_result_read() -> bool:
+	return story == null and result_time >= RESULT_WAIT
 
 
 func _restart() -> void:
+	_settle()
 	battle = _new_battle(battle.intro)
 	if story != null:
 		story.battle = battle
 
 
-## Also skips a scene.
-func _switch_stage() -> void:
-	if story != null:
+## Back to the map. Also skips a scene, and keeps any crowns picked up so far.
+func _leave() -> void:
+	if in_menu:
+		menu.back()
+	elif story != null:
 		_end_story()
 	else:
-		battle = _new_battle(not battle.intro)
+		open_map()
 
 
 func _join(device: int) -> void:
 	first_player_known = true
-	if not devices.has(device) and battle.join():
+	if devices.has(device) or devices.size() >= Battle.MAX_PLAYERS:
+		return
+	# Outside a fight there is nobody to take over yet.
+	if in_menu or _is_watching() or battle.join():
 		devices.append(device)
 
 
@@ -262,6 +401,9 @@ func _down(key: Key) -> bool:
 
 
 func _draw() -> void:
+	if in_menu:
+		MenuView.draw(self, menu, devices.size())
+		return
 	if _is_watching():
 		StoryView.draw_world(self, story)
 		StoryView.draw_words(self, story)
@@ -366,7 +508,9 @@ func _draw_popups() -> void:
 
 
 func _draw_enemy(enemy: Battle.Enemy) -> void:
-	var size: Vector2 = Vector2(60, 72) if enemy.kind == Battle.Kind.BRUTE else Vector2(32, 40)
+	var size: Vector2 = [Vector2(32, 40), Vector2(60, 72), Vector2(110, 150)][enemy.kind]
+	if enemy.kind == Battle.Kind.BOSS:
+		_draw_slam(enemy)
 	_draw_shadow(enemy.position, size.x, enemy.height)
 	if enemy.waiting:
 		draw_rect(Rect2(enemy.position - Vector2(16, 8), Vector2(32, 8)), Color(ENEMY_COLOR, 0.6))
@@ -378,7 +522,7 @@ func _draw_enemy(enemy: Battle.Enemy) -> void:
 	var fill: Color = Color(0.6, 0.8, 1.0) if enemy.frozen_time > 0.0 else ENEMY_COLOR
 	if enemy.windup_time > 0.0:
 		# The warning circle closes in and the body heats up until the enemy lunges.
-		var left: float = enemy.windup_time / Battle.ENEMY_WINDUP
+		var left: float = enemy.windup_time / battle.windup_of(enemy)
 		fill = fill.lerp(WARNING_COLOR, 1.0 - left)
 		draw_arc(body.get_center(), size.y * 0.6 + 30.0 * left, 0.0, TAU, 32, WARNING_COLOR, 3.0)
 	elif enemy.lunge_time > 0.0:
@@ -390,6 +534,18 @@ func _draw_enemy(enemy: Battle.Enemy) -> void:
 		draw_rect(body.grow(4), Rules.COLORS[enemy.mark], false, 3.0)
 	var width: float = body.size.x * clampf(enemy.health / enemy.max_health, 0.0, 1.0)
 	draw_rect(Rect2(body.position - Vector2(0, 12), Vector2(width, 4)), Color(0.9, 0.3, 0.3))
+
+
+## The ground heats up before a slam, and flashes when it lands.
+func _draw_slam(enemy: Battle.Enemy) -> void:
+	var area: Rect2 = Rect2(enemy.position - Battle.SLAM_RANGE, Battle.SLAM_RANGE * 2.0)
+	if enemy.slam_time > 0.0:
+		draw_rect(area, Color(1, 1, 1, 0.7 * enemy.slam_time / Battle.SLAM_TIME))
+	elif enemy.slams and enemy.windup_time > 0.0:
+		var ready: float = 1.0 - enemy.windup_time / Battle.SLAM_WINDUP
+		draw_rect(Rect2(enemy.position - Battle.SLAM_RANGE * ready, area.size * ready), Color(1.0, 0.35, 0.2, 0.35))
+		draw_rect(area, Color(1.0, 0.35, 0.2, 0.9), false, 3.0)
+		_text(enemy.position + Vector2(-38, -170), "JUMP!", 28)
 
 
 func _draw_hud() -> void:
@@ -407,11 +563,21 @@ func _draw_hud() -> void:
 			if battle.players.size() > 1:
 				_text(box.position + Vector2(116, 20), "P%d" % (who + 1))
 		_text(box.position + Vector2(8, 20), "%d  %s" % [i + 1, Rules.NAMES[affinity]])
-		var width: float = 134.0 * battle.health[i] / Battle.MAX_HEALTH
+		var width: float = 134.0 * battle.health[i] / battle.max_health
 		draw_rect(Rect2(box.position + Vector2(8, 30), Vector2(width, 8)), Rules.COLORS[affinity])
 
-	_text(Vector2(820, 32), "Intro" if battle.intro else "Gang %d of %d" % [battle.gang, Battle.GANGS.size()])
-	_text(Vector2(820, 56), "Coins: %d" % battle.coins)
+	if battle.mode == Battle.Mode.ARENA:
+		var wins: PackedStringArray = PackedStringArray()
+		for who: int in battle.players.size():
+			wins.append("P%d: %d" % [who + 1, battle.players[who].wins])
+		_text(Vector2(690, 32), "Wins   " + "   ".join(wins), 16)
+	else:
+		_text(Vector2(780, 32), "Practice" if battle.intro else "Gang %d of %d" % [battle.gang, battle.gangs().size()])
+		_text(Vector2(780, 56), "Crowns: %d" % battle.coins)
+	var boss: Battle.Enemy = battle.boss()
+	if boss != null:
+		draw_rect(Rect2(230, 92, 500, 16), Color(0, 0, 0, 0.5))
+		draw_rect(Rect2(230, 92, 500.0 * maxf(0.0, boss.health / boss.max_health), 16), Color(0.9, 0.3, 0.3))
 	_text(Vector2(20, 530), _controls_text(), 16)
 	if battle.players.size() < Battle.MAX_PLAYERS and not battle.is_over():
 		_text(Vector2(20, 82), "Join in: Start on a controller, or Enter", 14)
@@ -423,10 +589,21 @@ func _draw_hud() -> void:
 		_text(Vector2(270, 130), "Get close and hold J to attack", 22)
 	elif battle.lesson == Battle.Lesson.DODGE:
 		_text(Vector2(215, 130), "When the yellow circle closes, press L or Shift to dodge", 22)
-	if battle.cleared and story == null:
-		_text(Vector2(210, 130), "Cleared! Press Tab or Start for the full team." if battle.intro else "Stage clear! You got %d coins." % battle.coins, 26)
-	if battle.is_over():
-		_text(Vector2(290, 280), "Team down. Press R or Back.", 32)
+	if battle.champion >= 0:
+		_draw_result("Player %d wins!" % (battle.champion + 1))
+	elif battle.arena_wait > 0.0:
+		_text(Vector2(400, 200), "Next round...", 28)
+	elif battle.cleared and story == null:
+		_draw_result("You won!")
+	elif battle.is_over():
+		_draw_result("Everybody is down.")
+
+
+func _draw_result(title: String) -> void:
+	draw_rect(Rect2(160, 190, 640, 150), Color(0, 0, 0, 0.75))
+	_text(Vector2(190, 236), title, 32)
+	_text(Vector2(190, 274), result, 20)
+	_text(Vector2(190, 316), "Map: J or A     Again: R or Back", 18)
 
 
 func _player_using(fighter: int) -> int:
@@ -438,8 +615,8 @@ func _player_using(fighter: int) -> int:
 
 func _controls_text() -> String:
 	if devices.has(KEYS_RIGHT):
-		return "Left: WASD, J, K, Space, L, 1-4     Right: arrows, comma, full stop, slash, M, N     Restart: R   Other stage: Tab"
-	return "Move: WASD   Attack: J   Heavy: K   Jump: Space   Dodge: L / Shift   Swap: 1-4   Restart: R   Other stage: Tab"
+		return "Left: WASD, J, K, Space, L, 1-4     Right: arrows, comma, full stop, slash, M, N     Restart: R   Map: Tab"
+	return "Move: WASD   Attack: J   Heavy: K   Jump: Space   Dodge: L / Shift   Swap: 1-4   Restart: R   Map: Tab"
 
 
 func _text(at: Vector2, text: String, size: int = 18) -> void:

@@ -4,6 +4,8 @@ extends SceneTree
 const Battle = preload("res://scripts/battle.gd")
 const Rules = preload("res://scripts/combat_rules.gd")
 const Main = preload("res://scripts/main.gd")
+const Menu = preload("res://scripts/menu.gd")
+const Progress = preload("res://scripts/progress.gd")
 const Story = preload("res://scripts/story.gd")
 const StoryScript = preload("res://scripts/story_script.gd")
 const StoryView = preload("res://scripts/story_view.gd")
@@ -68,6 +70,21 @@ func _initialize() -> void:
 	_test_scene_fight()
 	_test_scene_in_game()
 	_test_first_scene()
+	_test_crowns()
+	_test_drops()
+	_test_charms()
+	_test_save()
+	_test_menu()
+	_test_shop_page()
+	_test_perks()
+	_test_tiers()
+	_test_boss_slam()
+	_test_boss_calls_help()
+	_test_arena_hits()
+	_test_arena_rounds()
+	_test_farming()
+	_test_story_pays_once()
+	_test_arena_needs_a_friend()
 	if failures == 0:
 		print("ALL TESTS PASSED")
 	quit(mini(failures, 1))
@@ -700,7 +717,9 @@ func _test_who_is_playing() -> void:
 	_key_press(main, KEY_SLASH)
 	_check(main.battle.players[3].rise > 0.0 and main.battle.players[2].rise == 0.0, "two players can share a keyboard")
 	_key_press(main, KEY_TAB)
-	_check(not main.battle.intro and main.battle.players.size() == 4, "everybody stays in for the next stage")
+	_check(main.in_menu, "Tab goes to the map")
+	main.start_level("street")
+	_check(not main.battle.intro and main.battle.players.size() == 4, "everybody stays in for the next level")
 	main.warning.free()
 	main.free()
 
@@ -815,7 +834,7 @@ func _test_scene_in_game() -> void:
 	_key_press(main, KEY_R)
 	_check(main.story.battle == main.battle, "restarting a fight stays in the scene")
 	_key_press(main, KEY_TAB)
-	_check(main.story == null and not main.battle.intro, "Tab skips to the full stage")
+	_check(main.story == null and main.in_menu and main.progress.beaten.has("scene1"), "Tab skips the scene")
 	main.warning.free()
 	main.free()
 
@@ -823,3 +842,265 @@ func _test_scene_in_game() -> void:
 func _test_first_scene() -> void:
 	var scene: StoryScript = StoryScript.new(FileAccess.get_file_as_string(Main.FIRST_SCENE))
 	_check(scene.problems.is_empty() and not scene.steps.is_empty(), "the first scene is written correctly: " + ", ".join(scene.problems))
+
+
+func _test_crowns() -> void:
+	var progress: Progress = Progress.new()
+	_check(progress.bank(10) == 10 and progress.bank(10, 2) == 40 and progress.crowns == 50, "harder fights pay more")
+	progress.gain("crown")
+	_check(progress.bank(10) == 20, "a charm can double the crowns")
+
+
+func _test_drops() -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 1
+	var progress: Progress = Progress.new()
+	var counts: Array[Array] = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
+	for tier: int in 3:
+		for i: int in 2000:
+			counts[tier][Progress.CHARMS[progress.roll(rng, tier)]["rarity"]] += 1
+	_check(counts[0][0] > counts[0][1] and counts[0][1] > counts[0][2] and counts[0][2] > counts[0][3], "better charms are rarer")
+	_check(counts[0][3] > 0 and counts[2][3] > counts[0][3] * 3, "harder bosses drop better charms")
+
+
+func _test_charms() -> void:
+	var progress: Progress = Progress.new()
+	_check(not progress.buy("fork"), "no crowns, no charm")
+	progress.crowns = 1000
+	_check(progress.buy("fork") and progress.crowns == 960 and progress.worn == ["fork"], "buying puts the first charms on")
+	var first: float = progress.stat("damage")
+	_check(progress.price("fork") == 80, "the next level costs more")
+	progress.gain("fork")
+	_check(progress.stat("damage") > first and progress.worn.size() == 1, "a second copy makes it stronger")
+	progress.gain("fork")
+	var before: int = progress.crowns
+	progress.gain("fork")
+	_check(progress.owned["fork"] == 3 and progress.crowns > before, "spare copies turn into crowns")
+	_check(progress.price("fork") == 0 and not progress.buy("fork"), "the best level is not for sale")
+	_check(not progress.buy("crown"), "legendary charms only come from bosses")
+	for id: String in ["cape", "crust", "button"]:
+		progress.gain(id)
+	_check(progress.worn.size() == 3 and not progress.wear("button"), "only three at once")
+	_check(progress.wear("fork") and progress.stat("damage") == 0.0 and progress.wear("button"), "one comes off, another goes on")
+
+
+func _test_save() -> void:
+	var progress: Progress = Progress.new()
+	progress.crowns = 77
+	progress.gain("cape")
+	progress.finish("street", 1)
+	var copy: Progress = Progress.new()
+	copy.read_text(progress.to_text())
+	_check(copy.to_text() == progress.to_text() and copy.owned["cape"] == 1, "a save comes back the same")
+	for broken: String in ["", "[]", "nonsense", '{"crowns":"x","owned":{"dragon":9,"fork":99},"worn":["cape"],"beaten":3}']:
+		var fresh: Progress = Progress.new()
+		fresh.read_text(broken)
+		_check(fresh.crowns == 0 and fresh.worn.is_empty() and int(fresh.owned.get("fork", 0)) <= 3, "a damaged save does no harm")
+
+
+func _push(menu: Menu, move: Vector2) -> void:
+	menu.steer(Vector2.ZERO)
+	menu.steer(move)
+
+
+func _test_menu() -> void:
+	var menu: Menu = Menu.new(Progress.new())
+	_check(menu.press() == "scene1", "the story is open from the start")
+	_push(menu, Vector2.DOWN)
+	menu.steer(Vector2.DOWN)
+	_check(menu.selected == 1, "holding the stick moves one row")
+	_check(menu.press() == "" and menu.message != "", "the next level is locked")
+	menu.progress.finish("scene1")
+	_check(menu.press() == "street", "finishing the story opens it")
+	_push(menu, Vector2.RIGHT)
+	_check(menu.tier == 0, "harder ones are locked at first")
+	menu.progress.finish("street")
+	_push(menu, Vector2.RIGHT)
+	_check(menu.tier == 1, "beating a level opens the next difficulty")
+	_push(menu, Vector2.DOWN)
+	_check(menu.tier == 0 and menu.press() == "boss", "and the boss")
+
+
+func _test_shop_page() -> void:
+	var menu: Menu = Menu.new(Progress.new())
+	menu.progress.finish("scene1")
+	menu.progress.crowns = 50
+	_push(menu, Vector2.UP)
+	_check(menu.press() == "" and menu.page == Menu.Page.SHOP, "the shop opens")
+	menu.press()
+	_check(menu.progress.owned.has(menu.charm()) and menu.progress.crowns == 10, "pressing buys")
+	menu.wear()
+	_check(menu.progress.worn.is_empty(), "and the other button takes it off")
+	menu.back()
+	_check(menu.page == Menu.Page.MAP, "back goes to the map")
+
+
+func _test_perks() -> void:
+	var battle: Battle = Battle.new()
+	battle.prepare(Battle.Mode.STREET, 0, {"damage": 0.5, "health": 20.0, "guard": 0.5, "healing": 10.0, "speed": 0.5})
+	_check(battle.health[0] == 120.0, "more health")
+	battle.damage_player(battle.players[0], 20.0)
+	_check(battle.health[0] == 110.0, "less damage taken")
+	_run(battle, 0.5)
+	_check(absf(battle.health[0] - 115.0) < 0.2, "healing over time")
+	var start: float = battle.players[0].position.x
+	_run(battle, 0.5, Vector2.RIGHT)
+	_check(absf(battle.players[0].position.x - start - Battle.MOVE_SPEED * 0.75) < 1.0, "more speed")
+	_add_enemy(battle, Vector2.ZERO)
+	battle.attack()
+	_check(battle.enemies[0].health == 1000.0 - Battle.ATTACK_DAMAGE * 1.5, "more damage")
+
+
+func _test_tiers() -> void:
+	var easy: Battle = Battle.new()
+	var hard: Battle = Battle.new()
+	hard.prepare(Battle.Mode.STREET, 2)
+	_walk_to_gang(easy)
+	_walk_to_gang(hard)
+	_check(hard.enemies[0].health == easy.enemies[0].health * 3.0, "harder levels have tougher enemies")
+
+
+func _battle_with_boss() -> Battle:
+	var battle: Battle = Battle.new()
+	battle.prepare(Battle.Mode.BOSS)
+	var boss: Battle.Enemy = _add_enemy(battle, Vector2(120, 0), Battle.Kind.BOSS)
+	boss.max_health = 1000.0
+	boss.attack_wait = 0.0
+	return battle
+
+
+func _test_boss_slam() -> void:
+	var still: Battle = _battle_with_boss()
+	_run(still, Battle.SLAM_WINDUP - 0.1)
+	_check(still.health[0] == Battle.MAX_HEALTH and still.boss().slams, "a slam gives plenty of warning")
+	_run(still, 0.3)
+	_check(still.health[0] == Battle.MAX_HEALTH - Battle.BOSS_DAMAGE, "then it hits whoever stands near")
+	var jumper: Battle = _battle_with_boss()
+	_run(jumper, Battle.SLAM_WINDUP - 0.2)
+	jumper.jump()
+	_run(jumper, 0.4)
+	_check(jumper.health[0] == Battle.MAX_HEALTH, "jumping beats it")
+	var stubborn: Battle = _battle_with_boss()
+	_run(stubborn, 0.2)
+	stubborn.boss().position = stubborn.players[0].position + Vector2(60, 0)
+	stubborn.attack()
+	stubborn.swap(1)
+	stubborn.players[0].attack_wait = 0.0
+	stubborn.attack()
+	_check(stubborn.last_combo != "" and stubborn.boss().windup_time > 0.0, "not even a combo stops a slam")
+	_run(jumper, 2.5)
+	_check(not jumper.boss().slams, "the next attack is a charge")
+
+
+func _test_boss_calls_help() -> void:
+	var battle: Battle = _battle_with_boss()
+	battle.boss().health = 400.0
+	battle.update(1.0 / 60.0)
+	_check(battle.enemies.size() == 4, "a boss calls for help at half health")
+	battle.update(1.0 / 60.0)
+	_check(battle.enemies.size() == 4, "but only once")
+	var full: Battle = Battle.new()
+	full.prepare(Battle.Mode.BOSS)
+	_walk_to_gang(full)
+	_beat_gang(full)
+	_walk_to_gang(full)
+	_check(full.boss() != null and full.gang == full.gangs().size(), "the boss comes last")
+	_beat_gang(full)
+	_check(full.cleared and full.coins >= Battle.BOSS_COINS and full.pickups.is_empty(), "winning picks up everything that is left")
+
+
+func _arena(count: int) -> Battle:
+	var battle: Battle = Battle.new()
+	battle.prepare(Battle.Mode.ARENA)
+	for i: int in count - 1:
+		battle.join()
+	return battle
+
+
+func _test_arena_hits() -> void:
+	var battle: Battle = _arena(2)
+	_run(battle, Battle.REVIVE_INVULNERABLE + 0.1)
+	battle.players[1].position = battle.players[0].position + Vector2(60, 0)
+	_check(battle.attack(0) == 1 and battle.health[1] < Battle.MAX_HEALTH, "players can hit each other")
+	_check(not battle.jump(1), "a hit stuns for a moment")
+	_check(not battle.swap(2, 0), "no swapping in the arena")
+	_run(battle, 0.15)
+	battle.players[0].string_step = 2
+	battle.players[0].string_time = 0.5
+	battle.players[0].attack_wait = 0.0
+	battle.players[1].position = battle.players[0].position + Vector2(60, 0)
+	battle.attack(0)
+	_check(battle.players[1].rise > 0.0 and battle.players[1].invulnerable_time > 0.5, "a throw ends the chain")
+	var friends: Battle = _battle_with_players(2)
+	friends.players[1].invulnerable_time = 0.0
+	friends.players[1].position = friends.players[0].position + Vector2(60, 0)
+	_check(friends.attack(0) == 0, "friends cannot hurt each other anywhere else")
+
+
+func _test_arena_rounds() -> void:
+	var battle: Battle = _arena(3)
+	battle.damage_player(battle.players[2], 999.0)
+	_run(battle, 0.1)
+	_check(battle.players[2].down and battle.arena_wait == 0.0, "the round goes on while two are standing")
+	battle.damage_player(battle.players[1], 999.0)
+	_run(battle, 0.1)
+	_check(battle.players[0].wins == 1 and not battle.cleared, "the last one standing wins the round")
+	_run(battle, Battle.ARENA_PAUSE)
+	_check(not battle.players[1].down and battle.health[1] == battle.max_health, "everybody is back for the next round")
+	for i: int in 2:
+		battle.damage_player(battle.players[1], 999.0)
+		battle.damage_player(battle.players[2], 999.0)
+		_run(battle, Battle.ARENA_PAUSE + 0.1)
+	_check(battle.champion == 0 and battle.cleared, "three rounds win the match")
+
+
+func _test_farming() -> void:
+	var main: Main = Main.new()
+	main.progress.finish("scene1")
+	main.start_level("boss")
+	main.battle.coins = 12
+	main.battle.cleared = true
+	main._process(1.0 / 60.0)
+	main._process(1.0 / 60.0)
+	_check(main.progress.crowns == 12 and main.progress.owned.size() == 1, "a boss pays once, and drops a charm")
+	_key_press(main, KEY_J)
+	_check(not main.in_menu, "the result stays up for a moment")
+	main.result_time = Main.RESULT_WAIT
+	_key_press(main, KEY_J)
+	_check(main.in_menu and main.progress.crowns == 12, "then back to the map")
+	main.start_level("boss", 1)
+	_check(main.battle.tier == 1 and main.battle.perks == main.progress.perks(), "it can be played again, with charms on")
+	main.battle.coins = 5
+	_key_press(main, KEY_TAB)
+	_check(main.progress.crowns > 12 and not main.progress.is_open(2, "boss"), "leaving early keeps the crowns, but is not a win")
+	main.warning.free()
+	main.free()
+
+
+func _test_story_pays_once() -> void:
+	var main: Main = Main.new()
+	main.start_level("scene1")
+	main.start_story("fight GANG\nANNA: Done.")
+	main._process(1.0 / 60.0)
+	main.battle.coins = 3
+	_key_press(main, KEY_TAB)
+	_check(main.progress.crowns == 3, "crowns from a fight in the story count")
+	main.start_level("scene1")
+	_key_press(main, KEY_TAB)
+	_check(main.progress.crowns == 3 and main.progress.owned.is_empty(), "skipping it again pays nothing")
+	main.warning.free()
+	main.free()
+
+
+func _test_arena_needs_a_friend() -> void:
+	var main: Main = Main.new()
+	main.progress.finish("scene1")
+	main.open_map()
+	main.menu.selected = 3
+	_key_press(main, KEY_J)
+	_check(main.in_menu and main.menu.message != "", "nobody can fight alone in the arena")
+	_key_press(main, KEY_ENTER)
+	_key_press(main, KEY_J)
+	_check(main.battle.mode == Battle.Mode.ARENA and main.battle.players.size() == 2, "joining works on the map")
+	main.warning.free()
+	main.free()

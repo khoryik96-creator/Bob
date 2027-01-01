@@ -17,9 +17,41 @@ A side-on 2D brawler prototype in Godot 4.8 (GDScript). Characters are coloured 
 | Swap fighter | 1 to 4 | N or numpad + | Shoulder buttons |
 | Join in | Enter | Enter | Start |
 | Restart | R | R | Back |
-| Switch between the intro and the full stage | Tab | Tab | Start, once you have joined |
+| Map (skips a scene) | Tab | Tab | Start, once you have joined |
 
-After the first scene comes the full stage. Tab switches between it and a short practice fight.
+The first scene comes first. After that the game opens on the map.
+
+## The map
+
+| Level | What it is |
+| --- | --- |
+| The Bridge | The story. Play it again whenever you like. |
+| The Street | Five gangs. |
+| The Big One | A boss. Every win drops a random charm. |
+| The Arena | Players fight each other. Needs two or more. |
+| The Shop | Spend crowns on charms. |
+
+- The Street and The Big One have three difficulties. Beating one opens the next, which pays more crowns and, at the boss, drops better charms.
+- You keep the crowns you pick up, even if you lose or leave.
+- Progress is saved on the computer, in `user://save.json`.
+
+## Charms
+
+- You can wear three at once. Everybody in the team gets the effect, except in the arena.
+- Common, rare and epic charms are for sale. Legendary ones only come from the boss.
+- A second copy makes a charm stronger, up to level 3. Spare copies turn into crowns.
+- The list, prices and odds are at the top of `scripts/progress.gd`.
+
+## The boss
+
+- It takes turns between a charge and a slam. Only a jump or a dodge beats a slam, and nothing stops it once it starts.
+- At half health it calls for help.
+
+## The arena
+
+- The last one standing wins the round. The first to three rounds wins.
+- No charms, no swapping and no helping each other up.
+- Light hits chain, and a throw ends the chain.
 
 ## Fighting
 
@@ -32,7 +64,7 @@ After the first scene comes the full stage. Tab switches between it and a short 
 - Dodging makes you untouchable for a moment. You can't attack until the dash ends.
 - Throws, heavy attacks and combos stop an enemy's attack. Plain hits don't.
 - Big enemies can't be thrown. Only a combo stops their attack.
-- Beaten enemies drop coins. Big ones also drop food, which heals the active fighter.
+- Beaten enemies drop crowns. Big ones also drop food, which heals the active fighter.
 - After a swap, you wait 0.8 seconds before the next one. Each combo recharges in 6 seconds.
 
 ## Playing together
