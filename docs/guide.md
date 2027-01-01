@@ -45,24 +45,24 @@ Left and right change the chapter. There are ten, and each one opens when the on
 
 Ten creatures join during the story, and Cinnabar and Aldric once it is over. Four fight at a time, in any chapter you play again. Training one costs more each level, up to level 10. Each level gives more health and damage.
 
-Everybody has a special skill, which works while you play them, and something that helps the whole team. That works for as long as they are in the team and haven't fallen.
+Everybody has a special skill, which works while you play them, and something that helps the whole team. That works for as long as they are in the team and haven't fallen, whoever is playing. Sleep and fear don't work on big enemies.
 
 | Creature | Element | Special skill | For the team |
 | --- | --- | --- | --- |
-| Muddy Biscuit | Ember | Heavy attack charges right through enemies | Everybody runs 12% faster |
-| Sleepy Mochi | Tide | Heavy attack heals her, if it hits | Whoever is waiting heals |
-| Rainsong Kiki | Tide | Heavy attack heals the team | Combos recharge 25% faster |
-| Uneaten Dumpling | Gale | Heavy attack reaches further and blows everybody back | Enemies take 20% longer to attack |
-| Stormwing Ah Fook | Ember | Heavy attack freezes | Everybody swaps twice as often |
-| Held-Back Basil | Bloom | Hurts whoever hits him | Everybody takes 10% less damage |
-| Innocent Pip | Gale | Gives back whatever is thrown at him | Thrown things do 40% less damage |
-| Overdrawn Otis | Tide | Every hit does more than the last, until he is hit | 20% more crowns |
-| Dangerous Mabel | Ember | A much bigger heavy attack | Everybody does 10% more damage |
-| Last Lantern Juniper | Bloom | Heavy attack makes half of the attacks miss for a moment | Everybody slowly heals |
+| Muddy Biscuit | Ember | Heavy attack charges right through enemies | Fetches crowns, and food if somebody is hurt |
+| Sleepy Mochi | Tide | Heavy attack heals her, if it hits | Every 6 seconds, one enemy falls asleep |
+| Rainsong Kiki | Tide | Heavy attack heals the team | Every third combo is ready again at once |
+| Uneaten Dumpling | Gale | Heavy attack reaches further and blows everybody back | When somebody drops below a third of their health, she honks everybody away, every 10 seconds at most |
+| Stormwing Ah Fook | Ember | Heavy attack freezes | Whoever swaps in knocks over the enemies nearby, every 4 seconds at most |
+| Held-Back Basil | Bloom | Hurts whoever hits him | After getting hit, the next hit does double |
+| Innocent Pip | Gale | Gives back whatever is thrown at him | An enemy that misses hits the friend next to it |
+| Overdrawn Otis | Tide | Every hit does more than the last, until he is hit | Ten hits in a row without getting hit pay two crowns |
+| Dangerous Mabel | Ember | A much bigger heavy attack | When an enemy falls, the one next to it is too scared to move |
+| Last Lantern Juniper | Bloom | Heavy attack makes half of the attacks miss for a moment | Every 12 seconds, whoever is playing holds the lantern for 4 seconds: it heals, and hits do 50% more |
 | Even Worse Cinnabar | Ember | Heavy attack steals crowns | Every third hit lands on the healthiest teammate instead, but never on Cinnabar |
 | Off-Duty Aldric | Gale | Heavy attack hits all around him | Once in a fight, he catches somebody who falls |
 
-Cinnabar also runs a little faster, and Aldric is slower but tougher. Fights that bring their own team, such as Aldric's, keep their own powers.
+Biscuit and Cinnabar also run a little faster, and Aldric is slower but tougher. Fights that bring their own team, such as Aldric's, keep their own powers.
 
 The numbers are in `scripts/creatures.gd`. With more players than creatures, two players share one.
 

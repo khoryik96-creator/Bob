@@ -126,6 +126,9 @@ static func _draw_player(on: Node2D, battle: Battle, player: Battle.Player) -> v
 		_centred(on, feet - Vector2(0, 30), "Help!", 18, Color.WHITE)
 		on.draw_rect(Rect2(feet - Vector2(22, 26), Vector2(44.0 * player.revive_time / Battle.REVIVE_TIME, 5)), Color.WHITE)
 		return
+	if battle.lantern_time > 0.0:
+		# Whoever holds the lantern shines.
+		on.draw_circle(feet - Vector2(0, size.y * 0.5), 62.0, Color(1.0, 0.85, 0.4, 0.3))
 	if player.dodge_time > 0.0:
 		for i: int in range(1, 4):
 			_draw_body(on, feet - player.facing * 22.0 * i, size, player.face, Color(color, 0.4 / i), Color(ring, 0.4 / i))
@@ -274,7 +277,7 @@ static func _draw_fighter(on: Node2D, battle: Battle, i: int) -> void:
 	on.draw_rect(box, Color(color.darkened(0.3 if who >= 0 else 0.7), 0.85))
 	if who < 0 and battle.players.size() == 1 and battle.health[i] > 0.0:
 		# This bar fills up until you can swap again.
-		var ready: float = 1.0 - battle.players[0].swap_wait / battle.swap_cooldown()
+		var ready: float = 1.0 - battle.players[0].swap_wait / Battle.SWAP_COOLDOWN
 		on.draw_rect(Rect2(box.position + Vector2(0, 43), Vector2(150.0 * ready, 3)), Color(1, 1, 1, 0.5))
 	if who >= 0:
 		on.draw_rect(box, color, false, 2.0)

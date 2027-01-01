@@ -103,6 +103,16 @@ func _initialize() -> void:
 	_test_gifts()
 	_test_more_skills()
 	_test_party()
+	_test_fetch()
+	_test_yawn()
+	_test_encore()
+	_test_alarm()
+	_test_good_morning()
+	_test_lesson()
+	_test_scapegoat()
+	_test_interest()
+	_test_fear()
+	_test_lantern()
 	_test_blame()
 	_test_catch()
 	_test_story_fights_keep_their_powers()
@@ -1500,10 +1510,6 @@ func _test_small_teams() -> void:
 
 
 func _test_gifts() -> void:
-	var nap: Battle = _fight("lower_wick")
-	nap.health[1] = 50.0
-	_run(nap, 1.0)
-	_check(nap.health[1] > 51.0, "whoever is waiting heals, with Mochi in the team")
 	var song: Battle = _fight("lower_wick", ["KIKI", "BISCUIT"])
 	song.health[1] = 50.0
 	song.heavy()
@@ -1537,10 +1543,6 @@ func _test_gifts() -> void:
 	_check(1000.0 - otis.enemies[0].health > first * 2.0, "every hit from Otis costs more")
 	otis.damage_player(otis.players[0], 5.0)
 	_check(otis.players[0].streak == 0, "until he is hit")
-	var light: Battle = _fight("lower_wick", ["BISCUIT", "JUNIPER"])
-	light.health[0] = 50.0
-	_run(light, 1.0)
-	_check(light.health[0] > 50.5, "Juniper's light heals everybody")
 	var mabel: Battle = _fight("lower_wick", ["MABEL"])
 	_add_enemy(mabel, Vector2(60, 0))
 	mabel.heavy()
@@ -1580,40 +1582,138 @@ func _test_party() -> void:
 	for id: String in Battle.Creatures.ALL:
 		var info: Dictionary = Battle.Creatures.ALL[id]
 		_check(info["gifts"].size() > 0 and info["party"].size() == 1, "a skill, and something for the team: " + id)
-		_check(info["text"] != "" and info["party_text"] != "", "and the team page says so: " + id)
-	var battle: Battle = _fight("lower_wick", ["KIKI", "BISCUIT", "MABEL", "BASIL"])
-	_check(is_equal_approx(battle._more(0, "speed"), 0.12) and is_equal_approx(battle._more(0, "damage"), 0.1), "everybody gets it, not only its owner")
-	battle.damage_player(battle.players[0], 10.0)
-	_check(is_equal_approx(battle.health[0], 91.0), "Basil makes everybody tougher")
+		for text: String in [info["text"], "Team: " + info["party_text"]]:
+			_check(StoryView.split_lines(text, 364.0, 13).size() == 1 and text.length() > 10, "it fits on the team page: " + text)
+	var battle: Battle = _fight("lower_wick", ["KIKI", "BISCUIT"])
+	_check(battle.party("fetch") > 0.0, "it works while somebody else is playing")
 	battle.health[1] = 0.0
-	_check(battle._more(0, "speed") == 0.0, "until its owner falls")
-	var slow: Battle = _fight("lower_wick", ["DUMPLING", "AH_FOOK"])
-	_check(slow.windup_of(_add_enemy(slow, Vector2(60, 0))) > Battle.ENEMY_WINDUP, "Dumpling warns everybody")
-	slow.swap(1)
-	_check(is_equal_approx(slow.players[0].swap_wait, Battle.SWAP_COOLDOWN * 0.5), "Ah Fook keeps everybody awake")
-	var thrown: Battle = _fight("lower_wick", ["BISCUIT", "PIP"])
-	var thrower: Battle.Enemy = _add_enemy(thrown, Vector2(300, 0), Battle.Kind.THROWER)
-	thrown._add_danger(thrower, thrown.players[0].position, 10.0)
-	thrown._land(thrown.dangers[0])
-	_check(is_equal_approx(thrown.health[0], 94.0), "Pip softens whatever is thrown")
-	var song: Battle = _fight("lower_wick", ["KIKI", "BISCUIT"])
-	var target: Battle.Enemy = _add_enemy(song, Vector2(60, 0))
-	target.mark = Rules.Affinity.EMBER
-	target.mark_time = 3.0
-	song.attack()
-	_check(song.combo_cooldowns.values().max() < Rules.COMBO_COOLDOWN * 0.8, "Kiki's combos are ready sooner")
-	var main: Main = Main.new()
-	main.progress.join("OTIS")
-	main.start_level("street_1")
-	main.battle.coins = 100
-	main._settle()
-	_check(main.progress.crowns == 120, "Otis earns interest")
-	main.sounds.free()
-	main.free()
+	_check(battle.party("fetch") == 0.0, "until its owner falls")
 	var arena: Battle = Battle.new()
 	arena.prepare(Battle.Mode.ARENA)
 	arena.set_team(["MABEL", "BISCUIT"])
-	_check(arena.party("damage") == 0.0 and arena._more(0, "speed") == 0.0, "none of it counts in the arena")
+	_check(arena.party("fear") == 0.0 and arena._more(1, "speed") == 0.0, "none of it counts in the arena")
+
+
+## Somebody else is playing, so that only the team's part shows.
+func _with(id: String) -> Battle:
+	var battle: Battle = _fight("lower_wick", ["KIKI" if id != "KIKI" else "OTIS", id])
+	battle.players[0].position.x += 300.0
+	return battle
+
+
+func _test_fetch() -> void:
+	var battle: Battle = _with("BISCUIT")
+	battle._add_pickup(battle.players[0].position + Vector2(250, 0), Battle.Loot.COIN)
+	battle._add_pickup(battle.players[0].position + Vector2(250, 0), Battle.Loot.FOOD)
+	_run(battle, 1.0)
+	_check(battle.coins == 1 and battle.pickups.size() == 1, "Biscuit brings crowns, and leaves food while nobody is hurt")
+	battle.health[0] = 20.0
+	_run(battle, 1.0)
+	_check(battle.pickups.is_empty() and battle.health[0] > 20.0, "then he brings that, too")
+
+
+func _test_yawn() -> void:
+	var battle: Battle = _with("MOCHI")
+	var enemy: Battle.Enemy = _add_enemy(battle, Vector2(300, 0))
+	enemy.arrived = true
+	battle.yawn_wait = battle.party("yawn")
+	battle.update(0.01)
+	_check(enemy.frozen_time > 2.0, "a yawn puts an enemy to sleep")
+
+
+func _test_encore() -> void:
+	var battle: Battle = _with("KIKI")
+	var left: Array[float] = []
+	for i: int in 3:
+		var enemy: Battle.Enemy = _add_enemy(battle, Vector2(60, 0))
+		enemy.mark = [Rules.Affinity.EMBER, Rules.Affinity.BLOOM, Rules.Affinity.GALE][i]
+		enemy.mark_time = 3.0
+		battle._hit(enemy, battle.players[0], 1.0, 0.0)
+		left.append(battle.combo_cooldowns[battle.last_combo])
+	_check(left[0] > 0.0 and left[1] > 0.0 and left[2] == 0.0, "every third combo is ready again at once")
+
+
+func _test_alarm() -> void:
+	var battle: Battle = _with("DUMPLING")
+	var enemy: Battle.Enemy = _add_enemy(battle, Vector2(60, 0))
+	enemy.windup_time = 0.3
+	battle.damage_player(battle.players[0], 20.0)
+	_check(enemy.knockback == Vector2.ZERO, "nobody is in trouble yet")
+	battle.damage_player(battle.players[0], 50.0)
+	_check(enemy.knockback.x > 0.0 and enemy.windup_time == 0.0, "Dumpling honks them away")
+
+
+func _test_good_morning() -> void:
+	var battle: Battle = _with("AH_FOOK")
+	var enemy: Battle.Enemy = _add_enemy(battle, Vector2(60, 0))
+	battle.swap(1)
+	_check(enemy.is_airborne() or enemy.rise > 0.0, "whoever swaps in knocks them over")
+	_check(battle.morning_wait > 0.0, "but not every time")
+
+
+func _test_lesson() -> void:
+	var battle: Battle = _with("BASIL")
+	var enemy: Battle.Enemy = _add_enemy(battle, Vector2(60, 0))
+	battle._strike(battle.players[0], 1.0, 0.0)
+	var plain: float = 1000.0 - enemy.health
+	battle.damage_player(battle.players[0], 5.0)
+	battle._strike(battle.players[0], 1.0, 0.0)
+	_check(is_equal_approx(1000.0 - enemy.health, plain * 3.0), "the hit after a mistake does double")
+	battle._strike(battle.players[0], 1.0, 0.0)
+	_check(is_equal_approx(1000.0 - enemy.health, plain * 4.0), "only the next one")
+
+
+func _test_scapegoat() -> void:
+	var battle: Battle = _with("PIP")
+	var enemy: Battle.Enemy = _add_enemy(battle, Vector2(300, 0))
+	var friend: Battle.Enemy = _add_enemy(battle, Vector2(330, 0))
+	enemy.lunge_time = 0.01
+	enemy.lunge_direction = 1.0
+	battle._update_lunge(enemy, 0.02)
+	_check(friend.health == 980.0 and enemy.health == 1000.0, "whoever misses hits a friend")
+	enemy.position = battle.players[0].position + Vector2(20, 0)
+	friend.position = enemy.position + Vector2(20, 0)
+	enemy.lunge_time = 0.1
+	battle._update_lunge(enemy, 0.02)
+	_check(friend.health == 980.0 and battle.health[0] < 100.0, "but not if it hits you")
+
+
+func _test_interest() -> void:
+	var battle: Battle = _with("OTIS")
+	_add_enemy(battle, Vector2(60, 0))
+	battle.players[0].streak = 8
+	battle._strike(battle.players[0], 1.0, 0.0)
+	_check(battle.coins == 0, "nine hits pay nothing")
+	battle._strike(battle.players[0], 1.0, 0.0)
+	_check(battle.coins == 2, "ten in a row do")
+
+
+func _test_fear() -> void:
+	var battle: Battle = _with("MABEL")
+	var enemy: Battle.Enemy = _add_enemy(battle, Vector2(60, 0))
+	var next: Battle.Enemy = _add_enemy(battle, Vector2(200, 0))
+	next.arrived = true
+	enemy.health = 0.0
+	battle._clear_defeated()
+	_check(next.frozen_time > 1.0, "the next one is too scared to move")
+
+
+func _test_lantern() -> void:
+	var battle: Battle = _with("JUNIPER")
+	var enemy: Battle.Enemy = _add_enemy(battle, Vector2(60, 0))
+	battle._strike(battle.players[0], 1.0, 0.0)
+	var plain: float = 1000.0 - enemy.health
+	battle.health[0] = 50.0
+	battle.lantern_wait = battle.party("lantern")
+	battle.freeze_time = 0.0
+	battle.update(0.5)
+	_check(battle.lantern_time > 0.0, "Juniper hands over the lantern")
+	battle.update(0.5)
+	_check(battle.health[0] > 51.5, "which heals")
+	enemy.position = battle.players[0].position + Vector2(60, 0)
+	var before: float = enemy.health
+	battle._strike(battle.players[0], 1.0, 0.0)
+	_check(is_equal_approx(before - enemy.health, plain * Battle.LANTERN_POWER), "and hits harder")
 
 
 func _test_blame() -> void:

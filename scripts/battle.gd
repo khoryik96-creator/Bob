@@ -90,6 +90,18 @@ const TIED_TIME: float = 2.5
 const STRUGGLE: float = 0.35
 const SHOUT_TIME: float = 2.2
 const HONK_REACH: float = 90.0
+## For what the team does by itself. How often and how much is in creatures.gd.
+const SLEEP_TIME: float = 2.5
+const LANTERN_TIME: float = 4.0
+const LANTERN_HEAL: float = 4.0
+const LANTERN_POWER: float = 1.5
+const MORNING_RANGE: Vector2 = Vector2(120, 60)
+const MORNING_DAMAGE: float = 6.0
+const ALARM_HEALTH: float = 0.35
+const ALARM_RANGE: float = 300.0
+const FEAR_RANGE: float = 320.0
+const STREAK_PAYS: int = 10
+const FETCH_SPEED: float = 520.0
 ## How often each kind of enemy can be robbed.
 const POCKETS: Array[int] = [1, 3, 8, 1, 1]
 const HONK_KNOCKBACK: float = 620.0
@@ -256,6 +268,8 @@ class Player:
 	var dodge_time: float = 0.0
 	var dodge_wait: float = 0.0
 	var invulnerable_time: float = 0.0
+	## The next hit does more, because of the last mistake.
+	var has_learned: bool = false
 	var swing_time: float = 0.0
 	## How far the last swing reached, behind and in front.
 	var swing: Vector2 = Vector2(ATTACK_BEHIND, ATTACK_REACH)
@@ -330,6 +344,14 @@ var songs: int = 0
 ## Hits on the team, which Cinnabar counts. And whether Aldric has caught somebody yet.
 var hits_taken: int = 0
 var has_caught: bool = false
+var combos_done: int = 0
+## Seconds until the team can do these again.
+var alarm_wait: float = 0.0
+var morning_wait: float = 0.0
+## Seconds since the last yawn and the last lantern, and how long somebody still holds it.
+var yawn_wait: float = 0.0
+var lantern_wait: float = 0.0
+var lantern_time: float = 0.0
 var sentences: int = 0
 var beaten: int = 0
 var swaps: int = 0
@@ -458,10 +480,6 @@ func party(name: String) -> float:
 
 func _perk(name: String) -> float:
 	return float(perks.get(name, 0.0))
-
-
-func swap_cooldown() -> float:
-	return SWAP_COOLDOWN * (1.0 - party("awake"))
 
 
 ## Adds a player, who takes over a free fighter. Returns false if there is no room.
@@ -624,7 +642,7 @@ func update(delta: float) -> void:
 	if mode == Mode.ARENA:
 		_update_arena(delta)
 		return
-	_rest(delta)
+	_update_party(delta)
 	_update_revives(delta)
 	_update_camera(delta)
 
@@ -705,9 +723,9 @@ func _heal(index: int, amount: float) -> void:
 		health[index] = maxf(health[index], minf(health_of(index), health[index] + amount))
 
 
-## Charms, the fighter's own gift, what the team gives them, and how good they have become.
+## Charms, the fighter's own gift, and how good they have become, together.
 func _more(index: int, name: String) -> float:
-	var more: float = _perk(name) + _gift(index, name) + party(name)
+	var more: float = _perk(name) + _gift(index, name)
 	if name == "damage":
 		more += Creatures.LEVEL_DAMAGE * (_level(index) - 1) + LEVEL_POWER * growth
 	elif name == "speed":
@@ -715,12 +733,107 @@ func _more(index: int, name: String) -> float:
 	return more
 
 
-## Mochi heals whoever is waiting. Juniper heals everybody, all the time.
-func _rest(delta: float) -> void:
-	var nap: float = party("nap") * delta
-	var light: float = party("light") * delta
-	for i: int in team.size():
-		_heal(i, light + (nap if _is_free(i) else 0.0))
+## What the team does by itself, every now and then. Nothing happens between gangs.
+func _update_party(delta: float) -> void:
+	alarm_wait = maxf(0.0, alarm_wait - delta)
+	morning_wait = maxf(0.0, morning_wait - delta)
+	lantern_time = maxf(0.0, lantern_time - delta)
+	if lantern_time > 0.0:
+		for player: Player in players:
+			_heal(player.active, LANTERN_HEAL * delta)
+	if party("fetch") > 0.0:
+		for pickup: Pickup in pickups:
+			_fetch(pickup, delta)
+	var awake: Array[Enemy] = enemies.filter(_can_be_scared)
+	if party("yawn") > 0.0 and not awake.is_empty():
+		yawn_wait += delta
+		if yawn_wait >= party("yawn"):
+			yawn_wait = 0.0
+			_stop_still(awake[rng.randi_range(0, awake.size() - 1)], SLEEP_TIME, "Zzz")
+	if party("lantern") > 0.0 and not enemies.is_empty():
+		lantern_wait += delta
+		if lantern_wait >= party("lantern"):
+			lantern_wait = 0.0
+			lantern_time = LANTERN_TIME
+			_add_popup(players[0].position - Vector2(0, 60), "Hold this for a minute")
+
+
+## Biscuit brings it to whoever is nearest. Food only goes to somebody who is hurt.
+func _fetch(pickup: Pickup, delta: float) -> void:
+	var nearest: Player = null
+	for player: Player in players:
+		if player.down or pickup.loot == Loot.FOOD and health[player.active] >= health_of(player.active):
+			continue
+		if nearest == null or pickup.position.distance_to(player.position) < pickup.position.distance_to(nearest.position):
+			nearest = player
+	if nearest != null:
+		pickup.position = pickup.position.move_toward(nearest.position, FETCH_SPEED * delta)
+
+
+## Small, on the screen, and not frozen yet.
+func _can_be_scared(enemy: Enemy) -> bool:
+	return not _is_big(enemy) and enemy.arrived and not enemy.waiting and enemy.can_be_hit() and enemy.frozen_time <= 0.0
+
+
+func _stop_still(enemy: Enemy, time: float, text: String) -> void:
+	enemy.frozen_time = time
+	enemy.windup_time = 0.0
+	enemy.lunge_time = 0.0
+	_add_popup(enemy.position - Vector2(0, 30), text)
+
+
+## Ah Fook says it. Whoever swaps in knocks over the small ones and hurts the rest.
+func _say_good_morning(player: Player) -> void:
+	if party("morning") <= 0.0 or morning_wait > 0.0:
+		return
+	for enemy: Enemy in enemies:
+		var gap: Vector2 = (enemy.position - player.position).abs()
+		if enemy.waiting or not enemy.can_be_hit() or gap.x > MORNING_RANGE.x or gap.y > MORNING_RANGE.y:
+			continue
+		if morning_wait <= 0.0:
+			morning_wait = party("morning")
+			_add_popup(player.position - Vector2(0, 60), "Good morning!")
+		_damage_enemy(enemy, MORNING_DAMAGE, team[player.active])
+		if not _is_big(enemy):
+			_throw(enemy, player, FINISHER_LIFT)
+
+
+## Dumpling honks when somebody is nearly down.
+func _raise_alarm(player: Player) -> void:
+	if party("alarm") <= 0.0 or alarm_wait > 0.0 or health[player.active] > health_of(player.active) * ALARM_HEALTH:
+		return
+	alarm_wait = party("alarm")
+	_add_popup(player.position - Vector2(0, 60), "HONK!")
+	for enemy: Enemy in enemies:
+		if not _is_big(enemy) and enemy.position.distance_to(player.position) < ALARM_RANGE:
+			enemy.windup_time = 0.0
+			enemy.lunge_time = 0.0
+			_knock_back(enemy, player, HONK_KNOCKBACK)
+
+
+## With Pip around, an enemy that misses hits whoever stands next to it.
+func _hit_a_friend(enemy: Enemy) -> void:
+	if party("scapegoat") <= 0.0 or _is_big(enemy):
+		return
+	for other: Enemy in enemies:
+		var gap: Vector2 = (enemy.position - other.position).abs()
+		if other != enemy and other.can_be_hit() and not other.waiting and gap.x <= ENEMY_REACH * 1.5 and gap.y <= ENEMY_DEPTH * 1.5:
+			_damage_enemy(other, party("scapegoat"), -1)
+			_add_popup(other.position - Vector2(0, 60), "It wasn’t Pip")
+			return
+
+
+## Mabel doesn't even have to do anything.
+func _scare_the_next(fallen: Enemy) -> void:
+	if party("fear") <= 0.0:
+		return
+	var next: Enemy = null
+	for enemy: Enemy in enemies.filter(_can_be_scared):
+		var far: float = enemy.position.distance_to(fallen.position)
+		if far < FEAR_RANGE and (next == null or far < next.position.distance_to(fallen.position)):
+			next = enemy
+	if next != null:
+		_stop_still(next, party("fear"), "Eek!")
 
 
 func _update_dangers(delta: float) -> void:
@@ -758,7 +871,7 @@ func _land(danger: Danger) -> void:
 			_damage_enemy(danger.source, returned, team[player.active])
 			player.invulnerable_time = HURT_INVULNERABLE
 			continue
-		damage_player(player, danger.damage * (1.0 - party("catching")), danger.source)
+		damage_player(player, danger.damage, danger.source)
 		if danger.ties and not player.down:
 			player.tied_time = TIED_TIME
 			player.heavy_time = 0.0
@@ -955,6 +1068,10 @@ func _strike(player: Player, power: float, lift: float) -> int:
 	var bonus_power: float = 1.0 if mode == Mode.ARENA else float(bonus["attack_power"][affinity])
 	var damage: float = ATTACK_DAMAGE * power * bonus_power * (1.0 + _more(player.active, "damage"))
 	damage *= 1.0 + _gift(player.active, "fee") * mini(player.streak, MAX_FEE)
+	if lantern_time > 0.0:
+		damage *= LANTERN_POWER
+	if player.has_learned:
+		damage *= 1.0 + party("lesson")
 	var is_heavy: bool = lift >= HEAVY_LIFT
 	if is_heavy:
 		damage *= 1.0 + _gift(player.active, "bite")
@@ -982,9 +1099,14 @@ func _strike(player: Player, power: float, lift: float) -> int:
 			_add_popup(enemy.position, "Clank")
 			continue
 		player.streak += 1
+		if party("interest") > 0.0 and player.streak % STREAK_PAYS == 0:
+			coins += int(party("interest"))
+			_add_popup(player.position - Vector2(0, 60), "+%d crowns" % int(party("interest")))
 		_hit(enemy, player, damage, lift)
 		if is_heavy:
 			_hit_heavily(enemy, player)
+	if hits > 0:
+		player.has_learned = false
 	if is_heavy and hits > 0:
 		_heal(player.active, _gift(player.active, "rest"))
 		if _gift(player.active, "flash") > 0.0:
@@ -1073,9 +1195,10 @@ func _swap(player: Player, index: int) -> bool:
 		return false
 	player.queued_swap = -1
 	player.active = index
-	player.swap_wait = swap_cooldown()
+	player.swap_wait = SWAP_COOLDOWN
 	swaps += 1
 	_confuse()
+	_say_good_morning(player)
 	if player.heavy_time <= 0.0:
 		player.attack_wait = minf(player.attack_wait, SWAP_ATTACK_DELAY)
 	return true
@@ -1101,6 +1224,10 @@ func damage_player(player: Player, amount: float, source: Enemy = null) -> void:
 	player.heavy_time = 0.0
 	player.invulnerable_time = maxf(player.invulnerable_time, HURT_INVULNERABLE)
 	if health[player.active] > 0.0:
+		_raise_alarm(player)
+		if party("lesson") > 0.0 and not player.has_learned:
+			player.has_learned = true
+			_add_popup(player.position - Vector2(0, 60), "Never again")
 		return
 	var caught: float = party("catch")
 	if caught > 0.0 and not has_caught:
@@ -1168,7 +1295,12 @@ func _hit(enemy: Enemy, by: Player, damage: float, lift: float) -> void:
 		var cooldown: float = Rules.COMBO_COOLDOWN
 		if combo == str(bonus["fast_combo"]):
 			cooldown *= 0.5
-		combo_cooldowns[combo] = cooldown * (1.0 - party("tempo"))
+		combos_done += 1
+		var encore: int = int(party("encore"))
+		if encore > 0 and combos_done % encore == 0:
+			cooldown = 0.0
+			_add_popup(by.position - Vector2(0, 60), "Encore!")
+		combo_cooldowns[combo] = cooldown
 		_apply_combo(combo, enemy, by)
 	else:
 		enemy.mark = affinity
@@ -1387,7 +1519,7 @@ func windup_of(enemy: Enemy) -> float:
 	if enemy.slams:
 		return SLAM_WINDUP
 	if enemy.kind != Kind.BOSS or enemy.move == "charge":
-		return ENEMY_WINDUP * (1.0 + party("warning"))
+		return ENEMY_WINDUP
 	return SPEAK_TIME[tier] if enemy.move == "speak" else BOSS_WINDUP
 
 
@@ -1510,6 +1642,7 @@ func _approach(enemy: Enemy, target: Player, delta: float) -> void:
 func _update_lunge(enemy: Enemy, delta: float) -> void:
 	_move_enemy(enemy, Vector2(enemy.lunge_direction * ENEMY_LUNGE_SPEED * minf(delta, enemy.lunge_time), 0.0))
 	enemy.lunge_time -= delta
+	var has_hit: bool = false
 	for player: Player in players:
 		if enemy.lunge_time <= 0.0 or not _touches(enemy, player) or player.invulnerable_time > 0.0:
 			continue
@@ -1517,10 +1650,13 @@ func _update_lunge(enemy: Enemy, delta: float) -> void:
 		# Steam Veil makes half of the attacks miss.
 		if veil_time <= 0.0 or rng.randf() >= 0.5:
 			damage_player(player, [ENEMY_DAMAGE, BRUTE_DAMAGE, BOSS_DAMAGE, ENEMY_DAMAGE, ENEMY_DAMAGE][enemy.kind] * TIER_DAMAGE[tier], enemy)
+			has_hit = true
 		else:
 			_add_popup(player.position, "Miss")
 	if enemy.lunge_time <= 0.0:
 		enemy.attack_wait = ENEMY_ATTACK_COOLDOWN
+		if not has_hit:
+			_hit_a_friend(enemy)
 
 
 func _touches(enemy: Enemy, player: Player) -> bool:
@@ -1544,6 +1680,7 @@ func _clear_defeated() -> void:
 		if enemy.health <= 0.0 and not enemy.is_airborne():
 			_drop_loot(enemy)
 			enemies.remove_at(i)
+			_scare_the_next(enemy)
 			beaten += 1
 			_grow()
 	if enemies.is_empty():

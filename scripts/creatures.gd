@@ -13,44 +13,44 @@ const LEVEL_PRICE: int = 30
 ## Both are explained in docs/guide.md.
 const ALL: Dictionary = {
 	"BISCUIT": {
-		"name": "Muddy Biscuit", "affinity": Rules.Affinity.EMBER, "rarity": 0, "gifts": {"charge": 110.0}, "party": {"speed": 0.12},
-		"text": "His heavy attack is a run-up, right through them.", "party_text": "Everybody runs faster.",
+		"name": "Muddy Biscuit", "affinity": Rules.Affinity.EMBER, "rarity": 0, "gifts": {"charge": 110.0, "speed": 0.1}, "party": {"fetch": 1.0},
+		"text": "His heavy attack is a run-up, right through them.", "party_text": "He fetches. Crowns and food come to you.",
 	},
 	"MOCHI": {
-		"name": "Sleepy Mochi", "affinity": Rules.Affinity.TIDE, "rarity": 0, "gifts": {"rest": 6.0}, "party": {"nap": 1.5},
-		"text": "Her heavy attack is a nap on top of them. It heals her.", "party_text": "Everybody who is waiting heals.",
+		"name": "Sleepy Mochi", "affinity": Rules.Affinity.TIDE, "rarity": 0, "gifts": {"rest": 6.0}, "party": {"yawn": 6.0},
+		"text": "Her heavy attack is a nap on top of them. It heals her.", "party_text": "Yawning is catching. Enemies keep falling asleep.",
 	},
 	"KIKI": {
-		"name": "Rainsong Kiki", "affinity": Rules.Affinity.TIDE, "rarity": 1, "gifts": {"song": 4.0}, "party": {"tempo": 0.25},
-		"text": "Her heavy attack is a song. It heals the team.", "party_text": "Combos are ready again sooner.",
+		"name": "Rainsong Kiki", "affinity": Rules.Affinity.TIDE, "rarity": 1, "gifts": {"song": 4.0}, "party": {"encore": 3.0},
+		"text": "Her heavy attack is a song. It heals the team.", "party_text": "Encore! Every third combo is ready again at once.",
 	},
 	"DUMPLING": {
-		"name": "Uneaten Dumpling", "affinity": Rules.Affinity.GALE, "rarity": 1, "gifts": {"honk": 1.0}, "party": {"warning": 0.2},
-		"text": "Her heavy attack is a honk. It blows everybody back.", "party_text": "Enemies take longer to attack.",
+		"name": "Uneaten Dumpling", "affinity": Rules.Affinity.GALE, "rarity": 1, "gifts": {"honk": 1.0}, "party": {"alarm": 10.0},
+		"text": "Her heavy attack is a honk. It blows everybody back.", "party_text": "If somebody’s in trouble, she honks them all away.",
 	},
 	"AH_FOOK": {
-		"name": "Stormwing Ah Fook", "affinity": Rules.Affinity.EMBER, "rarity": 2, "gifts": {"crow": 1.2}, "party": {"awake": 0.5},
-		"text": "His heavy attack is a crow. Everybody freezes.", "party_text": "Everybody swaps twice as often.",
+		"name": "Stormwing Ah Fook", "affinity": Rules.Affinity.EMBER, "rarity": 2, "gifts": {"crow": 1.2}, "party": {"morning": 4.0},
+		"text": "His heavy attack is a crow. Everybody freezes.", "party_text": "Good morning! Swap in, and they fall over.",
 	},
 	"BASIL": {
-		"name": "Held-Back Basil", "affinity": Rules.Affinity.BLOOM, "rarity": 0, "gifts": {"prickles": 18.0}, "party": {"guard": 0.1},
-		"text": "Whatever hits him regrets it.", "party_text": "Everybody takes less damage.",
+		"name": "Held-Back Basil", "affinity": Rules.Affinity.BLOOM, "rarity": 0, "gifts": {"prickles": 18.0}, "party": {"lesson": 1.0},
+		"text": "Whatever hits him regrets it.", "party_text": "Learn from mistakes. Get hit, then hit double.",
 	},
 	"PIP": {
-		"name": "Innocent Pip", "affinity": Rules.Affinity.GALE, "rarity": 1, "gifts": {"returns": 30.0}, "party": {"catching": 0.4},
-		"text": "Gives back whatever is thrown at him.", "party_text": "Thrown things hurt everybody less.",
+		"name": "Innocent Pip", "affinity": Rules.Affinity.GALE, "rarity": 1, "gifts": {"returns": 30.0}, "party": {"scapegoat": 20.0},
+		"text": "Gives back whatever is thrown at him.", "party_text": "Whoever misses hits a friend. It wasn’t Pip.",
 	},
 	"OTIS": {
-		"name": "Overdrawn Otis", "affinity": Rules.Affinity.TIDE, "rarity": 2, "gifts": {"fee": 0.05}, "party": {"crowns": 0.2},
-		"text": "Every hit costs more than the last, until he is hit.", "party_text": "The team earns more crowns.",
+		"name": "Overdrawn Otis", "affinity": Rules.Affinity.TIDE, "rarity": 2, "gifts": {"fee": 0.05}, "party": {"interest": 2.0},
+		"text": "Every hit costs more than the last, until he is hit.", "party_text": "Ten hits in a row, and you’re owed two crowns.",
 	},
 	"MABEL": {
-		"name": "Dangerous Mabel", "affinity": Rules.Affinity.EMBER, "rarity": 2, "gifts": {"bite": 1.2}, "party": {"damage": 0.1},
-		"text": "Her heavy attack is a crunch. Don’t look.", "party_text": "Everybody hits harder.",
+		"name": "Dangerous Mabel", "affinity": Rules.Affinity.EMBER, "rarity": 2, "gifts": {"bite": 1.2}, "party": {"fear": 1.3},
+		"text": "Her heavy attack is a crunch. Don’t look.", "party_text": "When one falls, the next is too scared to move.",
 	},
 	"JUNIPER": {
-		"name": "Last Lantern Juniper", "affinity": Rules.Affinity.BLOOM, "rarity": 3, "gifts": {"flash": 1.5}, "party": {"light": 1.0},
-		"text": "Her heavy attack is a flash. Half their attacks miss.", "party_text": "Everybody slowly heals, all the time.",
+		"name": "Last Lantern Juniper", "affinity": Rules.Affinity.BLOOM, "rarity": 3, "gifts": {"flash": 1.5}, "party": {"lantern": 12.0},
+		"text": "Her heavy attack is a flash. Half their attacks miss.", "party_text": "“Could you hold this?” It heals, and hits harder.",
 	},
 	"CINNABAR": {
 		"name": "Even Worse Cinnabar", "affinity": Rules.Affinity.EMBER, "rarity": 3, "gifts": {"steals": 2.0, "speed": 0.1}, "party": {"blame": 3.0},
@@ -58,7 +58,7 @@ const ALL: Dictionary = {
 	},
 	"ALDRIC": {
 		"name": "Off-Duty Aldric", "affinity": Rules.Affinity.GALE, "rarity": 3, "gifts": {"leap": 110.0, "guard": 0.2, "speed": -0.1}, "party": {"catch": 30.0},
-		"text": "His heavy attack is a leap. It hits all around him.", "party_text": "Once in every fight, he catches somebody who falls.",
+		"text": "His heavy attack is a leap. It hits all around him.", "party_text": "Once in a fight, he catches whoever falls.",
 	},
 }
 ## They can join the team once the story is over.
