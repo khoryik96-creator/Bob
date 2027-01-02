@@ -33,6 +33,9 @@ static func draw(on: Node2D, battle: Battle, story: Story) -> void:
 		_draw_street(on, battle)
 		if story != null and StoryView.is_cat_watching(battle):
 			_draw_cat(on)
+		if not battle.form.is_empty():
+			_draw_audience(on, battle)
+			_draw_cat(on)
 	on.draw_set_transform(shake - Vector2(battle.camera_x, 0))
 	for thing: Battle.Thing in battle.things:
 		_draw_thing(on, thing)
@@ -92,6 +95,20 @@ static func _draw_cat(on: Node2D) -> void:
 	on.draw_rect(Rect2(874, 222, 64, 62), Color(0.4, 0.27, 0.2))
 	on.draw_rect(Rect2(868, 258, 76, 12), Color(0.48, 0.33, 0.24))
 	Art.draw(on, "CINNABAR", Vector2(906, 262), CAT_HEIGHT, -1.0)
+
+
+## Everybody from the bakery who isn't fighting. They jump whenever somebody gets hit.
+static func _draw_audience(on: Node2D, battle: Battle) -> void:
+	var gap: float = minf(110.0, 800.0 / maxi(1, battle.audience.size()))
+	for i: int in battle.audience.size():
+		var id: String = battle.audience[i]
+		var size: Vector2 = Cast.zoomed(Cast.size(id)) * 0.75
+		var jump: float = absf(sin(Time.get_ticks_msec() / 110.0 + i)) * 10.0 if battle.hits_landed % 3 == i % 3 and battle.freeze_time > 0.0 else 0.0
+		var feet: Vector2 = Vector2(40.0 + gap * (i + 0.5) - 20.0, 276.0 - jump)
+		if picture_of(id) != "":
+			Art.draw(on, picture_of(id), feet, size.y, 1.0 if i * 2 < battle.audience.size() else -1.0)
+		else:
+			on.draw_rect(Rect2(feet - Vector2(size.x * 0.5, size.y), size), Cast.color(id).darkened(0.1))
 
 
 static func _draw_shadow(on: Node2D, at: Vector2, width: float, height: float) -> void:
@@ -177,7 +194,10 @@ static func _draw_player(on: Node2D, battle: Battle, player: Battle.Player) -> v
 			on.draw_rect(Rect2(feet - Vector2(size.x * 0.5 + 4.0, 10.0 + i * 10.0), Vector2(size.x + 8.0, 4)), Color(0.8, 0.65, 0.4))
 		_centred(on, feet - Vector2(0, size.y + 24.0), "Hit J!", 18, Color.WHITE)
 	elif battle.players.size() > 1:
-		_centred(on, feet - Vector2(0, size.y + 8.0), "P%d" % (battle.players.find(player) + 1), 16, Color.WHITE)
+		if battle.form.is_empty():
+			_centred(on, feet - Vector2(0, size.y + 8.0), "P%d" % (battle.players.find(player) + 1), 16, Color.WHITE)
+		else:
+			_centred(on, feet - Vector2(0, size.y + 8.0), ["Red", "Blue"][battle.players.find(player)], 16, [Color(1.0, 0.5, 0.45), Color(0.6, 0.8, 1.0)][battle.players.find(player)])
 
 
 ## Everybody fights in a cheap moustache, except in the story.
@@ -199,7 +219,9 @@ static func _draw_fighter_art(on: Node2D, player: Battle.Player, picture: String
 	elif player.swing_time > 0.0:
 		lean = 0.45
 		feet.x += player.face * 10.0
-	elif player.is_airborne():
+	elif player.chilli_time > 0.0:
+		color = Color(1.6, 1.0, 0.7)
+	if player.is_airborne() and lean == 0.0:
 		lean = clampf(-player.rise / Battle.JUMP_SPEED, -1.0, 1.0) * 0.25
 		walked = 0.0
 	Art.draw(on, picture, feet, tall, player.face, Color(color, alpha), lean, walked)
@@ -263,8 +285,11 @@ static func _draw_enemy(on: Node2D, battle: Battle, enemy: Battle.Enemy) -> void
 		# The affinity that the next combo starts with.
 		Art.draw_oval(on, enemy.position, Vector2(size.x + 18.0, 22), Rules.COLORS[enemy.mark], 4.0)
 	var walked: float = Art.walked(enemy, enemy.position) if lean == 0.0 else -1.0
-	var looks: String = Cast.picture(enemy.plan.get("looks", "KNIGHT"))
-	Art.draw(on, looks, feet, tall, enemy.face, fill, lean, walked, enemy.is_planted and not enemy.is_airborne())
+	var id: String = enemy.plan.get("looks", "KNIGHT")
+	if Cast.picture(id) == "":
+		_draw_body(on, feet, size, enemy.face, Cast.color(id) * fill, Color(1, 1, 1, 0.6))
+	else:
+		Art.draw(on, Cast.picture(id), feet, tall, enemy.face, fill, lean, walked, enemy.is_planted and not enemy.is_airborne())
 	if enemy.kind == Battle.Kind.SHIELD and not enemy.is_airborne() and enemy.down_time <= 0.0:
 		var side: float = feet.x + enemy.face * (size.x * 0.5 + 4.0)
 		on.draw_rect(Rect2(side - 5.0, feet.y - size.y, 10, size.y), Color(0.75, 0.78, 0.85))
@@ -314,7 +339,8 @@ static func _draw_hud(on: Node2D, battle: Battle, story: Story) -> void:
 	if battle.mode == Battle.Mode.ARENA:
 		var wins: PackedStringArray = PackedStringArray()
 		for who: int in battle.players.size():
-			wins.append("P%d: %d" % [who + 1, battle.players[who].wins])
+			var name: String = "P%d" % (who + 1) if battle.form.is_empty() else battle.names[who].capitalize()
+			wins.append("%s: %d" % [name, battle.players[who].wins])
 		_say(on, Vector2(690, 32), "Wins   " + "   ".join(wins), 16, Color.WHITE)
 	else:
 		_say(on, Vector2(780, 56), "Crowns: %d" % battle.coins, 18, Color.WHITE)
@@ -322,8 +348,8 @@ static func _draw_hud(on: Node2D, battle: Battle, story: Story) -> void:
 			_say(on, Vector2(400, 48), "LEVEL %d" % battle.growth, 34, WARNING_COLOR)
 		elif not battle.intro and not battle.fight.has("boss"):
 			_say(on, Vector2(780, 32), "Gang %d of %d" % [battle.gang, battle.gangs().size()], 18, Color.WHITE)
-	if story != null:
-		_say(on, Vector2(700, 82), story.enemy_name, 20, Color.WHITE)
+	_say(on, Vector2(700, 82), story.enemy_name if story != null else str(battle.fight.get("name", "")), 20, Color.WHITE)
+	_draw_snacks(on, battle)
 	var boss: Battle.Enemy = battle.boss()
 	if boss != null:
 		on.draw_rect(Rect2(230, 96, 500, 16), Color(0, 0, 0, 0.5))
@@ -341,6 +367,18 @@ static func _draw_hud(on: Node2D, battle: Battle, story: Story) -> void:
 	_draw_prompt(on, battle)
 
 
+## What each player would eat next, and how many are left.
+static func _draw_snacks(on: Node2D, battle: Battle) -> void:
+	for who: int in battle.players.size():
+		var id: String = battle.chosen_snack(who)
+		if id == "":
+			return
+		var text: String = "%s × %d" % [Battle.Goods.SNACKS[id]["name"], int(battle.pack[id])]
+		if battle.players.size() > 1:
+			text = "P%d: %s" % [who + 1, text]
+		_say(on, Vector2(20, 104 + who * 20), text, 16, Color(1, 1, 1, 0.5) if battle.snack_wait > 0.0 else Color(1.0, 0.85, 0.5))
+
+
 static func _draw_fighter(on: Node2D, battle: Battle, i: int) -> void:
 	var box: Rect2 = Rect2(20 + i * 160, 14, 150, 46)
 	var color: Color = Rules.COLORS[battle.team[i]]
@@ -353,7 +391,7 @@ static func _draw_fighter(on: Node2D, battle: Battle, i: int) -> void:
 	if who >= 0:
 		on.draw_rect(box, color, false, 2.0)
 		if battle.players.size() > 1:
-			_say(on, box.position + Vector2(120, 20), "P%d" % (who + 1), 16, Color.WHITE)
+			_say(on, box.position + Vector2(120, 20), "P%d" % (who + 1) if battle.form.is_empty() else "", 16, Color.WHITE)
 	var name: String = battle.names[i].capitalize() if i < battle.names.size() else Rules.NAMES[battle.team[i]]
 	_say(on, box.position + Vector2(8, 20), "%d  %s" % [i + 1, name], 17, Color.WHITE)
 	var width: float = 134.0 * battle.health[i] / battle.health_of(i)

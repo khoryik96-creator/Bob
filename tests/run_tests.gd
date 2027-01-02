@@ -2,15 +2,21 @@ extends SceneTree
 ## Run with: godot --headless --path . --script res://tests/run_tests.gd
 
 const Art = preload("res://scripts/art.gd")
+const Bakery = preload("res://scripts/bakery.gd")
+const BakeryView = preload("res://scripts/bakery_view.gd")
 const Battle = preload("res://scripts/battle.gd")
 const BattleView = preload("res://scripts/battle_view.gd")
 const Bot = preload("res://tests/bot.gd")
 const Rules = preload("res://scripts/combat_rules.gd")
 const Cast = preload("res://scripts/cast.gd")
+const Creatures = preload("res://scripts/creatures.gd")
+const FightNight = preload("res://scripts/fight_night.gd")
+const Goods = preload("res://scripts/goods.gd")
 const Main = preload("res://scripts/main.gd")
 const Menu = preload("res://scripts/menu.gd")
 const MenuView = preload("res://scripts/menu_view.gd")
 const Progress = preload("res://scripts/progress.gd")
+const Rival = preload("res://scripts/rival.gd")
 const Story = preload("res://scripts/story.gd")
 const StoryScript = preload("res://scripts/story_script.gd")
 const StoryView = preload("res://scripts/story_view.gd")
@@ -89,6 +95,16 @@ func _initialize() -> void:
 	_test_charms_by_themselves()
 	_test_where_charms_work()
 	_test_character_art()
+	_test_work()
+	_test_chain()
+	_test_upgrades()
+	_test_fight_night()
+	_test_crooked_night()
+	_test_inventory()
+	_test_bakery_people()
+	_test_bakery_visit()
+	_test_snacks()
+	_test_duels()
 	_test_tiers()
 	_test_boss_slam()
 	_test_boss_calls_help()
@@ -1016,10 +1032,14 @@ func _menu_on(place: String) -> Menu:
 	var menu: Menu = Menu.new(Progress.new())
 	menu.progress.finish("1_1")
 	menu.progress.crowns = 50
+	_select(menu, place)
+	return menu
+
+
+func _select(menu: Menu, place: String) -> void:
 	for i: int in menu.levels().size():
 		if menu.levels()[i]["id"] == place:
 			menu.selected = i
-	return menu
 
 
 func _test_shop_page() -> void:
@@ -1287,12 +1307,12 @@ func _test_where_charms_work() -> void:
 	intro.perks = {"tax": 1.0}
 	_check(intro.charm("tax") == 0.0, "or while learning")
 	var words: Battle = _wearing("tax", 1.0)
-	words._remark(Vector2.ZERO, "Ta-da!")
+	words.remark(Vector2.ZERO, "Ta-da!")
 	words._add_popup(Vector2(200, 0), "12")
 	_check(words.popups[0].time > words.popups[1].time, "jokes stay longer than numbers")
-	words._remark(Vector2(100, 0), "Ta-da!")
+	words.remark(Vector2(100, 0), "Ta-da!")
 	_check(words.popups.size() == 2, "nobody says the same thing at the same time")
-	words._remark(Vector2(100, 0), "Boing")
+	words.remark(Vector2(100, 0), "Boing")
 	_check(words.popups[2].position.y < words.popups[0].position.y, "and different things don't cover each other")
 	for i: int in 2:
 		words._add_popup(Vector2(100, 0), "+2 crowns")
@@ -1323,6 +1343,433 @@ func _test_character_art() -> void:
 	_check(Art.walked(who, Vector2(40, 50)) == 10.0 and Art.walked(who, Vector2(30, 50)) == 20.0, "walking to the left is walking, too")
 	_check(is_equal_approx(Art.walked(who, Vector2(33, 46)), 25.0), "and so is every diagonal")
 	_check(Cast.zoomed(Cast.size("ALL_THE_VOWS")).y > Cast.zoomed(Cast.size("THE_VOWS")).y, "all of them are bigger than some of them")
+
+
+## Somebody who isn't in the team, and Marta, who is always there.
+func _shop(ids: Array) -> Progress:
+	var progress: Progress = Progress.new()
+	for id: String in ids:
+		progress.join(id)
+	progress.team.assign([])
+	return progress
+
+
+func _test_work() -> void:
+	var progress: Progress = _shop([])
+	progress.work(60.0)
+	_check(progress.has("wood") == 1 and progress.has("flour") == 0, "sticks take a minute, and flour a little longer")
+	progress.work(30.0)
+	_check(progress.has("flour") == 1, "Marta does all the work")
+	progress.work(600.0)
+	_check(progress.has("bun") == 0 and progress.has("flour") == 5 and progress.has("wood") == 5, "nobody makes dough, so there is no bread, and the larder is full")
+	_check(progress.status_of("MARTA").begins_with("Waiting for Dough"), "and she says so")
+	_check(progress.has("crowns") > 0, "once there are enough sticks, Biscuit brings crowns")
+	progress.join("MOCHI")
+	progress.team.assign([])
+	_check(progress.status_of("MOCHI") == "Ready to start", "with flour, Mochi can sleep on something")
+	progress.work(60.0)
+	_check(progress.has("dough") == 1 and progress.has("flour") == 4, "one flour becomes one dough")
+	progress.work(95.0)
+	_check(progress.has("bun") == 1, "and with dough and wood, Marta bakes")
+	var team: Progress = _shop([])
+	team.team.assign(["BISCUIT"])
+	team.work(18.0)
+	_check(team.has("wood") == 0 and absf(float(team.jobs["BISCUIT"]["done"]) - 0.25) < 0.01, "whoever is in the team works half as much")
+	var lesson: Progress = _shop([])
+	lesson.levels["BISCUIT"] = 6
+	lesson.work(25.0)
+	_check(lesson.has("wood") == 1, "training makes them faster")
+
+
+func _test_chain() -> void:
+	var shop: Progress = _shop(["OTIS", "MABEL"])
+	shop.stock = {"bun": 3}
+	shop.work(5.0)
+	_check(shop.has("bun") == 3 and shop.status_of("OTIS") == "Waiting for a spare Jam Cake", "the first three buns are for the player")
+	shop.stock = {"bun": 4}
+	shop.work(5.0)
+	_check(shop.has("bun") == 3 and shop.jobs.has("MABEL") and not shop.jobs.has("OTIS"), "one is left over, and Mabel comes first")
+	shop.stock = {"bun": 4}
+	shop.work(5.0)
+	_check(shop.jobs.has("OTIS"), "the next one is for Otis")
+	shop.stock = {"wood": 9}
+	shop.jobs.erase("BISCUIT")
+	shop.work(90.0)
+	_check(shop.has("crowns") == 10 + 2, "who sells it")
+	shop.stock = {"bun": 4, "crowns": 60}
+	shop.jobs.clear()
+	shop.work(5.0)
+	_check(shop.jobs.has("MABEL") and not shop.jobs.has("OTIS"), "nobody sells anything while the till is full")
+	shop.work(120.0)
+	_check(shop.has("chilli") == 1, "and Mabel puts chillies in")
+	var pip: Progress = _shop(["PIP"])
+	pip.stock = {"dough": 1, "egg": 1, "wood": 2}
+	pip.work(90.0)
+	_check(pip.has("crowns") == 3 and pip.has("egg") == 1, "without a recipe, Pip only finds crowns")
+	pip.things["book"] = 1
+	pip.stock = {"dough": 2, "egg": 1, "wood": 2}
+	pip.work(5.0)
+	_check(pip.jobs["PIP"]["recipe"] == 0 and pip.has("egg") == 0, "the recipe book unlocks the cake")
+	var aldric: Progress = _shop(["ALDRIC"])
+	aldric.stock = {"wood": 3, "flour": 3, "dough": 0, "egg": 3}
+	aldric.work(90.0)
+	_check(aldric.has("dough") == 1, "Aldric gets whatever is missing")
+	var light: Progress = _shop(["JUNIPER"])
+	_check(is_equal_approx(light.work_speed("BISCUIT", light.recipe_of("BISCUIT")), 1.25), "with a light on, everybody is faster")
+	_check(light.status_of("JUNIPER") == "Everybody is 25% faster", "and it says so")
+	# Everybody together, for half an hour.
+	var all: Progress = _shop(Creatures.ALL.keys())
+	all.things["book"] = 1
+	for i: int in 30:
+		all.work(60.0)
+		all.collect()
+	_check(all.crowns > 60 and all.snacks.size() == Goods.SNACKS.size(), "together they make everything: %d crowns" % all.crowns)
+	for id: String in Goods.WORKERS:
+		for recipe: Dictionary in Goods.WORKERS[id]["recipes"]:
+			for goods: String in recipe["needs"]:
+				var is_made: bool = Goods.WORKERS.values().any(func(other: Dictionary) -> bool:
+					return other["recipes"].any(func(one: Dictionary) -> bool: return one["makes"] == goods))
+				_check(is_made, "somebody makes what %s needs: %s" % [id, goods])
+			_check(not recipe.has("with") or Goods.THINGS.has(recipe["with"]), "and what it takes is for sale")
+
+
+func _test_upgrades() -> void:
+	var shop: Progress = _shop(["MOCHI", "KIKI"])
+	var bake: Dictionary = Goods.WORKERS["MARTA"]["recipes"][0]
+	var speed: Callable = func(id: String, recipe: Dictionary) -> float: return shop.work_speed(id, recipe)
+	var before: Array[float] = [speed.call("MARTA", bake), speed.call("MOCHI", Goods.WORKERS["MOCHI"]["recipes"][0]), speed.call("KIKI", Goods.WORKERS["KIKI"]["recipes"][0])]
+	shop.things = {"oven": 1, "bed": 2, "piano": 3}
+	_check(is_equal_approx(speed.call("MARTA", bake), before[0] * 1.5), "a better oven bakes faster")
+	_check(is_equal_approx(speed.call("MOCHI", Goods.WORKERS["MOCHI"]["recipes"][0]), before[1] * 2.0), "a softer bed makes dough faster")
+	_check(is_equal_approx(speed.call("KIKI", Goods.WORKERS["KIKI"]["recipes"][0]), before[2] * 3.0), "and a piano sells faster")
+	_check(is_equal_approx(speed.call("MARTA", Goods.WORKERS["MARTA"]["recipes"][1]), 1.0), "but only what it is for")
+	shop.things = {"statue": 1}
+	_check(is_equal_approx(speed.call("BISCUIT", Goods.WORKERS["BISCUIT"]["recipes"][0]), 1.2), "everybody works faster while it is watching")
+	shop.things = {"sign": 3, "till": 1, "larder": 2, "pockets": 3}
+	shop.stock = {"bun": 10}
+	shop.work(5.0)
+	shop.work(90.0)
+	_check(shop.has("crowns") >= 16, "a new sign means higher prices")
+	_check(shop.room_for("crowns") == 120 and shop.room_for("wood") == 15 and shop.pocket_size() == 9, "and there is more room")
+	shop.things.clear()
+	shop.crowns = 1000
+	_check(shop.buy_thing("oven") and shop.buy_thing("oven") and shop.crowns == 400, "the next level costs more")
+	_check(not shop.buy_thing("oven") and shop.things["oven"] == 2, "nothing is free")
+	shop.crowns = 9999
+	shop.buy_thing("oven")
+	_check(shop.thing_price("oven") == 0 and not shop.buy_thing("oven"), "three levels, and then it is done")
+	_check(shop.buy_thing("ring") and not shop.buy_thing("ring"), "some things only come once")
+	for id: String in Goods.THINGS:
+		for level: int in Goods.THINGS[id]["amounts"].size():
+			_check(not Goods.thing_text(id, level + 1).contains("%d"), "everything says what it does: " + id)
+
+
+func _test_inventory() -> void:
+	var progress: Progress = Progress.new()
+	progress.stock = {"crowns": 12, "bun": 2, "wood": 3}
+	_check(progress.collect().size() == 2 and progress.crowns == 12 and progress.snacks == {"bun": 2}, "crowns and snacks go to the player")
+	_check(progress.has("crowns") == 0 and progress.has("wood") == 3, "the rest stays")
+	progress.stock["bun"] = 3
+	progress.collect()
+	_check(progress.snacks["bun"] == 3 and progress.has("bun") == 2 and progress.is_shelf_waiting(), "the pockets hold three")
+	progress.things["pockets"] = 1
+	progress.collect()
+	_check(progress.snacks["bun"] == 5, "bigger pockets hold more")
+	progress.jobs = {"MARTA": {"recipe": 1, "done": 0.5}}
+	var copy: Progress = Progress.new()
+	copy.read_text(progress.to_text())
+	_check(copy.snacks == progress.snacks and copy.things == progress.things and copy.stock == progress.stock and copy.jobs == progress.jobs, "the bakery is saved")
+	var odd: Progress = Progress.new()
+	odd.read_text('{"stock": {"crowns": 9999, "gold": 5, "bun": "x", "wood": -4}, "snacks": {"bun": 99, "pie": 1}, "things": {"pool": 1, "oven": 50}, "jobs": {"MABEL": {"recipe": 0, "done": 0.5}, "MARTA": {"recipe": 7, "done": 0.1}, "BISCUIT": 3}}')
+	_check(odd.stock == {"crowns": 60, "wood": 0} and odd.snacks == {"bun": 3} and odd.things == {"oven": 3} and odd.jobs.is_empty(), "a damaged save can't fill the till")
+
+
+func _test_bakery_people() -> void:
+	for id: String in Creatures.ALL:
+		_check(Goods.WORKERS.has(id) and Bakery.SPOTS.has(id) and Battle.Fights.DUELS.has(id) and FightNight.FORMS.has(id), "everybody has a job, a place and two fights: " + id)
+		_check(id == "BISCUIT" or Bakery.MISSING.has(id), "and is missed: " + id)
+	for id: String in Goods.WORKERS:
+		_check(Bakery.TALKS[id].size() >= 2, "everybody has something to say: " + id)
+		for talk: Array in Bakery.TALKS[id]:
+			for line: String in talk:
+				var who: String = line.get_slice(":", 0).replace(" ", "_")
+				_check(who in ["CINNABAR", id] or who == "NOT_CINNABAR" and id == "CINNABAR", "only the two of them talk: " + line)
+		var title: String = "%s. %s" % [BakeryView.name_of(id), Goods.WORKERS[id]["job"]]
+		_check(StoryView.split_lines(title, 680.0, 17).size() == 1, "it fits in one line: " + title)
+	for id: String in Goods.THINGS:
+		_check(Bakery.SPOTS.has(id), "there is room for it: " + id)
+	for id: String in Bakery.SPOTS:
+		var visit: Bakery = Bakery.new(Progress.new())
+		visit.position = Bakery.SPOTS[id]
+		visit.update(0.001, Vector2(0.01, 0))
+		_check(visit.near() == id, "nothing stands in the way of " + id)
+
+
+func _test_bakery_visit() -> void:
+	var main: Main = Main.new()
+	main.progress.finish("1_1")
+	main.open_map()
+	_select(main.menu, "bakery")
+	_key_press(main, KEY_J)
+	_check(main.bakery != null and not main.in_menu, "the bakery opens from the map")
+	var visit: Bakery = main.bakery
+	var start: float = visit.position.x
+	visit.update(0.5, Vector2.RIGHT)
+	_check(visit.position.x > start and visit.near() == "BISCUIT", "Cinnabar can walk around")
+	_key_press(main, KEY_J)
+	_check(visit.line().begins_with("BISCUIT:"), "people talk")
+	visit.update(0.5, Vector2.RIGHT)
+	_check(visit.near() == "BISCUIT", "nobody walks off in the middle")
+	_check(visit.challenge() == "", "or starts a fight")
+	for i: int in 3:
+		_key_press(main, KEY_J)
+	_check(not visit.is_talking(), "until they are done")
+	var first: String = Bakery.TALKS["BISCUIT"][0][0]
+	_key_press(main, KEY_J)
+	_check(visit.line() != first, "the next time they say something else")
+	visit.stop_talking()
+	_key_press(main, KEY_K)
+	_check(main.bakery == visit and visit.message != "", "there is no fight without somebody on your side")
+	visit.position = Bakery.SPOTS["MABEL"]
+	_key_press(main, KEY_J)
+	_check(visit.message == Bakery.MISSING["MABEL"] and visit.challenge() == "", "whoever hasn't joined isn't there yet")
+	visit.position = Bakery.SPOTS["piano"]
+	_key_press(main, KEY_J)
+	_check(main.progress.things.is_empty(), "no crowns, no piano")
+	main.progress.crowns = 410
+	_key_press(main, KEY_J)
+	_check(main.progress.things == {"piano": 1} and main.progress.crowns == 290, "things are for sale")
+	visit.sounds.clear()
+	_key_press(main, KEY_J)
+	_check(visit.sounds == ["tune"] and main.progress.things["piano"] == 1, "and then they do something")
+	_key_press(main, KEY_K)
+	_check(main.progress.things["piano"] == 2 and main.progress.crowns == 50, "the other button makes them better")
+	visit.position = Bakery.SPOTS["counter"]
+	main.progress.stock = {"crowns": 5}
+	_key_press(main, KEY_J)
+	_check(main.progress.crowns == 55, "the counter has the crowns")
+	_key_press(main, KEY_R)
+	_check(main.bakery == visit, "there is nothing to restart")
+	visit.position = Bakery.SPOTS["door"]
+	_key_press(main, KEY_J)
+	_check(main.bakery == null and main.in_menu, "the door leads back to the map")
+	main.progress.stock = {"crowns": 60}
+	main.open_map()
+	_check(main.menu.message != "", "the map says so when the till is full")
+	main.start_level("street_1")
+	main.progress.stock.clear()
+	main.progress.jobs.clear()
+	main._process(1.0)
+	_check(main.progress.jobs.has("BISCUIT"), "they work while you are out")
+	main.sounds.free()
+	main.free()
+
+
+func _test_snacks() -> void:
+	var battle: Battle = _fight("lower_wick", ["KIKI", "BASIL"])
+	battle.pack = {"bun": 1, "chilli": 2, "coffee": 1}
+	_check(battle.chosen_snack() == "bun" and not battle.eat() and battle.pack["bun"] == 1, "nobody eats if they aren't hungry")
+	battle.health[0] = 20.0
+	_check(battle.eat() and battle.health[0] == 20.0 + Battle.BUN_HEAL and battle.pack["bun"] == 0, "a bun heals, and is gone")
+	_check(battle.chosen_snack() == "chilli" and not battle.eat(), "one thing at a time")
+	battle.snack_wait = 0.0
+	var enemy: Battle.Enemy = _add_enemy(battle, Vector2(60, 0))
+	battle._strike(battle.players[0], 1.0, 0.0)
+	var plain: float = 1000.0 - enemy.health
+	_check(battle.eat(), "a chilli burns")
+	battle._strike(battle.players[0], 1.0, 0.0)
+	_check(is_equal_approx(1000.0 - enemy.health, plain * (1.0 + Battle.CHILLI_POWER)), "and hits harder")
+	battle.snack_wait = 0.0
+	_check(not battle.eat() and battle.pack["chilli"] == 1, "two at once would be a waste")
+	battle.next_snack()
+	_check(battle.chosen_snack() == "coffee" and not battle.eat(), "nobody needs coffee while everybody is awake")
+	battle.next_snack()
+	_check(battle.chosen_snack() == "chilli", "every press goes to one that is there")
+	battle.next_snack()
+	battle.health[1] = 0.0
+	_check(battle.eat() and battle.health[1] == 50.0, "coffee gets somebody up again")
+	_check(battle.chosen_snack() == "chilli", "an empty one is skipped")
+	battle.pack = {"bun": 1, "cake": 1}
+	battle.snack_wait = 0.0
+	battle.health.assign([100.0, 30.0])
+	battle.next_snack()
+	_check(battle.chosen_snack() == "cake" and battle.eat() and battle.health[1] == 30.0 + Battle.CAKE_HEAL, "a cake is for everybody")
+	battle.pack["cake"] = 1
+	battle.snack_wait = 0.0
+	battle.health.fill(100.0)
+	_check(not battle.eat() and battle.pack["cake"] == 1, "if anybody is hungry")
+	var two: Battle = _fight("lower_wick", ["KIKI", "BASIL"])
+	two.join()
+	two.players[1].down = true
+	two.health[1] = 0.0
+	two.pack = {"coffee": 1}
+	_check(not two.eat(1) and two.eat(0) and not two.players[1].down, "a friend can bring it")
+	var main: Main = Main.new()
+	main.progress.snacks = {"bun": 2}
+	main.start_level("street_1")
+	main.battle.health[0] = 10.0
+	_key_press(main, KEY_E)
+	_check(main.progress.snacks["bun"] == 1, "it comes out of the inventory")
+	main.start_level("arena")
+	_check(main.battle.chosen_snack() == "", "no snacks in the arena")
+	main.start_level("9_1")
+	main.start_story("fight aldric SOMEBODY\nANNA: Done.")
+	main._process(1.0 / 60.0)
+	_check(main.battle.chosen_snack() == "", "or in his own fights in the story")
+	main.sounds.free()
+	main.free()
+
+
+func _night(ids: Array) -> FightNight:
+	var progress: Progress = Progress.new()
+	for id: String in ids:
+		progress.join(id)
+	progress.crowns = 100
+	var night: FightNight = FightNight.new(progress)
+	night.red = progress.creatures.find(ids[0])
+	night.blue = progress.creatures.find(ids[1])
+	return night
+
+
+## How often red wins, out of this many.
+func _count_wins(night: FightNight, count: int) -> int:
+	var ids: Array[String] = night.fighters()
+	var wins: int = 0
+	for i: int in count:
+		var battle: Battle = Battle.new()
+		battle.prepare(Battle.Mode.ARENA)
+		battle.set_team(ids, night.progress.levels)
+		battle.join()
+		battle.wins_needed = FightNight.WINS
+		battle.form = night.forms()
+		battle.rng.seed = i + 1
+		var rivals: Array[Rival] = [
+			Rival.new(battle, 0, FightNight.FORMS[ids[0]]["habits"], i * 7 + 1), Rival.new(battle, 1, FightNight.FORMS[ids[1]]["habits"], i * 11 + 2),
+		]
+		for step: int in 60 * 120:
+			for rival: Rival in rivals:
+				rival.think(1.0 / 60.0)
+			battle.update(1.0 / 60.0)
+			if battle.champion >= 0:
+				break
+		_check(battle.champion >= 0, "every fight ends")
+		wins += int(battle.champion == 0)
+	return wins
+
+
+## What taking bets on this fight earns in the long run.
+func _average(night: FightNight) -> float:
+	return night.chance(0) * night.takings(0) + night.chance(1) * night.takings(1)
+
+
+func _test_fight_night() -> void:
+	var night: FightNight = _night(["MABEL", "KIKI"])
+	_check(night.chance(0) > 0.9 and night.odds(0) == FightNight.LOWEST_ODDS and night.odds(1) > 5.0, "nobody gets rich by betting on Mabel")
+	_check(_count_wins(night, 10) >= 8, "because she wins")
+	night.progress.levels["KIKI"] = 8
+	_check(night.chance(0) < 0.5, "unless somebody has been training")
+	night.progress.levels.clear()
+	night.role = FightNight.Role.BLUE
+	night.stake = 1
+	_check(night.start() and night.progress.crowns == 75, "the stake is gone at once")
+	_check(night.settle(0).contains("Mabel") and night.progress.crowns == 75, "and stays gone")
+	night.start()
+	night.settle(1)
+	_check(night.progress.crowns == 50 + roundi(25 * night.odds(1)), "but an outsider pays well")
+	night.progress.crowns = 5
+	_check(not night.start() and night.message != "" and night.progress.crowns == 5, "nobody lends Cinnabar money")
+	night.role = FightNight.Role.BOOKMAKER
+	_check(night.start(), "taking bets is free")
+	_check(night.crowd_on(0) > night.crowd_on(1) and night.takings(1) > night.takings(0), "everybody likes the favourite")
+	night.settle(1)
+	_check(night.progress.crowns == 5 + night.takings(1) and night.takings(1) > 0, "the bookmaker likes the outsider")
+	_check(_average(night) < 0.0, "but an unfair fight costs money in the end")
+	var close: FightNight = _night(["JUNIPER", "AH_FOOK"])
+	_check(_average(close) > 0.0, "and a good one always pays")
+	night.start()
+	night.settle(-1)
+	_check(night.settle(0) == "", "nobody gets paid twice")
+	night.row = FightNight.Row.BLUE
+	for i: int in 5:
+		night.steer(Vector2.ZERO)
+		night.steer(Vector2.RIGHT)
+		_check(night.red != night.blue, "nobody fights themselves")
+
+
+func _test_crooked_night() -> void:
+	var night: FightNight = _night(["OTIS", "BISCUIT"])
+	night.bribe = 1
+	_check(not night.start() and night.progress.crowns == 100, "it takes a chilli bun")
+	night.progress.snacks = {"chilli": 1}
+	var fair: float = night.odds(0)
+	_check(night.start() and night.progress.snacks["chilli"] == 0 and night.odds(0) == fair, "nobody notices anything")
+	_check(_count_wins(night, 12) >= 8, "but it helps")
+	var main: Main = Main.new()
+	main.progress.finish("1_1")
+	main.progress.join("MOCHI")
+	main.progress.things["ring"] = 1
+	main.progress.crowns = 30
+	main.open_bakery("ring")
+	_key_press(main, KEY_J)
+	_check(main.bakery.night != null, "the ring has a blackboard")
+	_key_press(main, KEY_L)
+	_check(main.bakery != null and main.bakery.night == null, "back only leaves the blackboard")
+	_key_press(main, KEY_J)
+	_key_press(main, KEY_ENTER)
+	_key_press(main, KEY_J)
+	_check(main.rivals.size() == 2 and main.battle.mode == Battle.Mode.ARENA and main.battle.names == ["BISCUIT", "MOCHI"], "then two of them fight")
+	_check(main.progress.crowns == 20 and main.battle.audience == ["MARTA"], "and everybody else watches")
+	_key_press(main, KEY_K)
+	_key_press(main, KEY_R)
+	_check(main.battle.players[0].heavy_time == 0.0 and main.rivals.size() == 2, "nobody else can join in")
+	main.battle.champion = 0
+	main.battle.cleared = true
+	_run_main(main, Main.RESULT_WAIT + 0.2)
+	_check(main.rivals.is_empty() and main.progress.crowns == 20 + roundi(10 * main.night.odds(0)), "the winner pays")
+	_key_press(main, KEY_J)
+	_check(main.bakery != null and main.bakery.near() == "ring" and main.bakery.message.contains("Biscuit"), "and it is back to the ring")
+	_key_press(main, KEY_J)
+	_key_press(main, KEY_J)
+	var left: int = main.progress.crowns
+	_key_press(main, KEY_TAB)
+	_key_press(main, KEY_TAB)
+	_check(main.bakery != null and main.progress.crowns == left and main.rivals.is_empty(), "leaving early costs the stake")
+	main.start_level("street_1")
+	_check(main.battle.players.size() == 2 and main.battle.form.is_empty(), "the next fight is a normal one")
+	main.sounds.free()
+	main.free()
+
+
+func _test_duels() -> void:
+	var main: Main = Main.new()
+	main.progress.finish("1_1")
+	main.progress.join("MOCHI")
+	main.open_bakery("MOCHI")
+	_check(main.bakery.near() == "MOCHI", "a visit can start next to somebody")
+	_key_press(main, KEY_K)
+	_check(main.level == "duel_MOCHI" and main.battle.names == ["BISCUIT"], "nobody fights on both sides")
+	_walk_to_gang(main.battle)
+	_check(main.battle.boss().plan["looks"] == "MOCHI" and main.battle.enemies.size() == 1, "it is one friend, alone")
+	main.battle.boss().health = 0.0
+	_run_main(main, Main.RESULT_WAIT + 0.5)
+	_check(main.progress.beaten["duel_MOCHI"] == 1 and main.progress.crowns == Battle.Fights.DUEL_COINS + Main.DUEL_PRIZES[0], "the first win pays a prize")
+	_key_press(main, KEY_J)
+	_check(main.bakery != null and main.bakery.near() == "MOCHI" and main.bakery.message.contains("Mochi"), "then it is back to the bakery")
+	_key_press(main, KEY_K)
+	_check(main.tier == 1, "the next time they try harder")
+	main.open_map()
+	main.progress.beaten["duel_MOCHI"] = 3
+	main.progress.crowns = 0
+	main.open_bakery("MOCHI")
+	_key_press(main, KEY_K)
+	_walk_to_gang(main.battle)
+	main.battle.boss().health = 0.0
+	_run_main(main, Main.RESULT_WAIT + 0.5)
+	_check(main.tier == 2 and main.progress.crowns == Battle.Fights.DUEL_COINS * 4, "but the prize only comes once")
+	main.progress.team.assign(["MOCHI"])
+	_check(main.progress.team_against("MOCHI") == ["BISCUIT"], "somebody else helps if that leaves nobody")
+	main.sounds.free()
+	main.free()
 
 
 func _test_tiers() -> void:
@@ -1612,7 +2059,7 @@ func _test_arena_needs_a_friend() -> void:
 	var main: Main = Main.new()
 	main.progress.finish("1_1")
 	main.open_map()
-	main.menu.selected = 5
+	_select(main.menu, "arena")
 	_key_press(main, KEY_J)
 	_check(main.in_menu and main.menu.message != "", "nobody can fight alone in the arena")
 	_key_press(main, KEY_ENTER)

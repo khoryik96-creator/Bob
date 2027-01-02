@@ -10,6 +10,8 @@ extends RefCounted
 ##   tie     throws ropes, which hold you until you struggle free
 ##   things  heavy things or chairs to lure it with
 ##   help    small knights it calls at half health
+##   looks   somebody from cast.gd, instead of a giant knight, and "zoom" is how big
+##   coins   what it leaves behind, if it isn't the usual amount
 
 const ALL: Dictionary = {
 	"lower_wick": {"gangs": "ggg gggg gggb", "sky": "#6f8fae", "ground": "#8a7a56"},
@@ -93,14 +95,42 @@ const ALL: Dictionary = {
 }
 
 
+## A friendly fight against somebody from the bakery. The last line is for whoever wins it.
+const DUELS: Dictionary = {
+	"BISCUIT": {"health": 450.0, "moves": ["charge"], "say": ["WOOF!", "WOOF WOOF!"], "won": "Biscuit brings you a stick. He thinks it’s a game."},
+	"MOCHI": {"health": 600.0, "moves": ["slam"], "say": ["(YAWNS)", "(FALLS OVER)"], "won": "Mochi slept through most of it."},
+	"KIKI": {"health": 500.0, "moves": ["throw", "throw", "slam"], "say": ["LAAAA!", "SECOND VERSE!", "AND THE BIG FINISH!"], "won": "Kiki takes a bow. Nobody asked her to."},
+	"DUMPLING": {"health": 650.0, "moves": ["slam", "charge"], "say": ["HONK.", "HONK!"], "won": "Dumpling lets go of your leg."},
+	"AH_FOOK": {"health": 550.0, "moves": ["charge", "charge", "throw"], "say": ["GOOD MORNING!", "WAKE UP!", "COFFEE!"], "won": "Ah Fook says you’re finally awake."},
+	"BASIL": {"health": 600.0, "moves": ["throw", "charge"], "say": ["SORRY!", "I’M SO SORRY!"], "won": "Basil apologises for hurting you. Then he apologises for losing."},
+	"PIP": {"health": 550.0, "moves": ["throw", "charge"], "say": ["IT WASN’T ME!", "THAT WASN’T ME EITHER!"], "won": "Pip says somebody else lost."},
+	"OTIS": {"health": 650.0, "moves": ["throw"], "say": ["THAT’S ONE CROWN.", "THAT’S TWO.", "THAT’S FOUR."], "won": "Otis sends you a bill for the fight."},
+	"MABEL": {"health": 900.0, "moves": ["charge", "charge", "slam"], "say": ["..."], "won": "Mabel looks at you. You say sorry."},
+	"JUNIPER": {"health": 850.0, "moves": ["throw", "slam"], "say": ["COULD YOU HOLD THIS?", "AND THIS?"], "won": "Juniper breathes on you. Everything stops hurting."},
+	"CINNABAR": {"health": 950.0, "moves": ["throw", "charge", "slam"], "say": ["I’M NOT CINNABAR.", "NEVER MET THE CAT.", "LOVELY CAT, THOUGH."], "won": "The moustache falls off. Everybody looks away politely."},
+	"ALDRIC": {"health": 1100.0, "moves": ["slam", "charge"], "say": ["MIND YOUR HEAD!", "ARE YOU ALL RIGHT?", "WELL DONE!"], "won": "Aldric claps. He means it."},
+}
+const DUEL_COINS: int = 8
+
+
+## Any fight, by its id. Fights against friends are called "duel_" and their name.
+static func info(id: String) -> Dictionary:
+	if not id.begins_with("duel_"):
+		return ALL[id]
+	var who: String = id.trim_prefix("duel_")
+	var boss: Dictionary = DUELS[who].duplicate()
+	boss.merge({"looks": "CINNABAR_DISGUISE" if who == "CINNABAR" else who, "zoom": 2.0, "help": 0, "coins": DUEL_COINS})
+	return {"sky": "#6a4a3a", "ground": "#8a6a4a", "name": who.replace("_", " "), "boss": boss}
+
+
 ## The gangs as battle.gd wants them, 700 apart.
 static func gangs(id: String) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
-	for word: String in str(ALL[id].get("gangs", "")).split(" ", false):
+	for word: String in str(info(id).get("gangs", "")).split(" ", false):
 		found.append({
 			"at": 150.0 + 700.0 * found.size(), "grunts": word.count("g"), "brutes": word.count("b"),
 			"throwers": word.count("t"), "shields": word.count("s"),
 		})
-	if ALL[id].has("boss"):
+	if info(id).has("boss"):
 		found.append({"at": 150.0, "grunts": 0, "brutes": 0, "bosses": 1})
 	return found

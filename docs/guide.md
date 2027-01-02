@@ -15,6 +15,8 @@ A side-on 2D brawler prototype in Godot 4.8 (GDScript). Whoever has no picture y
 | Jump | Space | Slash or numpad 0 | A |
 | Dodge | L or Shift | M or numpad 3 | B |
 | Swap fighter | 1 to 4 | N or numpad + | Shoulder buttons |
+| Eat a snack | E | B or numpad 5 | D-pad up |
+| Next snack | Q | V or numpad 4 | D-pad left or right |
 | Join in | Enter | Enter | Start |
 | Restart | R | R | Back |
 | Pause | Esc or P | Esc or P | Start, once you have joined |
@@ -31,6 +33,7 @@ Left and right change the chapter. There are ten, and each one opens when the on
 | The scenes | The story. Play them again whenever you like. |
 | The Streets | The gangs of that town, for crowns. |
 | The boss | Both halves of that town's boss. Every win drops a charm. |
+| The Bakery | Visit everybody who has joined. See below. |
 | The Arena | Players fight each other. Needs two or more. |
 | The Shop | Spend crowns on charms. |
 | The Team | Pick four creatures, and train them with crowns. |
@@ -65,6 +68,86 @@ Everybody has a special skill, which works while you play them, and something th
 Biscuit and Cinnabar also run a little faster, and Aldric is slower but tougher. Fights that bring their own team, such as Aldric's, keep their own powers.
 
 The numbers are in `scripts/creatures.gd`. With more players than creatures, two players share one.
+
+## The bakery
+
+Cinnabar's bakery opens after the first scene. Everybody who has joined works there, and dark shapes show who is still missing and which town they are in.
+
+| Where | J or A | K or Y |
+| --- | --- | --- |
+| Somebody who works there | Talk | Challenge them to a fight |
+| The counter | Collect the crowns and snacks they have made | |
+| Something with a price | Buy it, or use it | Make it better |
+| The door | Back to the map. L or B does the same | |
+
+### Who needs whom
+
+They work while you play, in fights and in scenes, but not on the map or while the game is paused. Many of them need something that somebody else makes, and wait until it is there. A bar over their heads fills up while they work, or says what they are waiting for.
+
+| Who | Needs | Makes |
+| --- | --- | --- |
+| Marta | 1 Dough, 1 Firewood | 1 Warm Bun. Without them, 1 Flour |
+| Biscuit | | 1 Firewood. 2 crowns if there is enough of it |
+| Mochi | 1 Flour | 1 Dough |
+| Kiki | 1 spare Warm Bun, or 1 spare Goose Egg | 8 crowns, or 5 |
+| Dumpling | | 1 Goose Egg |
+| Ah Fook | 1 Firewood | 1 Strong Coffee |
+| Basil | | 2 Flour |
+| Pip | 1 Dough, 1 Goose Egg, 1 Firewood | 1 Jam Cake, with the recipe book. Without them, 3 crowns |
+| Otis | 1 spare Jam Cake, or 1 spare Warm Bun | 18 crowns, or 10 |
+| Mabel | 1 spare Warm Bun | 1 Chilli Bun |
+| Juniper | | Everybody is 25% faster |
+| Cinnabar | 1 spare Warm Bun | 12 crowns |
+| Aldric | | 1 of whatever there is least of |
+
+- Snacks are only "spare" once there are enough on the shelf to fill your pockets.
+- Those in the team only work half as much. Each level makes somebody 10% faster.
+- When there is no room for something, whoever makes it stops.
+- Whoever makes something is served first, and whoever sells it gets what is left.
+
+### Snacks
+
+| Snack | In a fight |
+| --- | --- |
+| Warm Bun | Heals 40 |
+| Jam Cake | Heals everybody 30 |
+| Chilli Bun | 50% more damage for 10 seconds |
+| Strong Coffee | Somebody who fell gets up again, with half their health |
+
+- You carry up to 3 of each. Nothing is wasted: a snack that nobody needs isn't eaten. After one, the next has to wait for 4 seconds.
+- There are no snacks in the arena, or in the fights that Sir Aldric has in the story.
+
+### For sale
+
+The second level costs twice the price, and the third three times.
+
+| Thing | Price | What it does at each level |
+| --- | --- | --- |
+| A Bigger Till | 100 | Holds 120, 250, 500 crowns instead of 60 |
+| A New Sign | 150 | People pay 25, 50, 100% more |
+| A Better Oven | 200 | Marta and Pip bake 50, 100, 200% faster |
+| A Softer Bed | 120 | Mochi is 50, 100, 200% faster |
+| A Piano | 120 | Everybody who sells is 50, 100, 200% faster |
+| A Bigger Larder | 80 | Room for 8, 15, 30 of every material instead of 5 |
+| Bigger Pockets | 150 | Carry 5, 7, 9 of every snack |
+| A Statue of Cinnabar | 500 | Everybody works 20, 40, 60% faster |
+| A Recipe Book | 160 | Pip can make Jam Cake |
+| A Boxing Ring | 100 | Opens Fight Night |
+
+### Challenges
+
+- Your team fights one friend. If they are in the team, they leave it for that fight.
+- Every win opens the next difficulty, and that is the one they use from then on. The first win on each pays 50, 100 and 200 crowns, and a gold square under their name.
+
+### Fight Night
+
+- Any two from the bakery fight each other, and you watch. The first to win two rounds wins. Levels count, but skills and charms don't.
+- Bet on one of them, and you get the odds if they win. Or take everybody's bets: you keep what is left after paying the winners. That pays best when the two are about as strong as each other.
+- A Chilli Bun from your pockets makes one of them 35% stronger. The odds don't change, because nobody knows.
+- Leaving early loses the stake.
+- Everything is paid with crowns from the game. They can't be bought with real money.
+
+What everybody needs and makes, and the prices, are in `scripts/goods.gd`. Where they stand, and what they say, is in `scripts/bakery.gd`. How strong everybody is on a fight night is in `scripts/fight_night.gd`. The ratings there were measured, so change them if you change how somebody fights. The challenges are at the end of `scripts/fights.gd`.
 
 ## Charms
 

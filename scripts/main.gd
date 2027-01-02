@@ -1,12 +1,16 @@
 extends Node2D
 ## Input, and what happens when: scenes, fights, the map and saving. The drawing is in the *_view.gd files.
 
+const Bakery = preload("res://scripts/bakery.gd")
+const BakeryView = preload("res://scripts/bakery_view.gd")
 const Battle = preload("res://scripts/battle.gd")
 const BattleView = preload("res://scripts/battle_view.gd")
+const FightNight = preload("res://scripts/fight_night.gd")
 const Levels = preload("res://scripts/levels.gd")
 const Menu = preload("res://scripts/menu.gd")
 const MenuView = preload("res://scripts/menu_view.gd")
 const Progress = preload("res://scripts/progress.gd")
+const Rival = preload("res://scripts/rival.gd")
 const Rules = preload("res://scripts/combat_rules.gd")
 const Sounds = preload("res://scripts/sounds.gd")
 const Story = preload("res://scripts/story.gd")
@@ -22,6 +26,10 @@ const RESULT_WIDTH: float = 580.0
 ## Losing a fight in the story makes the next try this much easier, as a share of the damage taken.
 const MERCY: float = 0.12
 const MAX_MERCY: int = 4
+## For the first win against a friend, for each difficulty.
+const DUEL_PRIZES: Array[int] = [50, 100, 200]
+const DUEL: String = "duel_"
+const NIGHT: String = "night"
 
 ## Whose hands: the two halves of the keyboard, or a controller number from 0 up.
 const KEYS_LEFT: int = -1
@@ -44,6 +52,11 @@ var fight_number: int = 0
 var battle: Battle = _new_battle()
 ## The scene being played, or null.
 var story: Story = null
+## The visit to the bakery that is going on, or null.
+var bakery: Bakery = null
+## The last fight night, and who is playing in it. There are no rivals unless one is on.
+var night: FightNight = null
+var rivals: Array[Rival] = []
 ## Set once the crowns and prizes of this fight have been handed out.
 var is_settled: bool = false
 var result_time: float = 0.0
@@ -79,16 +92,81 @@ func _save() -> void:
 func open_map() -> void:
 	if not in_menu:
 		_settle()
+	_stop_night(-1)
 	story = null
+	bakery = null
 	in_menu = true
 	paused = false
 	menu.message = result
+	if result == "" and progress.is_till_full():
+		menu.message = "The till at the bakery is full."
 	result = ""
 
 
-func start_level(id: String, new_tier: int = 0) -> void:
+## Next to whoever the player has just been fighting, or at the door.
+func open_bakery(next_to: String = "") -> void:
+	if not in_menu:
+		_settle()
+	story = null
 	in_menu = false
 	paused = false
+	_stop_night(-1)
+	bakery = Bakery.new(progress, next_to, night)
+	bakery.message = result
+	result = ""
+
+
+## Two from the bakery fight by themselves, and everybody else watches.
+func start_night() -> void:
+	if not night.start():
+		return
+	_save()
+	in_menu = false
+	paused = false
+	bakery = null
+	story = null
+	level = NIGHT
+	tier = 0
+	fights = [NIGHT]
+	fight_number = 0
+	is_settled = false
+	result_time = 0.0
+	_heard = {}
+	var ids: Array[String] = night.fighters()
+	battle = Battle.new()
+	battle.prepare(Battle.Mode.ARENA)
+	battle.set_team(ids, progress.levels)
+	battle.join()
+	battle.wins_needed = FightNight.WINS
+	battle.form = night.forms()
+	battle.fight = {"sky": "#7f5645", "ground": "#a87a55"}
+	battle.audience = progress.workers().filter(func(id: String) -> bool: return not ids.has(id))
+	rivals = [Rival.new(battle, 0, FightNight.FORMS[ids[0]]["habits"]), Rival.new(battle, 1, FightNight.FORMS[ids[1]]["habits"])]
+
+
+func _stop_night(winner: int) -> void:
+	if rivals.is_empty():
+		return
+	result = night.settle(winner)
+	rivals.clear()
+	_save()
+
+
+## After a fight: to the map, or to the bakery if it was against a friend.
+func _go_back() -> void:
+	if level == NIGHT:
+		open_bakery("ring")
+	elif level.begins_with(DUEL):
+		open_bakery(level.trim_prefix(DUEL))
+	else:
+		open_map()
+
+
+func start_level(id: String, new_tier: int = 0) -> void:
+	_stop_night(-1)
+	in_menu = false
+	paused = false
+	bakery = null
 	level = id
 	tier = new_tier
 	mercy = 0
@@ -97,7 +175,7 @@ func start_level(id: String, new_tier: int = 0) -> void:
 		start_story(FileAccess.get_file_as_string(Levels.SCENE_FILE % id))
 		return
 	story = null
-	fights = ["arena"] if id == "arena" else Levels.row(id)["fights"]
+	fights = [id] if id == "arena" or id.begins_with(DUEL) else Levels.row(id)["fights"]
 	battle = _new_battle()
 
 
@@ -106,10 +184,18 @@ func _settle() -> void:
 	if is_settled:
 		return
 	is_settled = true
+	if level == NIGHT:
+		_stop_night(battle.champion)
+		return
 	var earned: int = progress.bank(battle.coins, tier)
 	battle.coins = 0
 	result = "You got %d crowns." % earned if earned > 0 else ""
 	if battle.cleared and story == null and level != "arena" and fight_number == fights.size() - 1:
+		if level.begins_with(DUEL):
+			if int(progress.beaten.get(level, 0)) <= tier:
+				progress.crowns += DUEL_PRIZES[tier]
+				result = "You got %d crowns, and %d for a first win." % [earned, DUEL_PRIZES[tier]]
+			result += "  " + str(Battle.Fights.DUELS[level.trim_prefix(DUEL)]["won"])
 		progress.finish(level, tier)
 		if level.begins_with("boss"):
 			result += "  " + progress.gain(progress.roll(battle.rng, tier, int(level.get_slice("_", 1))))
@@ -200,7 +286,7 @@ func _new_battle() -> Battle:
 	var id: String = fights[fight_number]
 	var fresh: Battle = Battle.new([Rules.Affinity.EMBER], true) if id == "intro" else Battle.new()
 	# Charms and levels stay out of the arena, so that it's fair. Aldric's own fights in the story are no place for jokes.
-	var is_his: bool = story != null and id != "intro" and Battle.Fights.ALL[id].has("team")
+	var is_his: bool = story != null and id != "intro" and Battle.Fights.info(id).has("team")
 	var perks: Dictionary = {} if id == "arena" or is_his else progress.perks()
 	if mercy > 0:
 		perks["guard"] = float(perks.get("guard", 0.0)) + MERCY * mercy
@@ -208,9 +294,12 @@ func _new_battle() -> Battle:
 	if id == "intro":
 		fresh.set_team(["BISCUIT"], progress.levels)
 	else:
-		fresh.set_team(progress.team, {} if id == "arena" else progress.levels)
+		var fighters: Array[String] = progress.team_against(id.trim_prefix(DUEL)) if id.begins_with(DUEL) else progress.team
+		fresh.set_team(fighters, {} if id == "arena" else progress.levels)
 		if id != "arena":
 			fresh.load_fight(id)
+			if not is_his:
+				fresh.pack = progress.snacks
 	# Everybody who was playing stays in.
 	for i: int in devices.size() - 1:
 		fresh.join()
@@ -235,18 +324,25 @@ func _process(delta: float) -> void:
 			push += _move_input(device)
 		menu.steer(push)
 		return
+	if bakery != null:
+		_update_bakery(delta)
+		return
 	if paused:
 		return
 	progress.seconds += delta
+	progress.work(delta)
 	if story != null:
 		_update_story(delta)
 	if in_menu or _is_watching():
 		return
-	for who: int in devices.size():
-		battle.players[who].move = _move_input(devices[who])
+	if rivals.is_empty():
+		for who: int in devices.size():
+			battle.players[who].move = _move_input(devices[who])
+	for rival: Rival in rivals:
+		rival.think(delta)
 	battle.update(delta)
 	for who: int in devices.size():
-		if _attack_held(devices[who]):
+		if rivals.is_empty() and level != NIGHT and _attack_held(devices[who]):
 			battle.attack(who)
 	_play_sounds()
 	if battle.cleared and story == null and fight_number < fights.size() - 1:
@@ -256,6 +352,48 @@ func _process(delta: float) -> void:
 	elif battle.is_over() or battle.cleared and story == null:
 		_settle()
 		result_time += delta
+
+
+func _update_bakery(delta: float) -> void:
+	var move: Vector2 = Vector2.ZERO
+	for device: int in devices:
+		move += _move_input(device)
+	if bakery.night != null:
+		bakery.night.steer(move)
+		return
+	bakery.update(delta, move.limit_length(1.0))
+	for sound: String in bakery.sounds:
+		sounds.play(sound)
+	bakery.sounds.clear()
+
+
+func _press_in_bakery() -> void:
+	if bakery.night != null:
+		night = bakery.night
+		start_night()
+		return
+	var wants_out: bool = bakery.press()
+	_save()
+	if wants_out:
+		open_map()
+
+
+## Every win opens the next difficulty, and that is the one they want.
+func _challenge() -> void:
+	if bakery.night != null:
+		return
+	var id: String = bakery.challenge()
+	_save()
+	if id != "":
+		start_level(id, mini(int(progress.beaten.get(id, 0)), Progress.TIER_NAMES.size() - 1))
+
+
+## Away from the blackboard first, and then out of the bakery.
+func _leave_bakery() -> void:
+	if bakery.night != null:
+		bakery.night = null
+	else:
+		open_map()
 
 
 func _play_sounds() -> void:
@@ -283,7 +421,7 @@ func _press_key(code: Key) -> void:
 		KEY_ESCAPE, KEY_P:
 			_pause()
 			return
-		KEY_R when not _is_watching() and not in_menu and not paused:
+		KEY_R when not _is_watching() and not in_menu and bakery == null and not paused and level != NIGHT:
 			_restart()
 			return
 		KEY_TAB:
@@ -306,6 +444,15 @@ func _press_key(code: Key) -> void:
 		elif code in [KEY_L, KEY_M, KEY_KP_3, KEY_BACKSPACE]:
 			menu.back()
 		return
+	if bakery != null:
+		first_player_known = true
+		if code in [KEY_J, KEY_SPACE, KEY_COMMA, KEY_KP_1]:
+			_press_in_bakery()
+		elif code in [KEY_K, KEY_PERIOD, KEY_KP_2]:
+			_challenge()
+		elif code in [KEY_L, KEY_M, KEY_KP_3, KEY_BACKSPACE]:
+			_leave_bakery()
+		return
 	if _is_watching():
 		first_player_known = true
 		if code in [KEY_J, KEY_K, KEY_SPACE, KEY_COMMA, KEY_KP_1]:
@@ -313,6 +460,8 @@ func _press_key(code: Key) -> void:
 		return
 	if _is_result_read() and code in [KEY_J, KEY_SPACE, KEY_COMMA, KEY_KP_1]:
 		_close_result()
+		return
+	if level == NIGHT:
 		return
 	var left: int = devices.find(KEYS_LEFT)
 	if left >= 0:
@@ -332,6 +481,10 @@ func _press_left_key(code: Key, who: int) -> void:
 			battle.jump(who)
 		KEY_K:
 			battle.heavy(who)
+		KEY_E:
+			battle.eat(who)
+		KEY_Q:
+			battle.next_snack(who)
 		KEY_L, KEY_SHIFT:
 			battle.dodge(who)
 
@@ -344,6 +497,10 @@ func _press_right_key(code: Key, who: int) -> void:
 			battle.heavy(who)
 		KEY_KP_3, KEY_M:
 			battle.dodge(who)
+		KEY_KP_5, KEY_B:
+			battle.eat(who)
+		KEY_KP_4, KEY_V:
+			battle.next_snack(who)
 		KEY_KP_ADD, KEY_N:
 			battle.swap_next(1, who)
 
@@ -381,6 +538,21 @@ func _press_button(button: JoyButton, pad: int) -> void:
 			JOY_BUTTON_DPAD_RIGHT:
 				_nudge_menu(Vector2.RIGHT)
 		return
+	if bakery != null:
+		match button:
+			JOY_BUTTON_A, JOY_BUTTON_X:
+				_press_in_bakery()
+			JOY_BUTTON_Y:
+				_challenge()
+			JOY_BUTTON_B, JOY_BUTTON_BACK, JOY_BUTTON_START:
+				_leave_bakery()
+			JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT:
+				if bakery.night != null:
+					var way: Dictionary = {JOY_BUTTON_DPAD_UP: Vector2.UP, JOY_BUTTON_DPAD_DOWN: Vector2.DOWN, JOY_BUTTON_DPAD_LEFT: Vector2.LEFT}
+					bakery.night.steer(Vector2.ZERO)
+					bakery.night.steer(way.get(button, Vector2.RIGHT))
+					bakery.night.steer(Vector2.ZERO)
+		return
 	if _is_watching():
 		if button == JOY_BUTTON_A or button == JOY_BUTTON_X:
 			story.press()
@@ -390,6 +562,10 @@ func _press_button(button: JoyButton, pad: int) -> void:
 	if _is_result_read() and (button == JOY_BUTTON_A or button == JOY_BUTTON_X):
 		_close_result()
 		return
+	if level == NIGHT:
+		if button == JOY_BUTTON_START:
+			_pause()
+		return
 	match button:
 		JOY_BUTTON_A:
 			battle.jump(who)
@@ -397,6 +573,10 @@ func _press_button(button: JoyButton, pad: int) -> void:
 			battle.heavy(who)
 		JOY_BUTTON_B:
 			battle.dodge(who)
+		JOY_BUTTON_DPAD_UP:
+			battle.eat(who)
+		JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT:
+			battle.next_snack(who)
 		JOY_BUTTON_LEFT_SHOULDER:
 			battle.swap_next(-1, who)
 		JOY_BUTTON_RIGHT_SHOULDER:
@@ -417,6 +597,8 @@ func _choose() -> void:
 	var id: String = menu.press()
 	if id == "arena" and devices.size() < 2:
 		menu.message = "You need a friend for this. Press Enter, or Start on a controller, to join."
+	elif id == "bakery":
+		open_bakery()
 	elif id != "":
 		start_level(id, menu.tier)
 	else:
@@ -433,11 +615,13 @@ func _close_result() -> void:
 	if story != null:
 		_restart()
 	else:
-		open_map()
+		_go_back()
 
 
 func _pause() -> void:
-	if not in_menu:
+	if bakery != null:
+		_leave_bakery()
+	elif not in_menu:
 		paused = not paused
 
 
@@ -454,12 +638,14 @@ func _restart() -> void:
 func _leave() -> void:
 	if in_menu:
 		menu.back()
+	elif bakery != null:
+		_leave_bakery()
 	elif not paused:
 		paused = true
 	elif story != null:
 		_end_story(true)
 	else:
-		open_map()
+		_go_back()
 
 
 func _join(device: int) -> void:
@@ -467,7 +653,7 @@ func _join(device: int) -> void:
 	if devices.has(device) or devices.size() >= Battle.MAX_PLAYERS:
 		return
 	# Outside a fight there is nobody to take over yet.
-	if in_menu or _is_watching() or battle.join():
+	if in_menu or bakery != null or level == NIGHT or _is_watching() or battle.join():
 		devices.append(device)
 
 
@@ -518,6 +704,9 @@ func _draw() -> void:
 	if in_menu:
 		MenuView.draw(self, menu, devices.size())
 		return
+	if bakery != null:
+		BakeryView.draw(self, bakery)
+		return
 	if _is_watching():
 		var shake: Vector2 = Vector2.ZERO
 		if story.shake_time > 0.0:
@@ -537,10 +726,10 @@ func _draw() -> void:
 		# A line along the bottom goes where the controls are.
 		if story == null or story.bark.is_empty() or StoryView.fighter_head(story, story.bark["who"]) != Vector2.INF:
 			_text(Vector2(20, 530), _controls_text(), 16)
-		if battle.players.size() < Battle.MAX_PLAYERS and not battle.is_over():
+		if battle.players.size() < Battle.MAX_PLAYERS and not battle.is_over() and level != NIGHT:
 			_text(Vector2(20, 82), "Join in: Start on a controller, or Enter", 14)
 		if battle.champion >= 0:
-			_draw_result("Player %d wins!" % (battle.champion + 1))
+			_draw_result("Player %d wins!" % (battle.champion + 1) if level != NIGHT else ["Red wins!", "Blue wins!"][battle.champion])
 		elif battle.cleared and story == null and fight_number < fights.size() - 1:
 			_text(Vector2(330, 220), "It isn’t finished yet...", 28)
 		elif battle.cleared and story == null:
@@ -555,7 +744,7 @@ func _draw_paused() -> void:
 	draw_rect(Rect2(0, 0, 960, 540), Color(0, 0, 0, 0.6))
 	_text(Vector2(400, 210), "Paused", 40)
 	_text(Vector2(310, 262), "Go on: J, or Start on a controller", 20)
-	var leave: String = "Skip this scene" if story != null else "Back to the map"
+	var leave: String = "Skip this scene" if story != null else ("Back to the bakery" if level == NIGHT or level.begins_with(DUEL) else "Back to the map")
 	_text(Vector2(310, 296), leave + ": Tab, or Back on a controller", 20)
 
 
@@ -570,11 +759,14 @@ func _draw_result(title: String) -> void:
 
 
 func _controls_text() -> String:
+	if level == NIGHT:
+		return "You can only watch. Pause: Esc"
+	var snacks: String = "   Snack: E, next: Q" if battle.chosen_snack() != "" else ""
 	if devices.has(KEYS_RIGHT):
 		return "Left: WASD, J, K, Space, L, 1-4     Right: arrows, comma, full stop, slash, M, N     Restart: R   Pause: Esc"
 	if story != null and story.mode == Story.Mode.FIGHT and battle.names.size() == 1:
 		return "Move: WASD   Attack: J   Heavy: K   Jump: Space   Dodge: L / Shift   Restart: R   Pause: Esc"
-	return "Move: WASD   Attack: J   Heavy: K   Jump: Space   Dodge: L / Shift   Swap: 1-4   Restart: R   Pause: Esc"
+	return "Move: WASD   Attack: J   Heavy: K   Jump: Space   Dodge: L / Shift   Swap: 1-4" + snacks + "   Restart: R   Pause: Esc"
 
 
 func _text(at: Vector2, text: String, size: int = 18) -> void:

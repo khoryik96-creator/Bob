@@ -4,6 +4,7 @@ extends RefCounted
 
 const Creatures = preload("res://scripts/creatures.gd")
 const Fights = preload("res://scripts/fights.gd")
+const Goods = preload("res://scripts/goods.gd")
 const Rules = preload("res://scripts/combat_rules.gd")
 
 ## What the intro fight is teaching right now.
@@ -122,6 +123,13 @@ const BOUNCE_RANGE: float = 150.0
 const REST_AFTER: float = 0.6
 ## Nobody can drink tea for this long after a hit.
 const REST_HURT_WAIT: float = 2.0
+## Snacks. Nobody eats two at once.
+const SNACK_WAIT: float = 4.0
+const BUN_HEAL: float = 40.0
+const CAKE_HEAL: float = 30.0
+const CHILLI_TIME: float = 10.0
+const CHILLI_POWER: float = 1.5
+const COFFEE_HEALTH: float = 0.5
 ## How often each kind of enemy can be robbed.
 const POCKETS: Array[int] = [1, 3, 8, 1, 1]
 ## The most that each kind can owe, so that nobody gets rich from one enemy.
@@ -321,6 +329,9 @@ class Player:
 	## Whom the scissors have met during this dodge.
 	var cut: Array[Enemy] = []
 	var tea_wait: float = 0.0
+	## Which snack is next, and how long the last chilli still burns.
+	var snack: String = ""
+	var chilli_time: float = 0.0
 
 	func is_airborne() -> bool:
 		return height > 0.0 or rise > 0.0
@@ -407,6 +418,9 @@ var mode: Mode = Mode.STREET
 var tier: int = 0
 ## What the charms do. See progress.gd. "guard" isn't a charm, but help after losing in the story.
 var perks: Dictionary = {}
+## The inventory: how many there are of each snack. It belongs to the player, so eating one takes it away for good.
+var pack: Dictionary = {}
+var snack_wait: float = 0.0
 ## Seconds until each charm can do it again.
 var charm_waits: Dictionary = {}
 var pokes: int = 0
@@ -421,6 +435,10 @@ var slipped: Array[Enemy] = []
 var susan: Vector2 = Vector2.INF
 var met_susan: Array[Enemy] = []
 var arena_wait: float = 0.0
+## For fight nights: how somebody differs from the others in the arena, by name, how many rounds it takes, and who watches.
+var form: Dictionary = {}
+var wins_needed: int = ARENA_WINS
+var audience: Array[String] = []
 ## The player who won the whole arena match, or -1.
 var champion: int = -1
 var cleared: bool = false
@@ -472,7 +490,7 @@ func prepare(new_mode: Mode, new_tier: int = 0, new_perks: Dictionary = {}) -> v
 
 ## One of the fights in fights.gd. Call it after prepare(), and before anybody joins.
 func load_fight(id: String) -> void:
-	fight = Fights.ALL[id]
+	fight = Fights.info(id)
 	_gangs = Fights.gangs(id)
 	growth = int(fight.get("level", 1 if fight.has("grows") else 0))
 	if fight.has("team"):
@@ -684,6 +702,7 @@ func update(delta: float) -> void:
 		_update_player(player, delta)
 	_update_popups(delta)
 	veil_time = maxf(0.0, veil_time - delta)
+	snack_wait = maxf(0.0, snack_wait - delta)
 	combo_message_time = maxf(0.0, combo_message_time - delta)
 	for combo: String in combo_cooldowns:
 		combo_cooldowns[combo] = maxf(0.0, float(combo_cooldowns[combo]) - delta)
@@ -718,13 +737,14 @@ func _update_arena(delta: float) -> void:
 	arena_wait = ARENA_PAUSE
 	if standing.size() == 1:
 		standing[0].wins += 1
-		if standing[0].wins >= ARENA_WINS:
+		if standing[0].wins >= wins_needed:
 			champion = players.find(standing[0])
 			cleared = true
 
 
 func _new_round() -> void:
-	health.fill(MAX_HEALTH)
+	for i: int in health.size():
+		health[i] = health_of(i)
 	for i: int in players.size():
 		var fresh: Player = Player.new()
 		fresh.active = players[i].active
@@ -741,6 +761,7 @@ func _update_player(player: Player, delta: float) -> void:
 		if not player.is_airborne() and not player.down:
 			_land_like_a_hero(player)
 	player.hurt_time = maxf(0.0, player.hurt_time - delta)
+	player.chilli_time = maxf(0.0, player.chilli_time - delta)
 	player.stun_time = maxf(0.0, player.stun_time - delta)
 	if player.knockback != 0.0:
 		_move_player(player, Vector2(player.knockback * delta, 0.0))
@@ -785,6 +806,8 @@ func _heal(index: int, amount: float) -> void:
 ## The fighter's own gift, help after losing, and how good they have become, together.
 func _more(index: int, name: String) -> float:
 	var more: float = float(perks.get(name, 0.0)) + _gift(index, name)
+	if index < names.size():
+		more += float(form.get(names[index], {}).get(name, 0.0))
 	if name == "damage":
 		more += Creatures.LEVEL_DAMAGE * (_level(index) - 1) + LEVEL_POWER * growth
 	elif name == "speed":
@@ -814,7 +837,7 @@ func _update_party(delta: float) -> void:
 		if lantern_wait >= party("lantern"):
 			lantern_wait = 0.0
 			lantern_time = LANTERN_TIME
-			_remark(players[0].position - Vector2(0, 60), "Hold this for a minute")
+			remark(players[0].position - Vector2(0, 60), "Hold this for a minute")
 
 
 ## Biscuit brings it to whoever is nearest. Food only goes to somebody who is hurt.
@@ -838,7 +861,7 @@ func _stop_still(enemy: Enemy, time: float, text: String) -> void:
 	enemy.frozen_time = time
 	enemy.windup_time = 0.0
 	enemy.lunge_time = 0.0
-	_remark(enemy.position - Vector2(0, 30), text)
+	remark(enemy.position - Vector2(0, 30), text)
 
 
 ## Ah Fook says it. Whoever swaps in knocks over the small ones and hurts the rest.
@@ -847,7 +870,7 @@ func _say_good_morning(player: Player) -> void:
 	if party("morning") <= 0.0 or morning_wait > 0.0 or near.is_empty():
 		return
 	morning_wait = party("morning")
-	_remark(player.position - Vector2(0, 60), "Good morning!")
+	remark(player.position - Vector2(0, 60), "Good morning!")
 	_knock_over(near, player, MORNING_DAMAGE)
 
 
@@ -856,7 +879,7 @@ func _raise_alarm(player: Player) -> void:
 	if party("alarm") <= 0.0 or alarm_wait > 0.0 or health[player.active] > health_of(player.active) * ALARM_HEALTH:
 		return
 	alarm_wait = party("alarm")
-	_remark(player.position - Vector2(0, 60), "HONK!")
+	remark(player.position - Vector2(0, 60), "HONK!")
 	for enemy: Enemy in enemies:
 		if not _is_big(enemy) and enemy.position.distance_to(player.position) < ALARM_RANGE:
 			enemy.windup_time = 0.0
@@ -872,7 +895,7 @@ func _hit_a_friend(enemy: Enemy) -> void:
 		var gap: Vector2 = (enemy.position - other.position).abs()
 		if other != enemy and other.can_be_hit() and not other.waiting and gap.x <= ENEMY_REACH * 1.5 and gap.y <= ENEMY_DEPTH * 1.5:
 			_damage_enemy(other, party("scapegoat"), -1)
-			_remark(other.position - Vector2(0, 60), "It wasn’t Pip")
+			remark(other.position - Vector2(0, 60), "It wasn’t Pip")
 			return
 
 
@@ -905,7 +928,7 @@ func _update_charms(delta: float) -> void:
 	if not small.is_empty() and _use_charm("lunch", charm("lunch")):
 		var hungry: Enemy = small[rng.randi_range(0, small.size() - 1)]
 		hungry.health = 0.0
-		_remark(hungry.position, "Ooh, lunch! Bye!")
+		remark(hungry.position, "Ooh, lunch! Bye!")
 	_bump_heads()
 	_throw_tomato()
 
@@ -923,7 +946,7 @@ func _bump_heads() -> void:
 	if pair.is_empty() or not _use_charm("bonk", charm("bonk")):
 		return
 	var middle: Vector2 = (pair[0].position + pair[1].position) * 0.5
-	_remark(middle - Vector2(0, 50), "Ooh, a crown! Bonk.")
+	remark(middle - Vector2(0, 50), "Ooh, a crown! Bonk.")
 	for enemy: Enemy in pair:
 		_fling(enemy, 0.0, 0.0, FINISHER_LIFT)
 		# Just fast enough to meet in the middle.
@@ -939,7 +962,7 @@ func _throw_tomato() -> void:
 	if biggest == null or not _use_charm("tomato", charm("tomato")):
 		return
 	_damage_enemy(biggest, TOMATO_DAMAGE, -1)
-	_remark(biggest.position - Vector2(0, 30), "SPLAT")
+	remark(biggest.position - Vector2(0, 30), "SPLAT")
 	if not _is_big(biggest):
 		biggest.windup_time = 0.0
 		biggest.lunge_time = 0.0
@@ -953,7 +976,7 @@ func _update_susan(delta: float) -> void:
 			return
 		susan = Vector2(camera_x, first.position.y)
 		met_susan.clear()
-		_remark(susan + Vector2(20, 0), "Susan!")
+		remark(susan + Vector2(20, 0), "Susan!")
 	susan.x += SUSAN_SPEED * delta
 	for enemy: Enemy in enemies:
 		var gap: Vector2 = (enemy.position - susan).abs()
@@ -979,7 +1002,7 @@ func _update_puddle(delta: float) -> void:
 			continue
 		slipped.append(enemy)
 		_damage_enemy(enemy, charm("spill"), -1)
-		_remark(enemy.position - Vector2(0, 30), "Whoops")
+		remark(enemy.position - Vector2(0, 30), "Whoops")
 		if not _is_big(enemy):
 			_fling(enemy, -enemy.face, HIT_KNOCKBACK, FINISHER_LIFT)
 
@@ -989,7 +1012,7 @@ func _have_tea(player: Player, delta: float) -> void:
 	if charm("rest") <= 0.0 or player.still_time < REST_AFTER or player.tied_time > 0.0 or player.tea_wait > 0.0:
 		return
 	if player.still_time - delta < REST_AFTER and health[player.active] < health_of(player.active):
-		_remark(player.position - Vector2(0, 30), "Take your time")
+		remark(player.position - Vector2(0, 30), "Take your time")
 	_heal(player.active, charm("rest") * delta)
 
 
@@ -1001,7 +1024,7 @@ func _run_with_scissors(player: Player) -> void:
 		if player.cut.has(enemy) or not _is_here(enemy) or gap.x > CUT_REACH.x or gap.y > CUT_REACH.y:
 			continue
 		if player.cut.is_empty():
-			_remark(player.position - Vector2(0, 50), "I’M ALIVE")
+			remark(player.position - Vector2(0, 50), "I’M ALIVE")
 		player.cut.append(enemy)
 		_damage_enemy(enemy, charm("cut"), team[player.active])
 
@@ -1010,7 +1033,7 @@ func _land_like_a_hero(player: Player) -> void:
 	var near: Array[Enemy] = _around(player)
 	if near.is_empty() or not _use_charm("landing", LANDING_WAIT):
 		return
-	_remark(player.position - Vector2(0, 60), "Ta-da!")
+	remark(player.position - Vector2(0, 60), "Ta-da!")
 	_knock_over(near, player, charm("landing"))
 
 
@@ -1053,7 +1076,7 @@ func _hit_with_charms(enemy: Enemy, player: Player, damage: float, is_heavy: boo
 	pokes += 1
 	if charm("poke") > 0.0 and pokes % POKE_HITS == 0:
 		_damage_enemy(enemy, charm("poke"), team[player.active])
-		_remark(enemy.position - Vector2(0, 30), "Ow! My bottom!")
+		remark(enemy.position - Vector2(0, 30), "Ow! My bottom!")
 		if not _is_big(enemy):
 			_throw(enemy, player, JUGGLE_LIFT)
 	var other: Enemy = _nearest_enemy(enemy.position, enemy, ROPE_RANGE) if charm("tied") > 0.0 else null
@@ -1068,9 +1091,9 @@ func _hit_with_charms(enemy: Enemy, player: Player, damage: float, is_heavy: boo
 ## Returns true if a charm stops the hit before it hurts anybody.
 func _saved_by_a_charm(player: Player) -> bool:
 	if charm("decoy") > 0.0 and rng.randf() < charm("decoy"):
-		_remark(player.position - Vector2(0, 40), "They hit the hat")
+		remark(player.position - Vector2(0, 40), "They hit the hat")
 	elif _use_charm("crust", charm("crust")):
-		_remark(player.position - Vector2(0, 40), "Crunch")
+		remark(player.position - Vector2(0, 40), "Crunch")
 	else:
 		return false
 	player.invulnerable_time = maxf(player.invulnerable_time, HURT_INVULNERABLE)
@@ -1113,7 +1136,7 @@ func _land(danger: Danger) -> void:
 			player.invulnerable_time = HURT_INVULNERABLE
 			continue
 		if _use_charm("umbrella", charm("umbrella")):
-			_remark(player.position - Vector2(0, 40), "Not on me")
+			remark(player.position - Vector2(0, 40), "Not on me")
 			player.invulnerable_time = HURT_INVULNERABLE
 			var unlucky: Enemy = _nearest_enemy(player.position)
 			if unlucky != null:
@@ -1322,6 +1345,8 @@ func _strike(player: Player, power: float, lift: float) -> int:
 	damage *= 1.0 + _gift(player.active, "fee") * mini(player.streak, MAX_FEE)
 	if lantern_time > 0.0:
 		damage *= LANTERN_POWER
+	if player.chilli_time > 0.0:
+		damage *= CHILLI_POWER
 	if player.has_learned:
 		damage *= 1.0 + party("lesson")
 	var is_heavy: bool = lift >= HEAVY_LIFT
@@ -1433,6 +1458,73 @@ func _hit_rival(player: Player, rival: Player, damage: float, lift: float) -> vo
 	_add_popup(rival.position - Vector2(0, rival.height), str(roundi(damage)), team[player.active])
 
 
+## The snack this player would eat next, or "" if the inventory is empty. Once there are none left of one kind, it is
+## the next kind's turn.
+func chosen_snack(who: int = 0) -> String:
+	var all: Array = Goods.SNACKS.keys()
+	var first: int = maxi(0, all.find(players[who].snack))
+	for i: int in all.size():
+		var id: String = all[(first + i) % all.size()]
+		if int(pack.get(id, 0)) > 0:
+			return id
+	return ""
+
+
+func next_snack(who: int = 0) -> void:
+	var all: Array = Goods.SNACKS.keys()
+	players[who].snack = all[(all.find(chosen_snack(who)) + 1) % all.size()]
+	players[who].snack = chosen_snack(who)
+
+
+## Nothing is wasted on somebody who doesn't need it.
+func eat(who: int = 0) -> bool:
+	var player: Player = players[who]
+	var id: String = chosen_snack(who)
+	if id == "" or snack_wait > 0.0 or cleared or not _can_act(player):
+		return false
+	match id:
+		"bun":
+			if health[player.active] >= health_of(player.active):
+				remark(player.position - Vector2(0, 30), "Not hungry")
+				return false
+			_heal(player.active, BUN_HEAL)
+		"cake":
+			if range(team.size()).all(func(i: int) -> bool: return health[i] <= 0.0 or health[i] >= health_of(i)):
+				remark(player.position - Vector2(0, 30), "Nobody’s hungry")
+				return false
+			for i: int in team.size():
+				_heal(i, CAKE_HEAL)
+		"chilli":
+			if player.chilli_time > 0.0:
+				return false
+			player.chilli_time = CHILLI_TIME
+		"coffee":
+			if not _wake_somebody():
+				remark(player.position - Vector2(0, 30), "Everybody’s awake")
+				return false
+	pack[id] = int(pack[id]) - 1
+	player.snack = id
+	snack_wait = SNACK_WAIT
+	remark(player.position - Vector2(0, 30), str(Goods.SNACKS[id]["name"]) + "!")
+	return true
+
+
+## A friend on the floor comes first, and then a fighter who fell.
+func _wake_somebody() -> bool:
+	for player: Player in players:
+		if player.down:
+			player.down = false
+			player.revive_time = 0.0
+			player.invulnerable_time = REVIVE_INVULNERABLE
+			health[player.active] = health_of(player.active) * COFFEE_HEALTH
+			return true
+	for i: int in team.size():
+		if health[i] <= 0.0:
+			health[i] = health_of(i) * COFFEE_HEALTH
+			return true
+	return false
+
+
 ## Only to a living fighter that no other player is using.
 func swap(index: int, who: int = 0) -> bool:
 	return _swap(players[who], index)
@@ -1486,10 +1578,10 @@ func damage_player(player: Player, amount: float, source: Enemy = null) -> bool:
 	if source != null and enemies.has(source):
 		if charm("fine") > 0.0:
 			_owe(source, int(charm("fine")))
-			_remark(player.position - Vector2(0, 80), "You’ll pay for that")
+			remark(player.position - Vector2(0, 80), "You’ll pay for that")
 		if charm("bounce") > 0.0 and not _is_big(source) and source.position.distance_to(player.position) < BOUNCE_RANGE:
 			_throw(source, player, FINISHER_LIFT)
-			_remark(source.position - Vector2(0, 30), "Boing")
+			remark(source.position - Vector2(0, 30), "Boing")
 	var prickles: float = _gift(player.active, "prickles")
 	if prickles > 0.0 and source != null and enemies.has(source):
 		_damage_enemy(source, prickles, team[player.active])
@@ -1501,14 +1593,14 @@ func damage_player(player: Player, amount: float, source: Enemy = null) -> bool:
 		_raise_alarm(player)
 		if party("lesson") > 0.0 and not player.has_learned:
 			player.has_learned = true
-			_remark(player.position - Vector2(0, 60), "Never again")
+			remark(player.position - Vector2(0, 60), "Never again")
 		return true
 	var caught: float = party("catch")
 	if caught > 0.0 and not has_caught:
 		has_caught = true
 		health[player.active] = caught
 		player.invulnerable_time = REVIVE_INVULNERABLE
-		_remark(player.position - Vector2(0, 40), "Aldric’s got you")
+		remark(player.position - Vector2(0, 40), "Aldric’s got you")
 		return true
 	var next: int = -1 if mode == Mode.ARENA else _free_fighter()
 	if next >= 0:
@@ -1535,7 +1627,7 @@ func _blames_somebody(player: Player, amount: float) -> bool:
 		return false
 	health[who] = maxf(minf(1.0, health[who]), health[who] - amount * maxf(0.2, 1.0 - _more(who, "guard")))
 	player.invulnerable_time = maxf(player.invulnerable_time, HURT_INVULNERABLE)
-	_remark(player.position - Vector2(0, 40), names[who].capitalize() + " did it")
+	remark(player.position - Vector2(0, 40), names[who].capitalize() + " did it")
 	return true
 
 
@@ -1574,7 +1666,7 @@ func _hit(enemy: Enemy, by: Player, damage: float, lift: float) -> void:
 		var encore: int = int(party("encore"))
 		if encore > 0 and combos_done % encore == 0:
 			cooldown = 0.0
-			_remark(by.position - Vector2(0, 60), "Encore!")
+			remark(by.position - Vector2(0, 60), "Encore!")
 		combo_cooldowns[combo] = cooldown
 		_apply_combo(combo, enemy, by)
 	else:
@@ -1688,7 +1780,7 @@ func _add_popup(at: Vector2, text: String, affinity: int = -1) -> FloatingText:
 
 
 ## For jokes, which take longer to read. If a few of them say the same thing, one says it for everybody.
-func _remark(at: Vector2, text: String) -> void:
+func remark(at: Vector2, text: String) -> void:
 	for other: FloatingText in popups:
 		var far: float = absf(other.position.x - at.x)
 		if other.total < REMARK_TIME or far > REMARK_RANGE:
@@ -1767,7 +1859,7 @@ func _update_enemy(enemy: Enemy, delta: float) -> void:
 			enemy.juggles = 0
 			if enemy.is_planted and enemy.health > 0.0:
 				enemy.frozen_time = maxf(enemy.frozen_time, charm("plant"))
-				_remark(enemy.position, "Planted")
+				remark(enemy.position, "Planted")
 			else:
 				enemy.down_time = DOWN_TIME
 		return
@@ -1989,7 +2081,7 @@ func _clear_defeated() -> void:
 			beaten += 1
 			if charm("soup") > 0.0 and rng.randf() < 1.0 / charm("soup"):
 				_add_pickup(enemy.position, Loot.FOOD)
-				_remark(enemy.position, "Soup!")
+				remark(enemy.position, "Soup!")
 			_grow()
 	if enemies.is_empty():
 		if had_enemies and not is_over() and (intro or gang == gangs().size()):
@@ -2034,7 +2126,7 @@ func _take_everything_left() -> void:
 
 
 func _drop_loot(enemy: Enemy) -> void:
-	for i: int in int([1, BRUTE_COINS, BOSS_COINS, 2, 2][enemy.kind]) + enemy.owes:
+	for i: int in int([1, BRUTE_COINS, enemy.plan.get("coins", BOSS_COINS), 2, 2][enemy.kind]) + enemy.owes:
 		_add_pickup(enemy.position + Vector2(rng.randf_range(-30, 30), rng.randf_range(-12, 12)), Loot.COIN)
 	if _is_big(enemy):
 		_add_pickup(enemy.position, Loot.FOOD)

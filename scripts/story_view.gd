@@ -90,7 +90,7 @@ static func draw_words(on: Node2D, story: Story) -> void:
 				_draw_page(on, story)
 			else:
 				var head: Vector2 = actor_head(story, story.speaker) if story.picture == "" else Vector2.INF
-				_draw_speech(on, head, BUBBLE_WIDTH, story.speaker, story.how, story.text, int(story.letters))
+				draw_speech(on, head, BUBBLE_WIDTH, story.speaker, story.how, story.text, int(story.letters))
 		Story.Mode.DIRECTION:
 			if story.book:
 				_draw_page(on, story)
@@ -183,7 +183,7 @@ static func fighter_head(story: Story, who: String) -> Vector2:
 
 ## A giant suit of armour, or whoever it pretends to be.
 static func boss_size(boss: Battle.Enemy) -> Vector2:
-	return Cast.size(boss.plan["looks"]) * 3.0 if boss.plan.has("looks") else Vector2(157, 220)
+	return Cast.size(boss.plan["looks"]) * float(boss.plan.get("zoom", 3.0)) if boss.plan.has("looks") else Vector2(157, 220)
 
 
 ## Unless it is fighting, or sitting inside the armour.
@@ -203,11 +203,11 @@ static func _draw_bark(on: Node2D, story: Story) -> void:
 	if head == Vector2.INF:
 		_draw_caption(on, who + (" (%s)" % how if how != "" else "") + ": " + text, 999)
 	else:
-		_draw_speech(on, head, BARK_WIDTH, who, how, text, 999)
+		draw_speech(on, head, BARK_WIDTH, who, how, text, 999)
 
 
 ## A bubble over the head of whoever is talking, or along the bottom if that is INF.
-static func _draw_speech(on: Node2D, head: Vector2, width: float, who: String, how: String, text: String, letters: int) -> void:
+static func draw_speech(on: Node2D, head: Vector2, width: float, who: String, how: String, text: String, letters: int) -> void:
 	var lines: PackedStringArray = split_lines(text, width, SIZE)
 	var wide: float = 120.0
 	for line: String in lines:

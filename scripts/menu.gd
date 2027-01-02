@@ -9,6 +9,7 @@ enum Page { MAP, SHOP, TEAM }
 
 ## Under the levels of every chapter.
 const PLACES: Array[Dictionary] = [
+	{"id": "bakery", "name": "The Bakery", "text": "Visit everybody who works for you", "needs": Levels.FIRST, "tiers": false, "fights": []},
 	{"id": "arena", "name": "The Arena", "text": "Fight your friends", "needs": Levels.FIRST, "tiers": false, "fights": []},
 	{"id": "shop", "name": "The Shop", "text": "Spend your crowns on charms", "needs": Levels.FIRST, "tiers": false, "fights": []},
 	{"id": "team", "name": "The Team", "text": "Pick four, and train them", "needs": Levels.FIRST, "tiers": false, "fights": []},
