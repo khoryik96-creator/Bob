@@ -18,6 +18,8 @@ const INK: Color = Color(0.15, 0.13, 0.16)
 ## Small, big, boss, thrower and shield.
 const SIZES: Array[Vector2] = [Vector2(64, 90), Vector2(103, 145), Vector2(157, 220), Vector2(64, 90), Vector2(64, 90)]
 const CAT_HEIGHT: float = 84.0
+## On a fight night.
+const CORNERS: Array[Color] = [Color(1.0, 0.45, 0.4), Color(0.45, 0.7, 1.0)]
 ## The same armour, but easy to tell apart.
 const TINTS: Array[Color] = [Color.WHITE, Color(0.85, 0.85, 1.0), Color.WHITE, Color(1.0, 0.82, 0.62), Color(0.75, 0.9, 1.1)]
 
@@ -150,6 +152,8 @@ static func _draw_player(on: Node2D, battle: Battle, player: Battle.Player) -> v
 		color = Cast.color(id)
 		picture = picture_of(id, battle.fight.has("team"))
 	var ring: Color = Rules.COLORS[battle.team[player.active]]
+	if not battle.form.is_empty():
+		ring = CORNERS[battle.players.find(player)]
 	var feet: Vector2 = player.position - Vector2(0, player.height)
 	_draw_shadow(on, player.position, size.x + 4.0, player.height)
 	if picture != "":
@@ -197,7 +201,7 @@ static func _draw_player(on: Node2D, battle: Battle, player: Battle.Player) -> v
 		if battle.form.is_empty():
 			_centred(on, feet - Vector2(0, size.y + 8.0), "P%d" % (battle.players.find(player) + 1), 16, Color.WHITE)
 		else:
-			_centred(on, feet - Vector2(0, size.y + 8.0), ["Red", "Blue"][battle.players.find(player)], 16, [Color(1.0, 0.5, 0.45), Color(0.6, 0.8, 1.0)][battle.players.find(player)])
+			_centred(on, feet - Vector2(0, size.y + 8.0), ["Red", "Blue"][battle.players.find(player)], 16, ring)
 
 
 ## Everybody fights in a cheap moustache, except in the story.
@@ -381,7 +385,7 @@ static func _draw_snacks(on: Node2D, battle: Battle) -> void:
 
 static func _draw_fighter(on: Node2D, battle: Battle, i: int) -> void:
 	var box: Rect2 = Rect2(20 + i * 160, 14, 150, 46)
-	var color: Color = Rules.COLORS[battle.team[i]]
+	var color: Color = Rules.COLORS[battle.team[i]] if battle.form.is_empty() else CORNERS[i]
 	var who: int = _player_using(battle, i)
 	on.draw_rect(box, Color(color.darkened(0.3 if who >= 0 else 0.7), 0.85))
 	if who < 0 and battle.players.size() == 1 and battle.health[i] > 0.0:

@@ -314,6 +314,11 @@ func _next_fight() -> void:
 	battle.coins = before.coins
 	for i: int in mini(battle.health.size(), before.health.size()):
 		battle.health[i] = maxf(before.health[i], battle.health_of(i) * 0.5)
+	# A chilli still burns.
+	battle.snack_wait = before.snack_wait
+	for who: int in mini(battle.players.size(), before.players.size()):
+		battle.players[who].snack = before.players[who].snack
+		battle.players[who].chilli_time = before.players[who].chilli_time
 
 
 func _process(delta: float) -> void:
@@ -335,14 +340,14 @@ func _process(delta: float) -> void:
 		_update_story(delta)
 	if in_menu or _is_watching():
 		return
-	if rivals.is_empty():
+	if level != NIGHT:
 		for who: int in devices.size():
 			battle.players[who].move = _move_input(devices[who])
 	for rival: Rival in rivals:
 		rival.think(delta)
 	battle.update(delta)
 	for who: int in devices.size():
-		if rivals.is_empty() and level != NIGHT and _attack_held(devices[who]):
+		if level != NIGHT and _attack_held(devices[who]):
 			battle.attack(who)
 	_play_sounds()
 	if battle.cleared and story == null and fight_number < fights.size() - 1:
@@ -755,7 +760,14 @@ func _draw_result(title: String) -> void:
 	_text(Vector2(190, 236), title, 32)
 	for i: int in lines.size():
 		_text(Vector2(190, 274 + 26.0 * i), lines[i], 20)
-	_text(Vector2(190, 316 + more), "Try again: J or A" if story != null else "Map: J or A     Again: R or Back", 18)
+	_text(Vector2(190, 316 + more), "Try again: J or A" if story != null else _after_text(), 18)
+
+
+## What the buttons do once a fight is over.
+func _after_text() -> String:
+	if level == NIGHT:
+		return "Back to the bakery: J or A"
+	return ("Bakery" if level.begins_with(DUEL) else "Map") + ": J or A     Again: R or Back"
 
 
 func _controls_text() -> String:

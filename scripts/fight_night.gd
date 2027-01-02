@@ -14,7 +14,8 @@ const CUT: float = 0.1
 const WINS: int = 2
 ## How much more somebody with a chilli bun inside them can do.
 const BRIBE: float = 0.35
-const LOWEST_ODDS: float = 1.1
+## Never more than a favourite is worth, or betting on one would be free money.
+const LOWEST_ODDS: float = 1.0
 ## Everybody else in the bakery bets, and so do a few customers.
 const CROWD: int = 20
 const CROWD_EACH: int = 5
@@ -150,7 +151,11 @@ func settle(winner: int) -> String:
 		return ""
 	is_on = false
 	if winner < 0:
-		return "You left early. So did the money." if role != Role.BOOKMAKER else "You left early. Everybody wants their money back."
+		if role != Role.BOOKMAKER:
+			return "You left early. So did the money."
+		# They assume the worst.
+		progress.crowns -= clampi(-mini(takings(0), takings(1)), 0, progress.crowns)
+		return "You left early. Everybody wants their money back."
 	var name: String = str(Creatures.info(fighters()[winner])["name"])
 	if role == Role.BOOKMAKER:
 		var earned: int = maxi(takings(winner), -progress.crowns)

@@ -1683,9 +1683,16 @@ func _test_fight_night() -> void:
 	_check(night.crowd_on(0) > night.crowd_on(1) and night.takings(1) > night.takings(0), "everybody likes the favourite")
 	night.settle(1)
 	_check(night.progress.crowns == 5 + night.takings(1) and night.takings(1) > 0, "the bookmaker likes the outsider")
-	_check(_average(night) < 0.0, "but an unfair fight costs money in the end")
 	var close: FightNight = _night(["JUNIPER", "AH_FOOK"])
-	_check(_average(close) > 0.0, "and a good one always pays")
+	_check(_average(close) > _average(night) and _average(night) >= 0.0, "a good fight pays better than an unfair one")
+	for one: int in 12:
+		for other: int in 12:
+			var any: FightNight = _night(Creatures.ALL.keys())
+			any.red = one
+			any.blue = other
+			any.progress.levels[any.fighters()[0]] = 1 + one % 10
+			for side: int in 2:
+				_check(one == other or any.chance(side) * any.odds(side) < 1.0, "nobody gets rich by betting: %s" % [any.fighters()])
 	night.start()
 	night.settle(-1)
 	_check(night.settle(0) == "", "nobody gets paid twice")
@@ -1725,6 +1732,7 @@ func _test_crooked_night() -> void:
 	main.battle.champion = 0
 	main.battle.cleared = true
 	_run_main(main, Main.RESULT_WAIT + 0.2)
+	_check(main._after_text().contains("bakery"), "the screen says where it goes on")
 	_check(main.rivals.is_empty() and main.progress.crowns == 20 + roundi(10 * main.night.odds(0)), "the winner pays")
 	_key_press(main, KEY_J)
 	_check(main.bakery != null and main.bakery.near() == "ring" and main.bakery.message.contains("Biscuit"), "and it is back to the ring")
@@ -1736,6 +1744,20 @@ func _test_crooked_night() -> void:
 	_check(main.bakery != null and main.progress.crowns == left and main.rivals.is_empty(), "leaving early costs the stake")
 	main.start_level("street_1")
 	_check(main.battle.players.size() == 2 and main.battle.form.is_empty(), "the next fight is a normal one")
+	main.devices.append(0)
+	main.open_bakery("ring")
+	_key_press(main, KEY_J)
+	_key_press(main, KEY_J)
+	main.battle.champion = 1
+	main.battle.cleared = true
+	_run_main(main, Main.RESULT_WAIT + 0.2)
+	_check(main.battle.players.size() == 2 and main._is_result_read(), "three people can watch to the end")
+	main.progress.snacks = {"bun": 1, "chilli": 1}
+	main.start_level("boss_1")
+	_key_press(main, KEY_Q)
+	_key_press(main, KEY_E)
+	main._next_fight()
+	_check(main.battle.players[0].chilli_time > 9.0 and main.battle.snack_wait > 0.0, "a chilli burns on into the second half")
 	main.sounds.free()
 	main.free()
 
